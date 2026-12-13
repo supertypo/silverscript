@@ -2,6 +2,8 @@
 //! skip, region discipline (sibling arms decline, whole-lifetime-in-one-arm
 //! fires), and the fault-forced verify fallback.
 
+#![cfg(feature = "debug-switches")]
+
 mod common;
 
 use kaspa_consensus_core::hashing::sighash::SigHashReusedValuesUnsync;
@@ -212,7 +214,6 @@ fn read_then_rebind_declines_consume() {
 fn last_read_plan_mismatch_falls_back_to_declined_output() {
     let _guard = ENV_LOCK.lock().unwrap();
     let faulted = compile_faulted(LAST_READ_FIRE);
-    drop(_guard);
 
     let clean = compile(LAST_READ_FIRE);
     assert_ne!(faulted, clean, "the faulted compile must decline rather than ship the mismatching plan");

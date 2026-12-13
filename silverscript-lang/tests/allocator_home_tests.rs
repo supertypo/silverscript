@@ -237,6 +237,7 @@ fn bailout_declines_when_allocation_costs_more() {
 /// (d) When the plan-match verification detects that applying homes changed
 /// the recorded (binding, kind) event sequence, the function re-emits the
 /// vanilla bytecode instead of misfetching.
+#[cfg(feature = "debug-switches")]
 #[test]
 fn plan_mismatch_falls_back_to_vanilla_emission() {
     let _guard = ENV_LOCK.lock().unwrap();
@@ -250,7 +251,6 @@ fn plan_mismatch_falls_back_to_vanilla_emission() {
     unsafe {
         std::env::remove_var("SILVERSCRIPT_DEBUG_FAULT_HOME_PLAN_MISMATCH");
     }
-    drop(_guard);
 
     let clean = compile(ALT_FIRE);
     assert_eq!(count_opcode(&clean, OpToAltStack), 2, "sanity: the clean compile parks");
@@ -303,6 +303,7 @@ fn remat_operand_of_pair_collapse_keeps_homes() {
 /// scalar-between-structured shape pins the lowered-slot cursor: a
 /// direct-name park must still consume its positional slot so later leaves
 /// cannot read a shifted ordinal.
+#[cfg(feature = "debug-switches")]
 #[test]
 fn forced_homes_under_debug_record_correct_param_slot_mappings() {
     let _guard = ENV_LOCK.lock().unwrap();
@@ -319,6 +320,7 @@ fn forced_homes_under_debug_record_correct_param_slot_mappings() {
     result.expect("mapping assertions hold");
 }
 
+#[cfg(feature = "debug-switches")]
 fn forced_homes_mapping_assertions() -> Result<(), String> {
     let source = r#"
         contract MapProbe() {

@@ -3922,7 +3922,6 @@ dependencies = [
  "sha2",
  "silverscript-abi",
  "silverscript-core",
- "silverscript-lang",
  "thiserror 1.0.69",
  "tokio",
 ]

@@ -35,11 +35,10 @@ silverscript-abi.workspace = true
 silverscript-core.workspace = true
 
 [features]
-# Lets the environment force the slot-allocation fallbacks. Only the crate's own tests enable it.
+# Lets the environment force the slot-allocation fallbacks. Only `./check.sh test` enables it.
 debug-switches = []
 
 [dev-dependencies]
-silverscript-lang = { path = ".", features = ["debug-switches"] }
 kaspa-addresses.workspace = true
 kaspa-consensus.workspace = true
 kaspa-muhash.workspace = true
