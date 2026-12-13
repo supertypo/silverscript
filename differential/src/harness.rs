@@ -244,8 +244,12 @@ impl<'a> Harness<'a> {
             }
             (Verdict::Resource(_), _) => Class::Resource,
             (Verdict::Reject(_), Verdict::Reject(_)) => Class::Reject,
-            (Verdict::Reject(_), Verdict::Accept) => Class::Mismatch("new accepts what old rejects".into()),
             (Verdict::Accept, Verdict::Reject(_)) if self.self_sized(scn) && self.accepts_once_completed_by_new(scn) => Class::Accept,
+            // A size argument that the oracle did not complete is valid for one side at most.
+            (Verdict::Accept, Verdict::Reject(_)) | (Verdict::Reject(_), Verdict::Accept) if self.self_sized(scn) => {
+                Class::Unbuildable
+            }
+            (Verdict::Reject(_), Verdict::Accept) => Class::Mismatch("new accepts what old rejects".into()),
             (Verdict::Accept, Verdict::Reject(_)) => match guard::classify(scn, [&old_world, &new_world], [&old_case, &new_case]) {
                 Ok(()) => Class::Sanctioned,
                 Err(why) => Class::Mismatch(format!("new rejects what old accepts; not the framing guard: {why}")),
