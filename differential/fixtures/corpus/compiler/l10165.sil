@@ -1,0 +1,22 @@
+        contract Reader() {
+            struct AState {
+                int n;
+            }
+
+            struct BState {
+                int n;
+            }
+
+            int tag = 0;
+
+            entry main() {
+                AState {n: int remoteN} = readInputStateWithTemplate(
+                    1,
+                    0,
+                    0,
+                    byte[_](0x0000000000000000000000000000000000000000000000000000000000000000)
+                );
+                require(remoteN >= 0);
+            }
+        }
+    

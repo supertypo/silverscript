@@ -1,0 +1,9 @@
+        contract C(int init_x, byte[2] init_y) {
+            int x = init_x;
+            byte[2] y = init_y;
+
+            entry main() {
+                validateOutputState(0, State {x:x+1,y:byte[_](0x3412)});
+            }
+        }
+    

@@ -1,0 +1,9 @@
+        contract SliceBoundary() {
+            entry main(int[4] values, pubkey publicKey, sig signature, datasig dataSignature) {
+                int[] arrayTail = values.slice(4, 4);
+                byte[] pubkeyTail = publicKey.slice(32, 32);
+                byte[] sigTail = signature.slice(65, 65);
+                byte[] datasigTail = dataSignature.slice(64, 64);
+            }
+        }
+    

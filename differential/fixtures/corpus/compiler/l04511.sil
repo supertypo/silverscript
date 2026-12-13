@@ -1,0 +1,12 @@
+        contract C() {
+            struct S {
+                int a;
+                string b;
+            }
+
+            entry main() {
+                S y = S {a: 0};
+                require(true);
+            }
+        }
+    

@@ -1,0 +1,9 @@
+        contract Test() {
+            entry test(int x) {
+                byte[8] y = x as byte[8];
+                byte[_] z = x as byte[4];
+                require(y == byte[8](OpNum2Bin(x, 8)));
+                require(z == byte[4](OpNum2Bin(x, 4)));
+            }
+        }
+    

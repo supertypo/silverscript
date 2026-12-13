@@ -1,0 +1,7 @@
+        contract Escapes() {
+            entry main() {
+                string value = "line\n\t\"quoted\"\\end\\";
+                require(value.length > 0, "message\r\n");
+            }
+        }
+    

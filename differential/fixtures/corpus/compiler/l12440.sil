@@ -1,0 +1,6 @@
+                contract Test() {
+                    entry main() {
+                        require(OpAuthOutputIdx(0, 0) >= 0);
+                    }
+                }
+            

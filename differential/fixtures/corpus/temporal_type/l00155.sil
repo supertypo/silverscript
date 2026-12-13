@@ -1,0 +1,1 @@
+contract C() { entry main() { int value = 1 seconds; } }

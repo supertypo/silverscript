@@ -1,0 +1,7 @@
+        contract C() {
+            entry main() : (int) {
+                return(1);
+                require(true);
+            }
+        }
+    

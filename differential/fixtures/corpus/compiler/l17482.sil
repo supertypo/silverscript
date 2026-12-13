@@ -1,0 +1,7 @@
+        contract ArrayCastRepresentation() {
+            entry main() {
+                int[1] values = int[1](bool[8]{true, false, false, false, false, false, false, false});
+                require(values.length == 1);
+            }
+        }
+    

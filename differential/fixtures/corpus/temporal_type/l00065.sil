@@ -1,0 +1,9 @@
+        contract TimeCasts() {
+            entry main(temporal timestamp, int raw) {
+                int converted_int = int(timestamp);
+                temporal converted_time = temporal(raw);
+                require(converted_int == 1234);
+                require(converted_time == temporal(5678));
+            }
+        }
+    

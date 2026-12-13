@@ -1,0 +1,19 @@
+        contract Fib() {
+            function fib(int n) : (int) {
+                int result = 0;
+                if (n <= 1) {
+                    result = n;
+                } else {
+                    (int a) = fib(n - 1);
+                    (int b) = fib(n - 2);
+                    result = a + b;
+                }
+                return(result);
+            }
+
+            entry main(int n) {
+                (int out) = fib(n);
+                require(out > 0);
+            }
+        }
+    

@@ -1,0 +1,14 @@
+        contract Decls(int max_ins, int max_outs) {
+            byte dummy = 0x00;
+
+            #[covenant(binding = cov, from = max_ins, to = max_outs)]
+            function merge(State[] prev_states, State[] new_states, int nonce) {
+                require(nonce >= 0);
+            }
+
+            #[covenant(binding = auth, from = 1, to = max_outs)]
+            function split(State prev_state, State[] new_states, int nonce) {
+                require(nonce >= 0);
+            }
+        }
+    

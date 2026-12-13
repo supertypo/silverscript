@@ -1,0 +1,118 @@
+pragma silverscript ^0.1.0;
+
+// The deed of the dotk.name registry is one UTXO per name, with its status, key = blake3(name),
+// owner and plaintext name. Every deed is ACTIVE. DotkGap's `register` and `migrate` mint it, and it
+// exits as seat 1 of DotkGap's three-input merge.
+//
+// Every entry of both contracts needs a lineage count of exactly 1 or exactly 3. This covenant
+// authorizes the registry covenant id only onto its own continuation.
+contract DotkDeed(
+    int BOND,
+    byte initStatus,
+    byte[32] initKey,
+    byte initOwnerType,       // KCC-2 scheme byte
+    byte[32] initOwner,
+    byte[32] initName         // zero-padded to 32 bytes
+) {
+    byte status = initStatus;
+    byte[32] key = initKey;
+    byte ownerType = initOwnerType;
+    byte[32] owner = initOwner;
+    byte[32] name = initName;
+
+    byte constant STATUS_ACTIVE = 0x02;
+    // Every owner scheme maps back to a Kaspa address or is a covenant id. An ECDSA key is 33 bytes,
+    // so 0x85 and 0x86 store its x and keep the y parity in the low bit. They are KCC-2's proposed
+    // 0x05 and 0x06 (kaspanet/kccs#23) with bit 7 set.
+    byte constant TYPE_PUBKEY = 0x00;
+    byte constant TYPE_SCRIPT_HASH = 0x03;
+    byte constant TYPE_COVENANT_ID = 0x04;
+    byte constant TYPE_P2PK_ECDSA_ODD  = 0x85;
+    byte constant TYPE_P2PK_ECDSA_EVEN = 0x86;
+    byte constant SEC1_BASE   = 0x02;
+    byte constant PARITY_MASK = 0x01;
+    byte[32] constant ZERO32 = byte[32](0x0000000000000000000000000000000000000000000000000000000000000000);
+    int constant SIG_LEN = 65;
+    int constant SIGHASH_ALL = 0x01;
+    int constant SIGHASH_ALL_ANYONECANPAY = 0x81;
+    int constant DEED_SEAT = 1;
+    int constant UPPER_GAP_SEAT = 2;
+
+    // Only ALL and ALL|ANYONECANPAY commit to every output. ANYONECANPAY lets another party fund the
+    // transaction after the owner signs it. A sig is always 65 bytes, so its last byte is the type.
+    function requireSighashAllOutputs(sig s) {
+        byte[] raw = byte[](s);
+        int hashType = unsigned(raw[SIG_LEN - 1]);
+        require(hashType == SIGHASH_ALL || hashType == SIGHASH_ALL_ANYONECANPAY);
+    }
+
+    // The covenant-id arm only checks that an input of the owner covenant is present, so `transfer`
+    // never lets the registry's own covenant id own a deed. Every arm fixes the length of `sigs`.
+    function authorize(byte scheme, byte[32] authority, sig[] sigs, int witness) {
+        if (scheme == TYPE_PUBKEY) {
+            require(sigs.length == 1);
+            requireSighashAllOutputs(sigs[0]);
+            require(checkSig(sigs[0], pubkey(authority)));
+        } else if (scheme == TYPE_P2PK_ECDSA_EVEN || scheme == TYPE_P2PK_ECDSA_ODD) {
+            require(sigs.length == 1);
+            byte prefix = SEC1_BASE | (scheme & PARITY_MASK);
+            requireSighashAllOutputs(sigs[0]);
+            require(checkSigEcdsa(sigs[0], byte[33](byte[](prefix) + byte[](authority))));
+        } else if (scheme == TYPE_SCRIPT_HASH) {
+            require(sigs.length == 0);
+            require(witness >= 0 && witness < tx.inputs.length);
+            require(tx.inputs[witness].scriptPubKey == byte[](new ScriptPubKeyP2SH(authority)));
+        } else if (scheme == TYPE_COVENANT_ID) {
+            require(sigs.length == 0);
+            require(OpCovInputCount(authority) > 0);
+        } else {
+            require(false);
+        }
+    }
+
+    // Moves the deed to a new owner. The key and the name stay.
+    entry transfer(byte newOwnerType, byte[32] newOwner, sig[] sigs, int witness) {
+        require(this.activeInputIndex == 0);
+        require(status == STATUS_ACTIVE);
+
+        byte[32] self = OpInputCovenantId(0);
+        require(OpCovInputCount(self) == 1);
+        authorize(ownerType, owner, sigs, witness);
+
+        require(newOwnerType == TYPE_PUBKEY || newOwnerType == TYPE_SCRIPT_HASH
+             || newOwnerType == TYPE_COVENANT_ID
+             || newOwnerType == TYPE_P2PK_ECDSA_EVEN || newOwnerType == TYPE_P2PK_ECDSA_ODD);
+        require(newOwner != ZERO32);
+        require(newOwner != self);
+        // A covenant-id owner needs no presence check, because a sale escrow is created in the same
+        // transaction.
+
+        require(OpCovOutputCount(self) == 1);
+        require(OpCovOutputIdx(self, 0) == 0);
+        require(tx.outputs[0].value == BOND);
+        validateOutputState(0, State {
+            status: STATUS_ACTIVE,
+            key: key,
+            ownerType: newOwnerType,
+            owner: newOwner,
+            name: name
+        });
+    }
+
+    // Ends the registration with the owner's consent, as seat 1 of a merge. An escrowed name exits
+    // through its owning covenant.
+    entry release(sig[] sigs, int witness) {
+        require(status == STATUS_ACTIVE);
+        require(ownerType != TYPE_COVENANT_ID);
+        authorize(ownerType, owner, sigs, witness);
+
+        require(this.activeInputIndex == DEED_SEAT);
+        byte[32] self = OpInputCovenantId(DEED_SEAT);
+        require(OpCovInputCount(self) == 3);
+        require(OpCovInputIdx(self, 0) == 0);
+        require(OpCovInputIdx(self, 1) == DEED_SEAT);
+        require(OpCovInputIdx(self, 2) == UPPER_GAP_SEAT);
+        require(OpCovOutputCount(self) == 1);
+        require(OpCovOutputIdx(self, 0) == 0);
+    }
+}

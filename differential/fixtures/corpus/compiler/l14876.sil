@@ -1,0 +1,7 @@
+            contract BranchShadowing() {
+                entry main(bool condition) {
+                    int value = 1;
+                    if (condition) { int value = 2; }
+                }
+            }
+        

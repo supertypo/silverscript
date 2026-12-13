@@ -1,0 +1,8 @@
+        contract Arrays() {
+            entry main() {
+                int[] x;
+                x = x.append(7);
+                require(x.length == 1);
+            }
+        }
+    

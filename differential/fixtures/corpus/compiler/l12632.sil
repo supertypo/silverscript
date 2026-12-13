@@ -1,0 +1,6 @@
+                contract Test() {
+                    entry main() {
+                        require(OpBin2Num(byte[]("a")) == 5);
+                    }
+                }
+            

@@ -1,0 +1,12 @@
+        contract BranchReferenceBeforeShadowing() {
+            entry main(bool cond) {
+                int x = 3;
+                if (cond) {
+                    require(x == 3);
+                    int x = 1;
+                    require(x == 1);
+                }
+                require(x == 3);
+            }
+        }
+    

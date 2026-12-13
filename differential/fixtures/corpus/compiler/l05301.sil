@@ -1,0 +1,6 @@
+        contract C() {
+            entry main(bool b) : (int) {
+                return(b);
+            }
+        }
+    

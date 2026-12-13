@@ -1,0 +1,7 @@
+        contract SliceAppend() {
+            entry main(byte[] values) {
+                byte[] result = values.slice(0, values.length).append(byte(7));
+                require(result.length == values.length + 1);
+            }
+        }
+    

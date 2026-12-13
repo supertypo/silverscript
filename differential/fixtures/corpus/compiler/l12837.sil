@@ -1,0 +1,6 @@
+                contract Test() {
+                    entry main() {
+                        require(OpTxOutputSpkLen(0) == 8);
+                    }
+                }
+            

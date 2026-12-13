@@ -1,0 +1,16 @@
+        contract C() {
+            struct S {
+                int a;
+                byte[2] b;
+            }
+
+            struct T {
+                int a;
+                byte[2] b;
+            }
+
+            entry main(S[] values) {
+                require(values.length == 1);
+            }
+        }
+    

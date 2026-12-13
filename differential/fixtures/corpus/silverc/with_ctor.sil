@@ -1,0 +1,5 @@
+contract WithCtor(int a) {
+    entry main() {
+        require(a == 7);
+    }
+}

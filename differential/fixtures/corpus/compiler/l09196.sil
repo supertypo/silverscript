@@ -1,0 +1,15 @@
+            contract C(bool[2] initBools) {
+                bool[2] someBools = initBools;
+
+                entry noop() {
+                    require(true);
+                }
+
+                entry main() {
+                    State x = readInputState(this.activeInputIndex);
+                    require(x.someBools.length == 2);
+                    require(x.someBools[0]);
+                    require(!x.someBools[1]);
+                }
+            }
+        

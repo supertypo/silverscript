@@ -1,0 +1,10 @@
+        contract Calls() {
+            function pair() : (int, int) {
+                return(6, 7);
+            }
+
+            entry main() {
+                require(pair() > 5);
+            }
+        }
+    

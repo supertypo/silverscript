@@ -1,0 +1,10 @@
+        contract Bad() {
+            function __hidden() {
+                require(true);
+            }
+
+            entry main() {
+                require(true);
+            }
+        }
+    

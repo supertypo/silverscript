@@ -1,0 +1,18 @@
+        pragma silverscript ^0.1.0;
+
+        contract InlineStructuredEval() {
+            int amount = 1;
+            bool active = true;
+            byte[1] tag = byte[1](0xaa);
+
+            function inspect_inner(State inner_state) {
+                int bumped = inner_state.amount + amount;
+                require(bumped > 0);
+            }
+
+            entry inspect(State next_state) {
+                inspect_inner(next_state);
+                require(next_state.active == active);
+            }
+        }
+    

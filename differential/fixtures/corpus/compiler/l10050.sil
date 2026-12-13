@@ -1,0 +1,10 @@
+        contract A(byte[2] initY, int initX, byte[32] initTargetHash) {
+            byte[2] y = initY;
+            int x = initX;
+            byte[32] targetHash = initTargetHash;
+
+            entry noop() {
+                require(true);
+            }
+        }
+    

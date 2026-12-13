@@ -1,0 +1,15 @@
+        contract C() {
+            struct Left {
+                int value;
+            }
+
+            struct Right {
+                int value;
+            }
+
+            entry main() {
+                Left value = Left {value: 1};
+                Right {value: int inner} = value;
+            }
+        }
+    

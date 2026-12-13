@@ -1,0 +1,14 @@
+        contract CoffeeMachine() {
+            int constant RECIPE_CODE_LEN = 4;
+
+            struct CoffeeOrder {
+                byte[RECIPE_CODE_LEN] recipe_code;
+                byte sugar_level;
+                bool with_milk;
+            }
+
+            entry dispense(CoffeeOrder[] orders) {
+                require(orders.length >= 0);
+            }
+        }
+    

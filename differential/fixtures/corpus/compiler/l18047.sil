@@ -1,0 +1,8 @@
+        contract C() {
+            int constant N = 2305843009213693952;
+
+            entry main(int[N] values) {
+                require(values.length == N);
+            }
+        }
+    

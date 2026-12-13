@@ -1,0 +1,10 @@
+        contract Calls() {
+            entry main() {
+                other();
+            }
+
+            entry other() {
+                require(true);
+            }
+        }
+    

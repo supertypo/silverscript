@@ -1,0 +1,7 @@
+        contract Test() {
+            entry test() {
+                byte[3] data = byte[_](0x010203);
+                require(data.length == 3);
+            }
+        }
+    

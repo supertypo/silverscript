@@ -1,0 +1,12 @@
+        contract Calls() {
+            function pair() : (int, int) {
+                return(6, 7);
+            }
+
+            entry main() {
+                (int a, int b) = pair();
+                require(a == 6);
+                require(b == 7);
+            }
+        }
+    

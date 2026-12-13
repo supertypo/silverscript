@@ -1,0 +1,7 @@
+        contract SigScriptCheck() {
+            function verify(int idx) {
+                // outputs don't have a sigScript field, so parsing is expected to fail
+                require(tx.outputs[idx].sigScript.length >= 0);
+            }
+        }
+    

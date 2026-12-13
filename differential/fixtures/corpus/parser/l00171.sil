@@ -1,0 +1,8 @@
+        contract Locks() {
+            entry main(int daa, temporal timestamp) {
+                require(this.ageDaa >= daa);
+                require(tx.daa >= daa);
+                require(tx.time >= timestamp);
+            }
+        }
+    

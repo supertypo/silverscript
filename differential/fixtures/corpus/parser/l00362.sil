@@ -1,0 +1,6 @@
+        contract SigScriptCheck() {
+            function verify(int idx) {
+                require(tx.inputs[idx].sigScript.length >= 0);
+            }
+        }
+    

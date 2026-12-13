@@ -1,0 +1,10 @@
+        contract D(byte[32] initMuxHash, byte[32] initAHash, int initX) {
+            byte[32] muxHash = initMuxHash;
+            byte[32] aHash = initAHash;
+            int x = initX;
+
+            entry noop() {
+                require(true);
+            }
+        }
+    

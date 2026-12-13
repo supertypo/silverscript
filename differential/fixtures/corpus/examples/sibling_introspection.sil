@@ -1,0 +1,13 @@
+pragma silverscript ^0.1.0;
+
+contract SiblingIntrospection(byte[] expectedLockingBytecode) {
+    entry spend() {
+        require(this.activeInputIndex == 0);
+
+        byte[] outputBytecode = tx.outputs[1].scriptPubKey;
+        require(outputBytecode == expectedLockingBytecode);
+
+        byte[] inputBytecode = tx.inputs[1].scriptPubKey;
+        require(inputBytecode == expectedLockingBytecode);
+    }
+}

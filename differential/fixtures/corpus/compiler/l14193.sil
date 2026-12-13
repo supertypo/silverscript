@@ -1,0 +1,7 @@
+        contract Test() {
+            entry test(int x) {
+                byte[] encoded = byte[](x, 4);
+                require(encoded.length == 4);
+            }
+        }
+    

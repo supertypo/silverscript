@@ -1,0 +1,6 @@
+                contract Test() {
+                    entry main() {
+                        require(OpTxGas() == 0);
+                    }
+                }
+            

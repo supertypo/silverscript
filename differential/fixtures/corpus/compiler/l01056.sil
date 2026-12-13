@@ -1,0 +1,66 @@
+        contract SortingNetworkCheck() {
+            entry main(
+                int[8] values,
+                int expected_a,
+                int expected_b,
+                int expected_c,
+                int expected_d,
+                int expected_e,
+                int expected_f,
+                int expected_g,
+                int expected_h
+            ) {
+                int a = values[0];
+                int b = values[1];
+                int c = values[2];
+                int d = values[3];
+                int e = values[4];
+                int f = values[5];
+                int g = values[6];
+                int h = values[7];
+
+                if (a > b) { int tmp = a; a = b; b = tmp; }
+                if (c > d) { int tmp = c; c = d; d = tmp; }
+                if (e > f) { int tmp = e; e = f; f = tmp; }
+                if (g > h) { int tmp = g; g = h; h = tmp; }
+
+                if (a > c) { int tmp = a; a = c; c = tmp; }
+                if (b > d) { int tmp = b; b = d; d = tmp; }
+                if (e > g) { int tmp = e; e = g; g = tmp; }
+                if (f > h) { int tmp = f; f = h; h = tmp; }
+
+                if (b > c) { int tmp = b; b = c; c = tmp; }
+                if (f > g) { int tmp = f; f = g; g = tmp; }
+                if (a > e) { int tmp = a; a = e; e = tmp; }
+                if (d > h) { int tmp = d; d = h; h = tmp; }
+
+                if (b > f) { int tmp = b; b = f; f = tmp; }
+                if (c > g) { int tmp = c; c = g; g = tmp; }
+
+                if (b > e) { int tmp = b; b = e; e = tmp; }
+                if (d > g) { int tmp = d; d = g; g = tmp; }
+
+                if (c > e) { int tmp = c; c = e; e = tmp; }
+                if (d > f) { int tmp = d; d = f; f = tmp; }
+
+                if (d > e) { int tmp = d; d = e; e = tmp; }
+
+                require(a <= b);
+                require(b <= c);
+                require(c <= d);
+                require(d <= e);
+                require(e <= f);
+                require(f <= g);
+                require(g <= h);
+
+                require(a == expected_a);
+                require(b == expected_b);
+                require(c == expected_c);
+                require(d == expected_d);
+                require(e == expected_e);
+                require(f == expected_f);
+                require(g == expected_g);
+                require(h == expected_h);
+            }
+        }
+    

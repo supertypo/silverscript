@@ -1,0 +1,6 @@
+        contract BoolSize() {
+            entry main(bool value) {
+                require(true);
+            }
+        }
+    

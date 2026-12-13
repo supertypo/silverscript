@@ -1,0 +1,39 @@
+contract Matrix(int max_ins, int max_outs, int init_amount, byte[32] init_owner) {
+    int amount = init_amount;
+    byte[32] owner = init_owner;
+
+    function covenant_policy_step(State[] prev_states, State[] new_states, int nonce) {
+        require(nonce >= 0);
+    }
+
+    entry leader_step(State[] new_states, int nonce) {
+        byte[32] cov_id = OpInputCovenantId(this.activeInputIndex);
+
+        require(OpCovInputIdx(cov_id, 0) == this.activeInputIndex);
+
+        int cov_in_count = OpCovInputCount(cov_id);
+        require(cov_in_count <= max_ins);
+
+        int cov_out_count = OpCovOutputCount(cov_id);
+        State[] prev_states;
+
+        for(cov_in_k, 0, cov_in_count, max_ins) {
+            prev_states = prev_states.append(readInputState(OpCovInputIdx(cov_id, cov_in_k)));
+        }
+
+        covenant_policy_step(prev_states, new_states, nonce);
+        require(cov_out_count <= max_outs);
+        require(cov_out_count == new_states.length);
+
+        for(cov_k, 0, cov_out_count, max_outs) {
+            int cov_out_idx = OpCovOutputIdx(cov_id, cov_k);
+            validateOutputState(cov_out_idx, new_states[cov_k]);
+        }
+    }
+
+    entry delegate() {
+        byte[32] cov_id = OpInputCovenantId(this.activeInputIndex);
+
+        require(OpCovInputIdx(cov_id, 0) != this.activeInputIndex);
+    }
+}

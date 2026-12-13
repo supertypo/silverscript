@@ -1,0 +1,7 @@
+                contract Test() {
+                    entry dummy() { require(true); }
+                    entry main() {
+                        require(OpTxInputScriptSigLen(0) == 5);
+                    }
+                }
+            

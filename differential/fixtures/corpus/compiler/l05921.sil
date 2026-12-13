@@ -1,0 +1,13 @@
+        contract Arrays() {
+            entry main() {
+                int[] x;
+                int[] y = x.append(7, 9, 11);
+                require(x.append(1).length > 0);
+                require(x.length == 0);
+                require(y.length == 3);
+                require(y[0] == 7);
+                require(y[1] == 9);
+                require(y[2] == 11);
+            }
+        }
+    

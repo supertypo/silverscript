@@ -1,0 +1,1 @@
+contract DuplicateEntry() { entry spend(int value, int value) { require(value == value); } }

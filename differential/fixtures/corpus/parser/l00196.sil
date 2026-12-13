@@ -1,0 +1,1 @@
+contract Locks() { entry main() { require(this.age_daa >= 1); } }

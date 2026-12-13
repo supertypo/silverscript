@@ -1,0 +1,8 @@
+contract Counter(int init_value) {
+    int value = init_value;
+
+    #[covenant.singleton(termination = allowed)]
+    function step(State prev_state, State[] new_states) {
+        require(new_states.length <= 1);
+    }
+}

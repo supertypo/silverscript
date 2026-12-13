@@ -1,0 +1,21 @@
+        contract Test() {
+            entry main() {
+                byte[32] input_covenant_id = OpInputCovenantId(0);
+                byte[32] output_covenant_id_a = OpOutputCovenantId(0);
+                byte[32] output_covenant_id_b = OpOutputCovenantId(1);
+
+                require(byte[](input_covenant_id).length == 32);
+                require(byte[](output_covenant_id_a).length == 32);
+                require(byte[](output_covenant_id_b).length == 32);
+                require(OpAuthOutputCount(0) == 2);
+                require(OpAuthOutputIdx(0, 1) == 2);
+                require(byte[](input_covenant_id) == byte[]("AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"));
+                require(byte[](output_covenant_id_a) == byte[]("AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"));
+                require(byte[](output_covenant_id_b) == byte[]("BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"));
+                require(OpCovInputCount(byte[32]("AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA")) == 2);
+                require(OpCovInputIdx(byte[32]("AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"), 1) == 2);
+                require(OpCovOutputCount(byte[32]("AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA")) == 2);
+                require(OpCovOutputIdx(byte[32]("AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"), 1) == 2);
+            }
+        }
+    

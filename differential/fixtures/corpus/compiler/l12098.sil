@@ -1,0 +1,6 @@
+                contract Test() {
+                    entry main() {
+                        require(OpTxPayloadSubstr(1, 3) == byte[]("ok"));
+                    }
+                }
+            

@@ -1,0 +1,14 @@
+        contract ByteCastState(byte initial) {
+            byte marker = initial;
+
+            entry roll(string next_marker) {
+                validateOutputState(0, State {
+                    marker: byte(next_marker)
+                });
+            }
+
+            entry accept() {
+                require(marker == byte(1));
+            }
+        }
+    

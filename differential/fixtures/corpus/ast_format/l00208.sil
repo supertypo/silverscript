@@ -1,0 +1,18 @@
+contract ExactBasic() {
+    int constant LIMIT = 3;
+
+    int balance = 10;
+
+    function compute(int x): (int, int) {
+        int left = x + balance;
+        int right = left * LIMIT;
+        return(left, right);
+    }
+
+    entry main() {
+        int input = 1 + 2;
+        (int left, int right) = compute(input);
+        require(left < right, "ordered");
+        console.log("pair", LIMIT + input);
+    }
+}

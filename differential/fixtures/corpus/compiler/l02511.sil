@@ -1,0 +1,7 @@
+        contract Arrays() {
+            entry main(int[2][3] rows) {
+                int[3][2] reshapedRows = int[3][2](rows);
+                require(reshapedRows.length == 2);
+            }
+        }
+    

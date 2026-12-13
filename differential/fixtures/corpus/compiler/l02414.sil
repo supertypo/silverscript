@@ -1,0 +1,8 @@
+        contract Arrays() {
+            entry main() {
+                int[2] source = int[2]{1, 2};
+                int[3] value = int[3](source);
+                require(value.length == 3);
+            }
+        }
+    

@@ -1,0 +1,6 @@
+        contract R0(byte[32] image_id, byte[32] control_id) {
+            entry main() {
+                require(r0.succint.verify(image_id, control_id));
+            }
+        }
+    

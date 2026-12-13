@@ -1,0 +1,9 @@
+        contract Arrays() {
+            entry main() {
+                int[2] left = int[_]{1, 2};
+                int[1] right = int[_]{3};
+                int[_] x = left + right;
+                require(x.length == 3);
+            }
+        }
+    

@@ -1,0 +1,14 @@
+        contract TernaryShortCircuit() {
+            entry main(
+                bool select_then,
+                int then_numerator,
+                int then_divisor,
+                int else_numerator,
+                int else_divisor,
+                int expected
+            ) {
+                int value = select_then ? then_numerator / then_divisor : else_numerator / else_divisor;
+                require(value == expected);
+            }
+        }
+    

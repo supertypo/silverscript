@@ -1,0 +1,7 @@
+        contract Decls() {
+            #[covenant(binding = cov, from = 2, to = 4, mode = verification, groups = multiple)]
+            function step() {
+                require(true);
+            }
+        }
+    

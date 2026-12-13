@@ -1,0 +1,1 @@
+contract DaaLock() { entry main(int daa) { require(tx.daa >= daa); } }

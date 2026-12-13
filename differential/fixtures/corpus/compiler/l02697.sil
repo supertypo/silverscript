@@ -1,0 +1,7 @@
+        contract Bad() {
+            entry main() {
+                int __tmp = 1;
+                require(__tmp == 1);
+            }
+        }
+    

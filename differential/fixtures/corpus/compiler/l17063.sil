@@ -1,0 +1,20 @@
+        contract PartialStructBranchCleanup() {
+            struct S {
+                int a;
+                int b;
+            }
+
+            entry main(int flag, int x, int y, int expected_a, int expected_b) {
+                S s = S {a: x, b: y};
+                if (flag > 0) {
+                    S t = S {a: s.a + 1, b: s.b};
+                    s = S {a: t.a + y, b: s.b};
+                } else {
+                    S t = S {a: s.a, b: s.b + y};
+                    s = S {a: s.a, b: t.b + x};
+                }
+                require(s.a == expected_a);
+                require(s.b == expected_b);
+            }
+        }
+    

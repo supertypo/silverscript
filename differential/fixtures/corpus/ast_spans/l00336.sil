@@ -1,0 +1,23 @@
+contract Inspect(/* leading */ ContractParam /* separator */ ctor) {
+        struct Wrapper {
+            StructFieldType field;
+        }
+
+        ContractFieldType stored = ContractFieldCtor { count: 0 };
+        ConstantType constant initial = ConstantCtor { count: 0 };
+
+        function inspect(FunctionParam param) : ReturnType {
+            NestedResult nested = wrap(
+                flag
+                    ? OuterCtor { items: NestedArray[]{ InnerCtor { count: 1 } } }
+                    : FallbackCtor { count: 0 }
+            );
+            VariableType local = VariableCtor { count: 1 };
+            TupleLeft left, TupleRight right = pair();
+            (CallBinding output) = identity(local);
+            StateOwner { count: StateBinding from_call } = readInputState(0);
+            DestructureOwner { count: DestructureBinding copy } = local;
+            DeclaredArray[] values = LiteralArray[]{ ArrayElementCtor { count: 1 } };
+            return(local);
+        }
+    }

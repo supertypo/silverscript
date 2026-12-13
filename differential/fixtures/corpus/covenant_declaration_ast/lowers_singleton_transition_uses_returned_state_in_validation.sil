@@ -1,0 +1,8 @@
+contract Decls(int init_value) {
+    int value = init_value;
+
+    #[covenant.singleton(mode = transition)]
+    function bump(State prev_state, int delta) : State {
+        return State { value: prev_state.value + delta };
+    }
+}

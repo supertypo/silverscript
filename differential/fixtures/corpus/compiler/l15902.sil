@@ -1,0 +1,11 @@
+        contract InlineParameterShadowing() {
+            function check(int x) {
+                int x = 1;
+                require(x == 1);
+            }
+
+            entry main() {
+                check(9);
+            }
+        }
+    

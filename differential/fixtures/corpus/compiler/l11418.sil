@@ -1,0 +1,6 @@
+        contract R0() {
+            entry main(byte[32] journal_hash, byte[] proof, byte[32] image_id) {
+                require(r0.g16.verify(journal_hash, proof, image_id));
+            }
+        }
+    

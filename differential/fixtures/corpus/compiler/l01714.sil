@@ -1,0 +1,24 @@
+        contract FixedSizeHashes() {
+            entry main() {
+                byte[32] sha256_hash = sha256(byte[]("message"));
+                byte[32] blake2b_hash = blake2b(byte[]("message"));
+                byte[32] blake2b_keyed_hash = blake2bWithKey(
+                    byte[]("message"),
+                    byte[]("0123456789abcdef0123456789abcdef")
+                );
+                byte[32] blake3_hash = blake3(byte[]("message"));
+                byte[32] blake3_keyed_hash = blake3WithKey(
+                    byte[]("message"),
+                    byte[32]("0123456789abcdef0123456789abcdef")
+                );
+                byte[32] template_hash = templateHash(byte[]("prefix"), byte[]("suffix"));
+
+                require(byte[](sha256_hash).length == 32);
+                require(byte[](blake2b_hash).length == 32);
+                require(byte[](blake2b_keyed_hash).length == 32);
+                require(byte[](blake3_hash).length == 32);
+                require(byte[](blake3_keyed_hash).length == 32);
+                require(byte[](template_hash).length == 32);
+            }
+        }
+    

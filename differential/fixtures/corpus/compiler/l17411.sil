@@ -1,0 +1,6 @@
+        contract DynamicArrayAlignment() {
+            entry main(int[] values) {
+                require(values.length == 0);
+            }
+        }
+    

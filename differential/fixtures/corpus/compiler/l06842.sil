@@ -1,0 +1,13 @@
+        contract ReassignNonScalar() {
+            function verify(pubkey selected, pubkey other, pubkey expected, bool take_other) {
+                if (take_other) {
+                    selected = other;
+                }
+                require(selected == expected);
+            }
+
+            entry main(pubkey a, pubkey b, pubkey expected, bool take_other) {
+                verify(a, b, expected, take_other);
+            }
+        }
+    

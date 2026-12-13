@@ -1,0 +1,8 @@
+        contract Loops() {
+            entry main(int start, int end, int max_iterations) {
+                for (i, start, end, max_iterations) {
+                    require(i >= 0);
+                }
+            }
+        }
+    

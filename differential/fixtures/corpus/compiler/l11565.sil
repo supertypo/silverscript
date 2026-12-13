@@ -1,0 +1,15 @@
+        contract NestedDiscardedHelperReturn() {
+            function fail() : int {
+                return(1 / 0);
+            }
+
+            function outer() : int {
+                return(fail());
+            }
+
+            entry main() {
+                outer();
+                require(true);
+            }
+        }
+    

@@ -1,0 +1,15 @@
+        contract C() {
+            struct Item {
+                int number;
+                byte[2] tag;
+            }
+
+            entry main(Item[] items, byte[2] appendedTag, byte[2] expectedTag) {
+                require(appendedTag != expectedTag);
+                int len = items.length;
+                Item[] result = items.append(Item {number: 8, tag: appendedTag});
+                require(result[len].number == 8);
+                require(result[len].tag == expectedTag);
+            }
+        }
+    

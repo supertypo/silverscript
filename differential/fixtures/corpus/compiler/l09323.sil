@@ -1,0 +1,9 @@
+            contract C(int initInt) {
+                int someInt = initInt;
+
+                entry main() {
+                    State x = readInputState(this.activeInputIndex);
+                    require(x.someInt + 5 == 15);
+                }
+            }
+        

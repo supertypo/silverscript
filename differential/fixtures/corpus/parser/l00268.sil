@@ -1,0 +1,8 @@
+        contract Arrays() {
+            entry main() {
+                int[] dynamic = int[]{1, 2, 3};
+                int[3] inferred = int[_]{1, 2, 3};
+                int[3] fixed = int[3]{1, 2, 3};
+            }
+        }
+    

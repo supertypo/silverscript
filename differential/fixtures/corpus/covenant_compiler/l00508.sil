@@ -1,0 +1,10 @@
+        contract Decls(int init_value) {
+            int value = init_value;
+
+            #[covenant(binding = auth, from = 1, mode = transition)]
+            function fanout(State prev_state, State[] next_states) : (State[]) {
+                require(prev_state.value >= 0);
+                return(next_states);
+            }
+        }
+    

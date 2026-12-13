@@ -1,0 +1,15 @@
+        contract C(bool initFlag, pubkey initOwner) {
+            bool flag = initFlag;
+            pubkey owner = initOwner;
+
+            entry noop() {
+                require(true);
+            }
+
+            entry main() {
+                State s = readInputState(this.activeInputIndex);
+                require(s.flag);
+                require(s.owner == pubkey(0x0202020202020202020202020202020202020202020202020202020202020202));
+            }
+        }
+    

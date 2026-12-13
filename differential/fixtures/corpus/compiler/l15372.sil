@@ -1,0 +1,7 @@
+        contract TernaryDeclaredType() {
+            entry main(bool cond, bool y, bool z) {
+                int x = cond ? y : z;
+                require(x > 0);
+            }
+        }
+    

@@ -1,0 +1,26 @@
+        contract M(int initX, byte[2] initY) {
+            struct C {
+                byte[2] y;
+                int x;
+                byte[32] targetHash;
+            }
+
+            int x = initX;
+            byte[2] y = initY;
+
+            entry route(byte[32] targetHash) {
+                C next = C {
+                    y: byte[_](0x3412),
+                    x: x + 1,
+                    targetHash: targetHash
+                };
+                validateOutputStateWithTemplate(
+                    0,
+                    next,
+                    byte[](0x51),
+                    byte[](0x52),
+                    byte[32](0x0000000000000000000000000000000000000000000000000000000000000000)
+                );
+            }
+        }
+    

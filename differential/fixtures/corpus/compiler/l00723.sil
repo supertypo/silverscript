@@ -1,0 +1,12 @@
+        contract InlineCalls() {
+            function addOne(int x) : (int) {
+                int y = x + 1;
+                return(y);
+            }
+
+            entry main(int a) {
+                (int b) = addOne(a);
+                require(b == a + 1);
+            }
+        }
+    

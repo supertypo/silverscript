@@ -1,0 +1,7 @@
+        contract ReturnTest() {
+            entry main() : (int) {
+                int x = 5;
+                return(x + 2);
+            }
+        }
+    

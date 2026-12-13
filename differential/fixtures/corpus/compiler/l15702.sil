@@ -1,0 +1,10 @@
+        contract LocalAliasReassign() {
+            entry main(int x) {
+                int y = x * x;
+                require(y > 1);
+                int z = y;
+                z = z + 1;
+                require(z > y);
+            }
+        }
+    

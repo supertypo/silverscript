@@ -1,0 +1,11 @@
+        contract C() {
+            function calcInAmount() : int {
+                return(41);
+            }
+
+            entry main() {
+                int amount = calcInAmount();
+                require(amount == 41);
+            }
+        }
+    

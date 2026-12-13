@@ -1,0 +1,20 @@
+        contract StructBranchCleanup() {
+            struct S {
+                int a;
+                int b;
+            }
+
+            entry main(int flag, int x, int y, int expected_a, int expected_b) {
+                S s = S {a: x, b: y};
+                if (flag > 0) {
+                    S t = S {a: s.a + 1, b: s.b + 2};
+                    s = S {a: t.a + y, b: t.b + x};
+                } else {
+                    S t = S {a: s.a + x, b: s.b + y};
+                    s = S {a: t.a + 1, b: t.b + 1};
+                }
+                require(s.a == expected_a);
+                require(s.b == expected_b);
+            }
+        }
+    

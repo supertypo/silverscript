@@ -1,0 +1,12 @@
+        contract C() {
+            function verify(int[] x) {
+                require(x.length == 2);
+                require(x[0] == 7);
+                require(x[1] == 9);
+            }
+
+            entry main(int[] x) {
+                verify(x);
+            }
+        }
+    

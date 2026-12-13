@@ -1,0 +1,6 @@
+                contract Test() {
+                    entry main() {
+                        require(OpCovInputCount(byte[32]("AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA")) >= 0);
+                    }
+                }
+            

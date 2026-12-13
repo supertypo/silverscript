@@ -1,0 +1,14 @@
+        contract Arrays() {
+            bool[2] constant FLAGS = bool[2]{true, false};
+            int[2] constant NUMBERS = int[2]{1, 0};
+            bool[2] fieldFlags = bool[2]{true, false};
+            int[2] fieldNumbers = int[2]{1, 0};
+
+            entry main() {
+                require(byte[2](FLAGS) == byte[_](0x0100));
+                require(byte[16](NUMBERS) == byte[_](0x01000000000000000000000000000000));
+                require(byte[2](fieldFlags) == byte[_](0x0100));
+                require(byte[16](fieldNumbers) == byte[_](0x01000000000000000000000000000000));
+            }
+        }
+    

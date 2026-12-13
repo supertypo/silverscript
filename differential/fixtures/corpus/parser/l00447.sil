@@ -1,0 +1,13 @@
+        contract Structs() {
+            struct S {
+                int a;
+                byte[5] b;
+            }
+
+            entry main() {
+                S s = S {a: 1, b: 0x0102030405};
+                S {a: int x, b: byte[5] y} = s;
+                require(x == 1);
+            }
+        }
+    

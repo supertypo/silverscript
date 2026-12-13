@@ -1,0 +1,6 @@
+        contract C() {
+            entry main() : (int, int) {
+                return(1);
+            }
+        }
+    

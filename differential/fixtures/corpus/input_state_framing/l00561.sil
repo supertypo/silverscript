@@ -1,0 +1,10 @@
+    contract WideFirst(byte[80] initBlob, byte initA, byte initC) {
+        byte[80] blob = initBlob;
+        byte a = initA;
+        byte c = initC;
+
+        entry main(byte[80] expectedBlob) {
+            State remote = readInputState(1);
+            require(remote.blob == expectedBlob);
+        }
+    }

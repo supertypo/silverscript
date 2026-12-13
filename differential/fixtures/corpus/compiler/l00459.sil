@@ -1,0 +1,8 @@
+        contract StructConstructor(Pair pair) {
+            struct Pair { int value; }
+
+            entry main() {
+                require(pair.value == 1);
+            }
+        }
+    

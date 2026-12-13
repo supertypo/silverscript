@@ -1,0 +1,10 @@
+            contract C(byte[2] initBytes2) {
+                byte[2] someBytes2 = initBytes2;
+
+                entry main() {
+                    State x = readInputState(this.activeInputIndex);
+                    require(x.someBytes2.length == 2);
+                    require(x.someBytes2 == byte[_](0x3412));
+                }
+            }
+        

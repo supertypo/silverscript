@@ -1,0 +1,15 @@
+        contract Arrays() {
+            struct S { bool flag; int number; }
+
+            entry main(bool flag, int number) {
+                S[] values = S[]{S {flag: flag, number: number}};
+                values = values.append(S {flag: false, number: 0});
+
+                require(values.length == 2);
+                require(values[0].flag);
+                require(!values[1].flag);
+                require(values[0].number == 1);
+                require(values[1].number == 0);
+            }
+        }
+    

@@ -1,0 +1,9 @@
+        contract DebugToggle(int seed) {
+            int amount = 7;
+            int constant BONUS = 2;
+
+            entry spend(int x) {
+                require(x + amount + seed + BONUS > 0);
+            }
+        }
+    

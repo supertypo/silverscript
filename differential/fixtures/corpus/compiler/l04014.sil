@@ -1,0 +1,12 @@
+        contract C() {
+            struct Item {
+                int number;
+                byte[2] tag;
+            }
+
+            entry main(Item[] first, Item[] second) {
+                require(first.length == 1);
+                require(second.length == 2);
+            }
+        }
+    

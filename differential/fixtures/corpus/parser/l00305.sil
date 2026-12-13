@@ -1,0 +1,6 @@
+        contract Arrays() {
+            entry main() {
+                byte[_] value = byte[_](0x010203);
+            }
+        }
+    

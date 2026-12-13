@@ -1,0 +1,6 @@
+        contract ECDSA(sig signature, byte[33] publicKey) {
+            entry main() {
+                require(checkSigEcdsa(signature, publicKey));
+            }
+        }
+    

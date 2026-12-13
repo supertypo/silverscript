@@ -1,0 +1,21 @@
+        contract M(int initLeft, int initRight) {
+            struct Left {
+                int id;
+            }
+
+            struct Right {
+                int id;
+            }
+
+            Left left = Left {id: initLeft};
+            Right right = Right {id: initRight};
+
+            entry route() {
+                State next = State {
+                    left: Left {id: 3},
+                    right: Right {id: 4}
+                };
+                validateOutputState(0, next);
+            }
+        }
+    

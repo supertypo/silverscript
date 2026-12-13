@@ -1,0 +1,14 @@
+        pragma silverscript ^0.1.0;
+        contract TernaryHoist(int initX) {
+            int x = initX;
+
+            function get(State st): int {
+                return st.x;
+            }
+
+            entry main(bool useRemote) {
+                int v = useRemote ? get(readInputState(9)) : 42;
+                require(v == 42);
+            }
+        }
+    

@@ -1,0 +1,6 @@
+        contract FixedByteSequenceSplitMismatch() {
+            entry main(pubkey publicKey) {
+                (byte[1] left, byte[31] right) = publicKey.split(1);
+            }
+        }
+    

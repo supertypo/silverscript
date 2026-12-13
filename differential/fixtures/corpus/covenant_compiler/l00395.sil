@@ -1,0 +1,9 @@
+        contract Decls() {
+            byte dummy = 0x00;
+
+            #[covenant(from = 1, to = 2)]
+            function check(State prev_state, State[] new_states, int x) {
+                require(x >= 0);
+            }
+        }
+    

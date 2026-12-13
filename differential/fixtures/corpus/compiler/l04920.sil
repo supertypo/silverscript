@@ -1,0 +1,10 @@
+        contract Calls() {
+            entry first() {
+                second();
+            }
+
+            function second() {
+                require(true);
+            }
+        }
+    

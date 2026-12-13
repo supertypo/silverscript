@@ -1,0 +1,11 @@
+        pragma silverscript ^0.1.0;
+        contract BoolArrayRuntime() {
+            entry check(bool x) {
+                bool[] runtimeArr = bool[]{x, false};
+                bool[] constArr = bool[]{true, false};
+                require(runtimeArr.length == 2);
+                require(constArr.length == 2);
+                require(byte[2](runtimeArr) == byte[2](constArr));
+            }
+        }
+    

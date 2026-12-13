@@ -1,0 +1,8 @@
+contract Decls(int max_ins, int max_outs) {
+    int value = 0;
+
+    #[covenant(from = max_ins, to = max_outs, mode = verification)]
+    function transition_ok(State[] prev_states, State[] new_states, int delta) {
+        require(delta >= 0);
+    }
+}

@@ -1,0 +1,6 @@
+        contract RuntimeConstructor(int expected_lock_time) {
+            entry main() {
+                require(OpTxLockTime() == expected_lock_time);
+            }
+        }
+    

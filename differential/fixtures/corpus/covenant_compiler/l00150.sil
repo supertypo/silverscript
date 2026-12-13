@@ -1,0 +1,9 @@
+        contract Decls() {
+            int value = 0;
+
+            #[covenant(from = 2, to = 2, mode = verification)]
+            function transition_ok(int nonce) {
+                require(nonce >= 0);
+            }
+        }
+    

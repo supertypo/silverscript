@@ -1,0 +1,6 @@
+        contract Bad(int __arg) {
+            entry main() {
+                require(__arg == 1);
+            }
+        }
+    

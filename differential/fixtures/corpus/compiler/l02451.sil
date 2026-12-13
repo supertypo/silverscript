@@ -1,0 +1,7 @@
+        contract Arrays() {
+            entry main(int[2][] rows) {
+                int[2][1] fixedRows = int[2][1](rows);
+                require(fixedRows.length == 1);
+            }
+        }
+    

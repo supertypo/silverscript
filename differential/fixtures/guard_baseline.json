@@ -1,0 +1,856 @@
+{
+  "contracts": {
+    "ast_format/l00233": {
+      "bytes": 176,
+      "seeds": {
+        "auto/main/shape0": {
+          "units": 2194,
+          "peak_stack": 10
+        }
+      }
+    },
+    "ast_format/l00254": {
+      "bytes": 235,
+      "seeds": {
+        "auto/__covenant_entrypoint_auth_spend/shape7": {
+          "units": 519,
+          "peak_stack": 13
+        }
+      }
+    },
+    "chess/chess_settle": {
+      "bytes": 2356,
+      "seeds": {}
+    },
+    "chess/player": {
+      "bytes": 2823,
+      "seeds": {}
+    },
+    "compiler/l01748": {
+      "bytes": 132,
+      "seeds": {}
+    },
+    "compiler/l02629": {
+      "bytes": 103,
+      "seeds": {}
+    },
+    "compiler/l02653": {
+      "bytes": 525,
+      "seeds": {}
+    },
+    "compiler/l03094": {
+      "bytes": 154,
+      "seeds": {
+        "auto/__covenant_entrypoint_auth_step/shape0": {
+          "units": 1372,
+          "peak_stack": 17
+        }
+      }
+    },
+    "compiler/l03105": {
+      "bytes": 242,
+      "seeds": {
+        "auto/__covenant_entrypoint_auth_step/shape7": {
+          "units": 605,
+          "peak_stack": 18
+        }
+      }
+    },
+    "compiler/l03116": {
+      "bytes": 352,
+      "seeds": {
+        "auto/__covenant_entrypoint_auth_step/shape7": {
+          "units": 826,
+          "peak_stack": 16
+        }
+      }
+    },
+    "compiler/l03127": {
+      "bytes": 1824,
+      "seeds": {
+        "auto/__covenant_entrypoint_auth_auth_transition/shape0": {
+          "units": 11400,
+          "peak_stack": 17
+        },
+        "auto/__covenant_entrypoint_auth_auth_verification_multi/shape7": {
+          "units": 3775,
+          "peak_stack": 18
+        },
+        "auto/__covenant_entrypoint_auth_auth_verification_single/shape7": {
+          "units": 3839,
+          "peak_stack": 18
+        },
+        "auto/__covenant_entrypoint_auth_fanout_verification/shape7": {
+          "units": 3798,
+          "peak_stack": 16
+        },
+        "auto/__covenant_entrypoint_auth_inferred_auth/shape7": {
+          "units": 3782,
+          "peak_stack": 16
+        },
+        "auto/__covenant_entrypoint_auth_inferred_transition/shape0": {
+          "units": 11408,
+          "peak_stack": 17
+        },
+        "auto/__covenant_entrypoint_auth_singleton_terminate/shape7": {
+          "units": 3802,
+          "peak_stack": 18
+        },
+        "auto/__covenant_entrypoint_auth_singleton_transition/shape0": {
+          "units": 11412,
+          "peak_stack": 17
+        }
+      }
+    },
+    "compiler/l03174": {
+      "bytes": 2089,
+      "seeds": {
+        "auto/__leader_cov_transition/shape1": {
+          "units": 20189,
+          "peak_stack": 28
+        }
+      }
+    },
+    "compiler/l03199": {
+      "bytes": 258,
+      "seeds": {
+        "auto/__covenant_entrypoint_auth_split/shape7": {
+          "units": 644,
+          "peak_stack": 15
+        }
+      }
+    },
+    "compiler/l03216": {
+      "bytes": 533,
+      "seeds": {}
+    },
+    "compiler/l03250": {
+      "bytes": 102,
+      "seeds": {
+        "auto/__covenant_entrypoint_auth_bump/shape0": {
+          "units": 854,
+          "peak_stack": 13
+        }
+      }
+    },
+    "compiler/l03267": {
+      "bytes": 232,
+      "seeds": {
+        "auto/__covenant_entrypoint_auth_fanout/shape7": {
+          "units": 521,
+          "peak_stack": 12
+        }
+      }
+    },
+    "compiler/l03284": {
+      "bytes": 153,
+      "seeds": {
+        "auto/__covenant_entrypoint_auth_bump_or_terminate/shape7": {
+          "units": 363,
+          "peak_stack": 12
+        }
+      }
+    },
+    "compiler/l03301": {
+      "bytes": 356,
+      "seeds": {
+        "auto/__covenant_entrypoint_auth_step/shape7": {
+          "units": 839,
+          "peak_stack": 18
+        }
+      }
+    },
+    "compiler/l03319": {
+      "bytes": 367,
+      "seeds": {
+        "auto/__covenant_entrypoint_auth_step/shape7": {
+          "units": 921,
+          "peak_stack": 18
+        }
+      }
+    },
+    "compiler/l03337": {
+      "bytes": 154,
+      "seeds": {
+        "auto/__covenant_entrypoint_auth_step/shape0": {
+          "units": 1372,
+          "peak_stack": 17
+        }
+      }
+    },
+    "compiler/l03355": {
+      "bytes": 754,
+      "seeds": {}
+    },
+    "compiler/l03401": {
+      "bytes": 718,
+      "seeds": {
+        "auto/__leader_step/shape1": {
+          "units": 7846,
+          "peak_stack": 28
+        }
+      }
+    },
+    "compiler/l03449": {
+      "bytes": 352,
+      "seeds": {
+        "auto/__covenant_entrypoint_auth_step/shape7": {
+          "units": 826,
+          "peak_stack": 16
+        }
+      }
+    },
+    "compiler/l03467": {
+      "bytes": 753,
+      "seeds": {}
+    },
+    "compiler/l03513": {
+      "bytes": 154,
+      "seeds": {
+        "auto/__covenant_entrypoint_auth_step/shape0": {
+          "units": 1372,
+          "peak_stack": 17
+        }
+      }
+    },
+    "compiler/l07772": {
+      "bytes": 90,
+      "seeds": {
+        "auto/main/shape0": {
+          "units": 779,
+          "peak_stack": 9
+        }
+      }
+    },
+    "compiler/l07964": {
+      "bytes": 90,
+      "seeds": {
+        "auto/main/shape0": {
+          "units": 779,
+          "peak_stack": 9
+        }
+      }
+    },
+    "compiler/l07996": {
+      "bytes": 74,
+      "seeds": {
+        "auto/main/shape0": {
+          "units": 648,
+          "peak_stack": 8
+        }
+      }
+    },
+    "compiler/l08032": {
+      "bytes": 90,
+      "seeds": {
+        "auto/main/shape0": {
+          "units": 779,
+          "peak_stack": 9
+        }
+      }
+    },
+    "compiler/l08645": {
+      "bytes": 88,
+      "seeds": {}
+    },
+    "compiler/l08673": {
+      "bytes": 92,
+      "seeds": {}
+    },
+    "compiler/l08706": {
+      "bytes": 106,
+      "seeds": {
+        "auto/noop/shape0": {
+          "units": 250,
+          "peak_stack": 4
+        }
+      }
+    },
+    "compiler/l08738": {
+      "bytes": 95,
+      "seeds": {}
+    },
+    "compiler/l08765": {
+      "bytes": 240,
+      "seeds": {
+        "auto/noop/shape0": {
+          "units": 518,
+          "peak_stack": 6
+        }
+      }
+    },
+    "compiler/l08870": {
+      "bytes": 106,
+      "seeds": {
+        "auto/noop/shape0": {
+          "units": 250,
+          "peak_stack": 4
+        }
+      }
+    },
+    "compiler/l08896": {
+      "bytes": 175,
+      "seeds": {}
+    },
+    "compiler/l09000": {
+      "bytes": 241,
+      "seeds": {
+        "auto/noop/shape0": {
+          "units": 520,
+          "peak_stack": 5
+        }
+      }
+    },
+    "compiler/l09029": {
+      "bytes": 239,
+      "seeds": {
+        "auto/noop/shape0": {
+          "units": 516,
+          "peak_stack": 5
+        }
+      }
+    },
+    "compiler/l09062": {
+      "bytes": 157,
+      "seeds": {
+        "auto/noop/shape0": {
+          "units": 352,
+          "peak_stack": 5
+        }
+      }
+    },
+    "compiler/l09086": {
+      "bytes": 195,
+      "seeds": {
+        "auto/noop/shape0": {
+          "units": 428,
+          "peak_stack": 5
+        }
+      }
+    },
+    "compiler/l09137": {
+      "bytes": 108,
+      "seeds": {
+        "auto/noop/shape0": {
+          "units": 254,
+          "peak_stack": 4
+        }
+      }
+    },
+    "compiler/l09156": {
+      "bytes": 140,
+      "seeds": {
+        "auto/noop/shape0": {
+          "units": 318,
+          "peak_stack": 4
+        }
+      }
+    },
+    "compiler/l09177": {
+      "bytes": 97,
+      "seeds": {
+        "auto/main/shape0": {
+          "units": 698,
+          "peak_stack": 7
+        },
+        "auto/noop/shape0": {
+          "units": 232,
+          "peak_stack": 4
+        }
+      }
+    },
+    "compiler/l09196": {
+      "bytes": 119,
+      "seeds": {
+        "auto/noop/shape0": {
+          "units": 276,
+          "peak_stack": 4
+        }
+      }
+    },
+    "compiler/l09217": {
+      "bytes": 106,
+      "seeds": {
+        "auto/noop/shape0": {
+          "units": 250,
+          "peak_stack": 4
+        }
+      }
+    },
+    "compiler/l09237": {
+      "bytes": 182,
+      "seeds": {
+        "auto/noop/shape0": {
+          "units": 402,
+          "peak_stack": 4
+        }
+      }
+    },
+    "compiler/l09260": {
+      "bytes": 248,
+      "seeds": {
+        "auto/noop/shape0": {
+          "units": 534,
+          "peak_stack": 4
+        }
+      }
+    },
+    "compiler/l09283": {
+      "bytes": 246,
+      "seeds": {
+        "auto/noop/shape0": {
+          "units": 530,
+          "peak_stack": 4
+        }
+      }
+    },
+    "compiler/l09323": {
+      "bytes": 93,
+      "seeds": {}
+    },
+    "compiler/l09338": {
+      "bytes": 91,
+      "seeds": {}
+    },
+    "compiler/l09354": {
+      "bytes": 167,
+      "seeds": {}
+    },
+    "compiler/l09375": {
+      "bytes": 198,
+      "seeds": {
+        "auto/noop/shape0": {
+          "units": 434,
+          "peak_stack": 5
+        }
+      }
+    },
+    "compiler/l09413": {
+      "bytes": 94,
+      "seeds": {
+        "auto/noop/shape0": {
+          "units": 226,
+          "peak_stack": 4
+        }
+      }
+    },
+    "compiler/l09444": {
+      "bytes": 163,
+      "seeds": {
+        "auto/noop/shape0": {
+          "units": 364,
+          "peak_stack": 6
+        }
+      }
+    },
+    "compiler/l09486": {
+      "bytes": 178,
+      "seeds": {
+        "auto/main/shape0": {
+          "units": 1627,
+          "peak_stack": 13
+        }
+      }
+    },
+    "compiler/l09528": {
+      "bytes": 116,
+      "seeds": {
+        "auto/noop/shape0": {
+          "units": 270,
+          "peak_stack": 4
+        }
+      }
+    },
+    "compiler/l09758": {
+      "bytes": 125,
+      "seeds": {}
+    },
+    "compiler/l09970": {
+      "bytes": 125,
+      "seeds": {}
+    },
+    "compiler/l10007": {
+      "bytes": 130,
+      "seeds": {}
+    },
+    "compiler/l10109": {
+      "bytes": 162,
+      "seeds": {}
+    },
+    "compiler/l10135": {
+      "bytes": 162,
+      "seeds": {}
+    },
+    "compiler/l10165": {
+      "bytes": 162,
+      "seeds": {}
+    },
+    "compiler/l10550": {
+      "bytes": 114,
+      "seeds": {
+        "auto/main/shape0": {
+          "units": 978,
+          "peak_stack": 11
+        }
+      }
+    },
+    "compiler/l10585": {
+      "bytes": 114,
+      "seeds": {
+        "auto/main/shape0": {
+          "units": 978,
+          "peak_stack": 11
+        }
+      }
+    },
+    "compiler/l12192": {
+      "bytes": 23,
+      "seeds": {}
+    },
+    "compiler/l15075": {
+      "bytes": 119,
+      "seeds": {
+        "auto/main/shape4": {
+          "units": 280,
+          "peak_stack": 6
+        }
+      }
+    },
+    "compiler/l17182": {
+      "bytes": 94,
+      "seeds": {
+        "auto/route/shape0": {
+          "units": 813,
+          "peak_stack": 9
+        }
+      }
+    },
+    "covenant_compiler/l00037": {
+      "bytes": 235,
+      "seeds": {
+        "auto/__covenant_entrypoint_auth_spend/shape7": {
+          "units": 519,
+          "peak_stack": 13
+        }
+      }
+    },
+    "covenant_compiler/l00060": {
+      "bytes": 235,
+      "seeds": {
+        "auto/__covenant_entrypoint_auth_spend/shape7": {
+          "units": 519,
+          "peak_stack": 13
+        }
+      }
+    },
+    "covenant_compiler/l00083": {
+      "bytes": 518,
+      "seeds": {}
+    },
+    "covenant_compiler/l00107": {
+      "bytes": 518,
+      "seeds": {}
+    },
+    "covenant_compiler/l00131": {
+      "bytes": 501,
+      "seeds": {}
+    },
+    "covenant_compiler/l00293": {
+      "bytes": 103,
+      "seeds": {}
+    },
+    "covenant_compiler/l00312": {
+      "bytes": 235,
+      "seeds": {
+        "auto/__covenant_entrypoint_auth_split/shape7": {
+          "units": 519,
+          "peak_stack": 13
+        }
+      }
+    },
+    "covenant_compiler/l00395": {
+      "bytes": 235,
+      "seeds": {
+        "auto/__covenant_entrypoint_auth_check/shape7": {
+          "units": 519,
+          "peak_stack": 13
+        }
+      }
+    },
+    "covenant_compiler/l00412": {
+      "bytes": 102,
+      "seeds": {
+        "auto/__covenant_entrypoint_auth_roll/shape0": {
+          "units": 854,
+          "peak_stack": 13
+        }
+      }
+    },
+    "covenant_compiler/l00474": {
+      "bytes": 102,
+      "seeds": {
+        "auto/__covenant_entrypoint_auth_roll/shape0": {
+          "units": 854,
+          "peak_stack": 13
+        }
+      }
+    },
+    "covenant_compiler/l00491": {
+      "bytes": 102,
+      "seeds": {
+        "auto/__covenant_entrypoint_auth_roll/shape0": {
+          "units": 854,
+          "peak_stack": 13
+        }
+      }
+    },
+    "covenant_compiler/l00545": {
+      "bytes": 153,
+      "seeds": {
+        "auto/__covenant_entrypoint_auth_roll/shape7": {
+          "units": 363,
+          "peak_stack": 12
+        }
+      }
+    },
+    "covenant_compiler/l00600": {
+      "bytes": 154,
+      "seeds": {
+        "auto/__covenant_entrypoint_auth_check/shape7": {
+          "units": 365,
+          "peak_stack": 11
+        }
+      }
+    },
+    "covenant_compiler/l00649": {
+      "bytes": 388,
+      "seeds": {
+        "auto/__covenant_entrypoint_auth_spend/shape7": {
+          "units": 884,
+          "peak_stack": 13
+        }
+      }
+    },
+    "covenant_compiler/l00745": {
+      "bytes": 539,
+      "seeds": {
+        "auto/recover/shape1": {
+          "units": 1186,
+          "peak_stack": 4
+        }
+      }
+    },
+    "covenant_compiler/l00773": {
+      "bytes": 1009,
+      "seeds": {}
+    },
+    "covenant_compiler/l00840": {
+      "bytes": 778,
+      "seeds": {}
+    },
+    "covenant_compiler/l00966": {
+      "bytes": 538,
+      "seeds": {}
+    },
+    "covenant_declaration_ast/l00119": {
+      "bytes": 1824,
+      "seeds": {
+        "auto/__covenant_entrypoint_auth_auth_transition/shape0": {
+          "units": 11400,
+          "peak_stack": 17
+        },
+        "auto/__covenant_entrypoint_auth_auth_verification_multi/shape7": {
+          "units": 3775,
+          "peak_stack": 18
+        },
+        "auto/__covenant_entrypoint_auth_auth_verification_single/shape7": {
+          "units": 3839,
+          "peak_stack": 18
+        },
+        "auto/__covenant_entrypoint_auth_fanout_verification/shape7": {
+          "units": 3798,
+          "peak_stack": 16
+        },
+        "auto/__covenant_entrypoint_auth_inferred_auth/shape7": {
+          "units": 3782,
+          "peak_stack": 16
+        },
+        "auto/__covenant_entrypoint_auth_inferred_transition/shape0": {
+          "units": 11408,
+          "peak_stack": 17
+        },
+        "auto/__covenant_entrypoint_auth_singleton_terminate/shape7": {
+          "units": 3802,
+          "peak_stack": 18
+        },
+        "auto/__covenant_entrypoint_auth_singleton_transition/shape0": {
+          "units": 11412,
+          "peak_stack": 17
+        }
+      }
+    },
+    "covenant_declaration_ast/l00216": {
+      "bytes": 2089,
+      "seeds": {
+        "auto/__leader_cov_transition/shape1": {
+          "units": 20189,
+          "peak_stack": 28
+        }
+      }
+    },
+    "covenant_declaration_security/l00023": {
+      "bytes": 112,
+      "seeds": {}
+    },
+    "covenant_declaration_security/l00036": {
+      "bytes": 183,
+      "seeds": {}
+    },
+    "covenant_declaration_security/l00071": {
+      "bytes": 518,
+      "seeds": {}
+    },
+    "covenant_declaration_security/l00082": {
+      "bytes": 506,
+      "seeds": {
+        "auto/__leader_carry_forward/shape1": {
+          "units": 5416,
+          "peak_stack": 21
+        }
+      }
+    },
+    "covenant_declaration_security/l00093": {
+      "bytes": 525,
+      "seeds": {}
+    },
+    "covenant_declaration_security/l00104": {
+      "bytes": 818,
+      "seeds": {}
+    },
+    "covenant_declaration_security/l00135": {
+      "bytes": 111,
+      "seeds": {}
+    },
+    "covenant_declaration_security/l00147": {
+      "bytes": 235,
+      "seeds": {
+        "auto/__covenant_entrypoint_auth_step/shape7": {
+          "units": 536,
+          "peak_stack": 11
+        }
+      }
+    },
+    "dotk/dotk_deed": {
+      "bytes": 3112,
+      "seeds": {}
+    },
+    "dotk/dotk_gap": {
+      "bytes": 6264,
+      "seeds": {}
+    },
+    "dotk/v2_dotk_deed": {
+      "bytes": 932,
+      "seeds": {}
+    },
+    "dotk/v2_dotk_gap": {
+      "bytes": 13079,
+      "seeds": {}
+    },
+    "examples/covenant_id": {
+      "bytes": 486,
+      "seeds": {
+        "auto/main/shape0": {
+          "units": 6752,
+          "peak_stack": 22
+        }
+      }
+    },
+    "examples/fungible-token": {
+      "bytes": 1579,
+      "seeds": {}
+    },
+    "examples/fungible-token-minter": {
+      "bytes": 1258,
+      "seeds": {}
+    },
+    "harness/plain_reader": {
+      "bytes": 760,
+      "seeds": {
+        "seed/bump": {
+          "units": 5052,
+          "peak_stack": 17
+        },
+        "seed/peer": {
+          "units": 4517,
+          "peak_stack": 21
+        },
+        "seed/peer-subject-second": {
+          "units": 4505,
+          "peak_stack": 21
+        },
+        "seed/sum": {
+          "units": 7882,
+          "peak_stack": 24
+        }
+      }
+    },
+    "harness/template_reader": {
+      "bytes": 613,
+      "seeds": {
+        "seed/read": {
+          "units": 2269,
+          "peak_stack": 15
+        },
+        "seed/record": {
+          "units": 4796,
+          "peak_stack": 13
+        }
+      }
+    },
+    "input_state_framing/l00240": {
+      "bytes": 166,
+      "seeds": {
+        "auto/main/shape0": {
+          "units": 1284,
+          "peak_stack": 11
+        }
+      }
+    },
+    "input_state_framing/l00445": {
+      "bytes": 194,
+      "seeds": {
+        "auto/main/shape0": {
+          "units": 2360,
+          "peak_stack": 10
+        }
+      }
+    },
+    "input_state_framing/l00547": {
+      "bytes": 235,
+      "seeds": {
+        "auto/main/shape0": {
+          "units": 2065,
+          "peak_stack": 12
+        }
+      }
+    },
+    "input_state_framing/l00561": {
+      "bytes": 240,
+      "seeds": {
+        "auto/main/shape0": {
+          "units": 2090,
+          "peak_stack": 12
+        }
+      }
+    },
+    "input_state_framing/l00575": {
+      "bytes": 231,
+      "seeds": {
+        "auto/main/shape0": {
+          "units": 2045,
+          "peak_stack": 12
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,6 @@
+        contract Types(sig s, datasig ds) {
+            entry main() {
+                require(true);
+            }
+        }
+    

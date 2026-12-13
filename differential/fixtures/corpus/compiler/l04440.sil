@@ -1,0 +1,15 @@
+        contract C() {
+            struct S {
+                int a;
+                string b;
+            }
+
+            function f(S x) {
+                require(x.a == 0);
+            }
+
+            entry main() {
+                f(S {a: "hello", b: "world"});
+            }
+        }
+    

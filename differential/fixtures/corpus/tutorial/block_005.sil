@@ -1,0 +1,25 @@
+pragma silverscript ^0.1.0;
+
+contract RecurringPayment(pubkey recipient, int paymentAmount, int period) {
+    entry withdraw() {
+        // Must wait for the period to elapse
+        require(this.ageDaa >= period);
+        
+        // First output must pay the recipient
+        byte[36] recipientScriptPubKey = new ScriptPubKeyP2PK(recipient);
+        require(tx.outputs[0].scriptPubKey == byte[](recipientScriptPubKey));
+        require(tx.outputs[0].value >= paymentAmount);
+        
+        // Calculate change
+        int inputValue = tx.inputs[this.activeInputIndex].value;
+        int minerFee = 1000;
+        int changeValue = inputValue - paymentAmount - minerFee;
+        
+        // If sufficient funds remain, send change back to contract
+        if (changeValue >= paymentAmount + minerFee) {
+            byte[] changeScriptPubKey = tx.inputs[this.activeInputIndex].scriptPubKey;
+            require(tx.outputs[1].scriptPubKey == changeScriptPubKey);
+            require(tx.outputs[1].value == changeValue);
+        }
+    }
+}

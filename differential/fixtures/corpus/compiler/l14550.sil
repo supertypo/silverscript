@@ -1,0 +1,7 @@
+        contract Test() {
+            entry test(byte value) {
+                int converted = signed(value);
+                require(converted == -127);
+            }
+        }
+    

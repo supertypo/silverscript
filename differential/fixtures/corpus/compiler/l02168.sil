@@ -1,0 +1,7 @@
+        contract Arrays() {
+            entry main() {
+                byte[][] values = byte[][]{byte[](0x01), byte[](0x0203)};
+                require(values.length == 2);
+            }
+        }
+    

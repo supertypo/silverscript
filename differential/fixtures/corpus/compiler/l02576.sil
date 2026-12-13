@@ -1,0 +1,12 @@
+        contract Arrays() {
+            struct Wrapped {
+                byte[32] hash;
+            }
+
+            entry main() {
+                byte[31] hash = byte[_](0x000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e);
+                Wrapped wrapped = Wrapped {hash: byte[32](hash)};
+                require(wrapped.hash.length == 32);
+            }
+        }
+    

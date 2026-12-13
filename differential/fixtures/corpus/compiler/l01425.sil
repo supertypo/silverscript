@@ -1,0 +1,8 @@
+        contract Bytes() {
+            entry main() {
+                byte value = 5;
+                int result = -value;
+                require(result == 0);
+            }
+        }
+    

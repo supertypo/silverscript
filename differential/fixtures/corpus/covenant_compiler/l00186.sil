@@ -1,0 +1,9 @@
+        contract Decls() {
+            int value = 0;
+
+            #[covenant(binding = auth, from = 1, to = 2, mode = verification)]
+            function split(int nonce) {
+                require(nonce >= 0);
+            }
+        }
+    

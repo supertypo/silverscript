@@ -1,0 +1,8 @@
+    contract Counter(int init_value) {
+        int value = init_value;
+
+        #[covenant(binding = auth, from = 1, to = 2)]
+        function step(State prev_state, State[] new_states) {
+            require(prev_state.value >= 0);
+        }
+    }

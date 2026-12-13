@@ -1,0 +1,7 @@
+        contract Test() {
+            entry test(int x) {
+                byte encoded = x as byte;
+                require(encoded == encoded);
+            }
+        }
+    

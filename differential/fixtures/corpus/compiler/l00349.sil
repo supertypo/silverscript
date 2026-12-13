@@ -1,0 +1,6 @@
+        contract Types(int a, bool b, string c, byte[] d, byte e, byte[4] f, pubkey pk, sig s, datasig ds) {
+            entry main() {
+                require(true);
+            }
+        }
+    

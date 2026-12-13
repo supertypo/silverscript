@@ -1,0 +1,6 @@
+        contract TimeLock() {
+            entry main() {
+                require(tx.time >= 9223372036854775807 weeks);
+            }
+        }
+    

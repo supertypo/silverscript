@@ -1,0 +1,10 @@
+        contract Test() {
+            int constant HALF_SIZE = 2;
+            int constant SIZE = HALF_SIZE * 2;
+            int[SIZE] values = int[_]{1, 2, 3, 4};
+
+            entry test() {
+                require(values.length == SIZE);
+            }
+        }
+    

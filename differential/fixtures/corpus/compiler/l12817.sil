@@ -1,0 +1,6 @@
+                contract Test() {
+                    entry main() {
+                        require(OpTxInputSpkLen(0) == OpTxInputSpkLen(0));
+                    }
+                }
+            

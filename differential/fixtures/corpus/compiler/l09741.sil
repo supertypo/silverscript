@@ -1,0 +1,7 @@
+        contract C() {
+            entry main() {
+                byte[] value = byte[](0x);
+                require(value.length == 0);
+            }
+        }
+    

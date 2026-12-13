@@ -1,0 +1,7 @@
+        contract Arrays() {
+            entry main(int[2][1] rows) {
+                int[2][] dynamicRows = int[2][](rows);
+                require(dynamicRows.length == 1);
+            }
+        }
+    

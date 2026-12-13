@@ -1,0 +1,10 @@
+        contract Returns() {
+            function pair() : (int, int) {
+                return(1, 2);
+            }
+
+            entry main() {
+                int a, int b = pair();
+            }
+        }
+    

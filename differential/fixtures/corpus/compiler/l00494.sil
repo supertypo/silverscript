@@ -1,0 +1,12 @@
+        contract C() {
+            struct Inner { int b; }
+            struct Outer {
+                Inner a;
+                int a_b;
+            }
+
+            entry main(Outer o) {
+                require(o.a.b == o.a_b);
+            }
+        }
+    

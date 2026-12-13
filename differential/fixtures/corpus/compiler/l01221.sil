@@ -1,0 +1,6 @@
+        contract Types(byte[] blob) {
+            entry main() {
+                require(true);
+            }
+        }
+    

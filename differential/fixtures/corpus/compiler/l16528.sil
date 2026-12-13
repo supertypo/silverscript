@@ -1,0 +1,12 @@
+        contract LoopReferenceBeforeShadowing() {
+            entry main() {
+                int x = 3;
+                for (i, 0, 2, 2) {
+                    require(x == 3);
+                    int x = i + 1;
+                    require(x == i + 1);
+                }
+                require(x == 3);
+            }
+        }
+    

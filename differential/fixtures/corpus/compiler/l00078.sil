@@ -1,0 +1,8 @@
+        contract Metadata(int initial) {
+            int value = initial;
+
+            entry main(int expected) {
+                require(value == expected);
+            }
+        }
+    

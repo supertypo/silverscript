@@ -1,0 +1,39 @@
+pragma silverscript ^0.1.0;
+
+contract Mecenas(
+    pubkey recipient,
+    byte[32] funder,
+    int pledgePerBlock,
+    byte[8] initialBlock,
+) {
+    entry receive() {
+        byte[36] recipientScriptPubKey = new ScriptPubKeyP2PK(recipient);
+        require(tx.outputs[0].scriptPubKey == byte[](recipientScriptPubKey));
+
+        int initial = int(initialBlock);
+        require(tx.daa >= initial);
+
+        int passedBlocks = OpTxLockTime() - initial;
+        int pledge = passedBlocks * pledgePerBlock;
+
+        int minerFee = 1000;
+        int currentValue = tx.inputs[this.activeInputIndex].value;
+        int changeValue = currentValue - pledge - minerFee;
+
+        if (changeValue <= pledgePerBlock + minerFee) {
+            require(tx.outputs[0].value == currentValue - minerFee);
+        } else {
+            require(tx.outputs[0].value == pledge);
+            require(tx.outputs[1].value == changeValue);
+
+            byte[] bcValue = byte[](0x08) + OpTxLockTime() as byte[8] + this.activeScriptPubKey.split(9).1;
+            byte[37] lockValue = new ScriptPubKeyP2SH(blake2b(bcValue));
+            require(tx.outputs[1].scriptPubKey == byte[](lockValue));
+        }
+    }
+
+    entry reclaim(pubkey pk, sig s) {
+        require(blake2b(byte[](pk)) == funder);
+        require(checkSig(s, pk));
+    }
+}

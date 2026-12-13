@@ -1,0 +1,11 @@
+pragma silverscript ^0.1.0;
+
+contract Test() {
+    entry hello(sig s, pubkey pk) {
+        require(checkSig(s, pk));
+    }
+
+    entry world(int a) {
+        require(a + 5 == 10);
+    }
+}

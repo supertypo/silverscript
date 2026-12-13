@@ -1,0 +1,7 @@
+        contract Test() {
+            entry main(bool value) {
+                int normalized = value as int;
+                require(normalized == 1);
+            }
+        }
+    

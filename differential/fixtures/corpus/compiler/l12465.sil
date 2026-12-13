@@ -1,0 +1,6 @@
+                contract Test() {
+                    entry main() {
+                        require(byte[](OpInputCovenantId(0)) == byte[]("cov"));
+                    }
+                }
+            

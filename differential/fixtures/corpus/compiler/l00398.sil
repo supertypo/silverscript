@@ -1,0 +1,13 @@
+        contract StructState(Pair init_pair) {
+            struct Pair {
+                int amount;
+                byte[2] code;
+            }
+
+            Pair from_param = init_pair;
+
+            entry main() {
+                require(true);
+            }
+        }
+    

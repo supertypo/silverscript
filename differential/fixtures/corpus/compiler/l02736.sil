@@ -1,0 +1,10 @@
+        contract Bad() {
+            struct __Hidden {
+                int value;
+            }
+
+            entry main() {
+                require(true);
+            }
+        }
+    

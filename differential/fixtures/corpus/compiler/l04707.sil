@@ -1,0 +1,11 @@
+        contract Calls() {
+            function f(int a, int b) : (int, int) {
+                return(a + b, a * b);
+            }
+
+            entry main() {
+                (int sum, byte[] prod) = f(2, 3);
+                require(sum == 5);
+            }
+        }
+    

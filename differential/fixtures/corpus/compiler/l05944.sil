@@ -1,0 +1,8 @@
+        contract Arrays() {
+            entry main() {
+                int[] values = int[]{1};
+                require(values.append(2).length == 2);
+                require(values.length == 1);
+            }
+        }
+    

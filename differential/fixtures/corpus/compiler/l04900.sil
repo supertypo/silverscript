@@ -1,0 +1,11 @@
+        contract Calls() {
+            function f() : int {
+                return(5);
+            }
+
+            entry main() {
+                byte[_] x = byte[_](0x1234);
+                require(f() == x);
+            }
+        }
+    

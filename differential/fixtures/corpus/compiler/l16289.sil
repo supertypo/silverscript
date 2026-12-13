@@ -1,0 +1,13 @@
+        contract ByteSequenceOperations() {
+            entry main(string text, pubkey publicKey, sig signature, datasig dataSignature) {
+                (string textLeft, string textRight) = text.split(1);
+                (byte[] pubkeyLeft, byte[] pubkeyRight) = publicKey.split(1);
+                (byte[] sigLeft, byte[] sigRight) = signature.split(1);
+                (byte[] datasigLeft, byte[] datasigRight) = dataSignature.split(1);
+                string textSlice = text.slice(0, 1);
+                byte[] pubkeySlice = publicKey.slice(0, 1);
+                byte[] sigSlice = signature.slice(0, 1);
+                byte[] datasigSlice = dataSignature.slice(0, 1);
+            }
+        }
+    

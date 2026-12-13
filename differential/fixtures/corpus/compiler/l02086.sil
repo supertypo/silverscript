@@ -1,0 +1,9 @@
+        contract Arrays() {
+            entry main() {
+                byte[2][_] x = byte[2][_]{byte[2](0x0102), byte[2](0x0304)};
+                byte[2][_] y = byte[2][_]{byte[2](0x0506)};
+                byte[2][_] z = x + y;
+                require(z.length == 3);
+            }
+        }
+    

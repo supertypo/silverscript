@@ -1,0 +1,10 @@
+        contract Boundary(int committed) {
+            int stored = committed;
+
+            entry main(int left, int right) {
+                require(stored == 9);
+                require(left == 11);
+                require(right == 22);
+            }
+        }
+    

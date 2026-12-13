@@ -1,0 +1,7 @@
+        contract ArrayCastRepresentation() {
+            entry main() {
+                byte[2] values = byte[2](int[2]{1, 2});
+                require(values.length == 2);
+            }
+        }
+    

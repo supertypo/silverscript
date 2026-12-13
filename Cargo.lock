@@ -3841,7 +3841,22 @@ dependencies = [
  "serde",
  "serde_bytes",
  "serde_json",
- "silverscript-core",
+ "silverscript-core 1.0.2",
+ "thiserror 1.0.69",
+]
+
+[[package]]
+name = "silverscript-abi"
+version = "1.0.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "ef90f7abef4a4b02e0c98d8a073b580bcc6590051a9b127ac42b641413587de6"
+dependencies = [
+ "faster-hex 0.10.0",
+ "kaspa-txscript",
+ "serde",
+ "serde_bytes",
+ "serde_json",
+ "silverscript-core 1.0.2 (registry+https://github.com/rust-lang/crates.io-index)",
  "thiserror 1.0.69",
 ]
 
@@ -3853,10 +3868,10 @@ dependencies = [
  "kaspa-consensus-core",
  "kaspa-txscript",
  "kaspa-txscript-errors",
- "silverscript-abi",
+ "silverscript-abi 1.0.2",
  "silverscript-debug-artifact",
  "silverscript-debugger-session",
- "silverscript-lang",
+ "silverscript-lang 1.0.2",
 ]
 
 [[package]]
@@ -3868,12 +3883,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "silverscript-core"
+version = "1.0.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "181efc7227920cf929247629c42034130eca17d971057e4ef2c224982f5474cb"
+dependencies = [
+ "blake3",
+ "kaspa-txscript",
+]
+
+[[package]]
 name = "silverscript-debug-artifact"
 version = "1.0.2"
 dependencies = [
  "serde",
- "silverscript-abi",
- "silverscript-lang",
+ "silverscript-abi 1.0.2",
+ "silverscript-lang 1.0.2",
 ]
 
 [[package]]
@@ -3887,10 +3912,29 @@ dependencies = [
  "kaspa-txscript-errors",
  "serde",
  "serde_json",
- "silverscript-abi",
+ "silverscript-abi 1.0.2",
  "silverscript-debug-artifact",
- "silverscript-lang",
+ "silverscript-lang 1.0.2",
  "thiserror 1.0.69",
+]
+
+[[package]]
+name = "silverscript-differential"
+version = "1.0.2"
+dependencies = [
+ "blake2b_simd",
+ "blake3",
+ "kaspa-consensus-core",
+ "kaspa-txscript",
+ "kaspa-txscript-errors",
+ "rand 0.8.6",
+ "secp256k1",
+ "serde",
+ "serde_json",
+ "silverscript-abi 1.0.2",
+ "silverscript-abi 1.0.2 (registry+https://github.com/rust-lang/crates.io-index)",
+ "silverscript-lang 1.0.2",
+ "silverscript-lang 1.0.2 (registry+https://github.com/rust-lang/crates.io-index)",
 ]
 
 [[package]]
@@ -3920,10 +3964,38 @@ dependencies = [
  "serde",
  "serde_json",
  "sha2",
- "silverscript-abi",
- "silverscript-core",
+ "silverscript-abi 1.0.2",
+ "silverscript-core 1.0.2",
  "thiserror 1.0.69",
  "tokio",
+]
+
+[[package]]
+name = "silverscript-lang"
+version = "1.0.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "d026b093d47e13a2d7a94d3f09215619da093a25716c5ef1ef467375c32bbcbe"
+dependencies = [
+ "blake2b_simd",
+ "blake3",
+ "chrono",
+ "clap",
+ "faster-hex 0.10.0",
+ "indexmap 2.14.0",
+ "kaspa-consensus-core",
+ "kaspa-txscript",
+ "kaspa-txscript-errors",
+ "kaspa-txscript-zk-sdk",
+ "pest",
+ "pest_derive",
+ "rand 0.8.6",
+ "secp256k1",
+ "semver",
+ "serde",
+ "serde_json",
+ "silverscript-abi 1.0.2 (registry+https://github.com/rust-lang/crates.io-index)",
+ "silverscript-core 1.0.2 (registry+https://github.com/rust-lang/crates.io-index)",
+ "thiserror 1.0.69",
 ]
 
 [[package]]

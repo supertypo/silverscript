@@ -1,0 +1,16 @@
+        contract InlineAliasReuse() {
+            function f(int z) {
+                require(z > 1);
+            }
+
+            function g(int z) {
+                require(z < 10);
+            }
+
+            entry main(int x) {
+                int y = x * x;
+                f(y);
+                g(y);
+            }
+        }
+    

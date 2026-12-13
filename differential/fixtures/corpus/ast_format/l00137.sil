@@ -1,0 +1,6 @@
+contract Convert() {
+    entry main(int x) {
+        byte[_] encoded = (x + 1) as byte[4];
+        require(encoded.length == 4);
+    }
+}

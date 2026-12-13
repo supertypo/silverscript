@@ -1,0 +1,7 @@
+        contract Arrays() {
+            entry main() {
+                byte[] x = byte[]{1};
+                require((x + byte[]{2}).length == 2);
+            }
+        }
+    

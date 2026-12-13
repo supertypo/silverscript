@@ -1,0 +1,10 @@
+        contract TimeStorage(temporal start) {
+            temporal stored = start;
+
+            entry main(temporal now, temporal deadline) {
+                temporal[2] points = temporal[2]{stored, deadline};
+                require(points[1] - points[0] == 2 seconds);
+                require(now >= deadline);
+            }
+        }
+    

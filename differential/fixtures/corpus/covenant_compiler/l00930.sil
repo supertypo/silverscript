@@ -1,0 +1,13 @@
+        contract Decls() {
+            byte dummy = 0x00;
+
+            #[covenant(binding = cov, from = 2, to = 2)]
+            function merge(State[] prev_states, State[] new_states, int nonce) { require(nonce >= 0); }
+
+            #[covenant.delegate]
+            function authorizeA(byte[] witness) { require(witness.length >= 0); }
+
+            #[covenant.delegate]
+            function authorizeB(byte[] witness) { require(witness.length >= 0); }
+        }
+    

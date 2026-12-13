@@ -1,0 +1,18 @@
+        contract C() {
+            struct S {
+                int a;
+                string b;
+            }
+
+            function f(S x) {
+                require(x.a == 0);
+                require(x.b.length == 5);
+            }
+
+            entry main() {
+                f(S {a: 0, b: "12345"});
+                S y = S {a: 0, b: "22345"};
+                f(y);
+            }
+        }
+    

@@ -1,0 +1,5 @@
+        contract C() {
+            int constant TOO_OLD = 2147483648 * 2;
+            entry main() { require(this.ageDaa >= TOO_OLD); }
+        }
+    

@@ -1,0 +1,15 @@
+        contract TopLevelStructs(Pair init_pair) {
+            struct Pair {
+                int amount;
+                byte[2] code;
+            }
+
+            Pair constant DEFAULT_PAIR = Pair {amount: 7, code: byte[_](0x1234)};
+            Pair from_param = init_pair;
+            Pair from_constant = DEFAULT_PAIR;
+
+            entry main() {
+                require(true);
+            }
+        }
+    

@@ -1,0 +1,6 @@
+        contract DataSig(datasig signature, byte[32] digest, byte[33] publicKey) {
+            entry main() {
+                require(checkMsgSigEcdsa(signature, digest, publicKey));
+            }
+        }
+    

@@ -1,0 +1,16 @@
+        contract C() {
+            struct S {
+                int a;
+                byte[2] b;
+            }
+
+            function verify(S[] x) {
+                require(x.length == 2);
+            }
+
+            entry main() {
+                int[] xs = int[]{7, 9};
+                verify(xs);
+            }
+        }
+    

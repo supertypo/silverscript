@@ -1,0 +1,14 @@
+        contract Calls() {
+            entry main() {
+                helper();
+            }
+
+            entry other() {
+                require(true);
+            }
+
+            function helper() {
+                other();
+            }
+        }
+    

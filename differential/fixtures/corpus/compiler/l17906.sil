@@ -1,0 +1,8 @@
+            contract ConstantZeroWidthArray() {
+                int constant N = 0;
+
+                entry main(byte[N][] values) {
+                    require(true);
+                }
+            }
+        

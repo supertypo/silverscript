@@ -1,0 +1,10 @@
+contract MyContract() {
+    int constant MAX_VALUE = 1000;
+    int constant MIN_VALUE = 100;
+    string constant MESSAGE = "hello";
+    
+    entry check(int x) {
+        require(x >= MIN_VALUE);
+        require(x <= MAX_VALUE);
+    }
+}

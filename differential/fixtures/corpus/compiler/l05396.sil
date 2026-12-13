@@ -1,0 +1,13 @@
+        contract Arrays() {
+            entry main() {
+                byte[] bytes = byte[]{1, 17, 128, 255};
+                int[] ints = int[]{1, 17, 128, 255};
+                byte[] selected = true ? byte[]{1, 17, 128, 255} : byte[]{255, 128, 17, 1};
+                require(bytes.length == 4);
+                require(ints.length == 4);
+                require(selected == bytes);
+                bytes = byte[]{255, 128, 17, 1};
+                require(bytes == byte[]{255, 128, 17, 1});
+            }
+        }
+    

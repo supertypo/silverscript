@@ -1,0 +1,12 @@
+        contract Decls() {
+            #[covenant(binding = cov, from = 2, to = 2)]
+            function transfer(byte[] witness) {
+                authorizeDelegate(witness);
+            }
+
+            #[covenant.delegate]
+            function authorizeDelegate(byte[] witness) {
+                require(witness.length > 0);
+            }
+        }
+    

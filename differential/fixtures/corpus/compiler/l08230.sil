@@ -1,0 +1,8 @@
+        contract Target(int initX) {
+            int x = initX;
+
+            entry noop() {
+                require(true);
+            }
+        }
+    

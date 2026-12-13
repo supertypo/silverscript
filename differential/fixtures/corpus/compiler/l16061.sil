@@ -1,0 +1,9 @@
+        contract SplitBoundary() {
+            entry main(int[4] values, pubkey publicKey, sig signature, datasig dataSignature) {
+                int[] arrayTail = values.split(4).1;
+                byte[] pubkeyTail = publicKey.split(32).1;
+                byte[] sigTail = signature.split(65).1;
+                byte[] datasigTail = dataSignature.split(64).1;
+            }
+        }
+    

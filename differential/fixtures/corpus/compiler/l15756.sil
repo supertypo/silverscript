@@ -1,0 +1,8 @@
+        contract NestedRepeat() {
+            entry main(int x) {
+                int y = (x + 1) * (x + 2);
+                require(y > 10);
+                require(y < 100);
+            }
+        }
+    

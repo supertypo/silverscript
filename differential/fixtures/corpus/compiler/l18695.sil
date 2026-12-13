@@ -1,0 +1,8 @@
+        contract C() {
+            struct Huge { byte[9223372036854775808] payload; }
+            entry main(byte[32] hash) {
+                Huge state = readInputStateWithTemplate(0, 0, 0, hash);
+                require(true);
+            }
+        }
+    

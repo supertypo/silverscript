@@ -1,0 +1,11 @@
+                    pragma silverscript ^0.1.0;
+                    contract ParserStackRepro(byte[32] init_pairs) {
+                        byte[32] pairs = init_pairs;
+
+                        entry reproduce(byte[384] records, int count) {
+                            State next_state = State {
+                                pairs: blake3(byte[](byte[](records) + ((count) as byte[8]))),
+                            };
+                        }
+                    }
+                

@@ -1,0 +1,14 @@
+        contract Arrays() {
+            entry main() {
+                int[] a = int[]{1, 2};
+                int[] b = int[]{3, 4};
+                int[4] c = int[4](a + b);
+
+                require(c.length == 4);
+                require(c[0] == 1);
+                require(c[1] == 2);
+                require(c[2] == 3);
+                require(c[3] == 4);
+            }
+        }
+    

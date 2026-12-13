@@ -1,0 +1,15 @@
+        contract C() {
+            struct S {
+                int a;
+                byte[2] b;
+            }
+
+            entry main(S[] x) {
+                require(x.length == 2);
+                require(x[0].a == 7);
+                require(x[1].a == 9);
+                require(x[0].b == byte[_](0x0102));
+                require(x[1].b == byte[_](0x0304));
+            }
+        }
+    

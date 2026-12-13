@@ -1,0 +1,9 @@
+        contract Test() {
+            entry main() {
+                byte[32] sequence_commitment =
+                    OpChainblockSeqCommit(byte[32]("0123456789abcdef0123456789abcdef"));
+                require(byte[](sequence_commitment).length == 32);
+                require(byte[](sequence_commitment) == byte[]("fedcba9876543210fedcba9876543210"));
+            }
+        }
+    

@@ -1,0 +1,10 @@
+    contract Counter(int init_value) {
+        int value = init_value;
+
+        #[covenant.singleton]
+        function step(State prev_state, State new_state) {
+            require(prev_state.value >= 0);
+            require(new_state.value >= 0);
+            require(OpAuthOutputIdx(this.activeInputIndex, 0) >= 0);
+        }
+    }

@@ -1,0 +1,7 @@
+        contract Single() {
+            entry spend(int a, byte[4] b) {
+                require(a == 1);
+                require(b.length == 4);
+            }
+        }
+    

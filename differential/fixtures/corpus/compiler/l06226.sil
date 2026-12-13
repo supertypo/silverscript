@@ -1,0 +1,15 @@
+        contract Arrays() {
+            entry main() {
+                pubkey p1 = pubkey(0x0202020202020202020202020202020202020202020202020202020202020202);
+                pubkey p2 = pubkey(0x0303030303030303030303030303030303030303030303030303030303030303);
+
+                pubkey[] a = pubkey[]{p1};
+                pubkey[] b = pubkey[]{p2};
+                pubkey[2] c = pubkey[2](a + b);
+
+                require(c.length == 2);
+                require(c[0] == p1);
+                require(c[1] == p2);
+            }
+        }
+    

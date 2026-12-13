@@ -1,0 +1,11 @@
+        contract C(byte[32] initMuxHash, byte[32] initAHash, int initX, byte[2] initY) {
+            byte[32] muxHash = initMuxHash;
+            byte[32] aHash = initAHash;
+            int x = initX;
+            byte[2] y = initY;
+
+            entry main() {
+                validateOutputState(0, State {muxHash: muxHash, aHash: aHash, x: x + 1, y: byte[_](0x3412)});
+            }
+        }
+    

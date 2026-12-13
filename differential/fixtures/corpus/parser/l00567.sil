@@ -1,0 +1,6 @@
+        contract Returns() {
+            function pair() : (int, int) {
+                return 1, 2;
+            }
+        }
+    

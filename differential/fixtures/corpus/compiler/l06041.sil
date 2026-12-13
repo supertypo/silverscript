@@ -1,0 +1,1 @@
+contract C() { entry main(int[4] value, int end) { int[] part = value.slice(5, end); } }

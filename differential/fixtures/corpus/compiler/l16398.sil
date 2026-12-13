@@ -1,0 +1,13 @@
+        contract StateBindingBlockShadowing(int initialValue) {
+            int value = initialValue;
+
+            entry main() {
+                int x = 3;
+                {
+                    State {value: int x} = readInputState(this.activeInputIndex);
+                    require(x == 7);
+                }
+                require(x == 3);
+            }
+        }
+    

@@ -1,0 +1,8 @@
+        contract R0() {
+            entry main(byte[32] claim, byte[4] control_index, byte[] control_digests, byte[] seal,
+                       byte[32] journal, byte[32] image_id, byte[32] control_id) {
+                bool valid = r0.succinct.verify(claim, control_index, control_digests, seal, journal, image_id, control_id);
+                require(valid);
+            }
+        }
+    

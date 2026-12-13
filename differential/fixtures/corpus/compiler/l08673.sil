@@ -1,0 +1,14 @@
+        contract C(int initX) {
+            int x = initX;
+
+            function id(State[] xs) : (State[]) {
+                return(xs);
+            }
+
+            entry main(State[] xs) {
+                (State[] ys) = id(xs);
+                State next = ys[0];
+                validateOutputState(0, next);
+            }
+        }
+    

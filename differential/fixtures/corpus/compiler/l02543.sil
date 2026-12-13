@@ -1,0 +1,9 @@
+        contract Arrays() {
+            entry main() {
+                byte[2] left = byte[_](0x0102);
+                byte[2] right = byte[_](0x0304);
+                byte[4] combined = left + right;
+                require(combined == byte[_](0x01020304));
+            }
+        }
+    

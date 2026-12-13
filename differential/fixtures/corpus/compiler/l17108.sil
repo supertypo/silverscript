@@ -1,0 +1,13 @@
+pragma silverscript ^0.1.0;
+
+contract CounterLoop(int BOUND) {
+    entry main() {
+        int count = 0;
+        for (i, 0, BOUND, BOUND) {
+            if (true) {
+                count = count + 1;
+            }
+        }
+        require(count >= 0);
+    }
+}

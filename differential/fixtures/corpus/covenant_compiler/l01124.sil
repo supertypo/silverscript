@@ -1,0 +1,9 @@
+            contract Decls() {
+                byte dummy = 0x00;
+
+                function spend() {}
+
+                #[covenant(binding = cov, from = 2, to = 2, delegate_name = spend)]
+                function transfer(State[] prev_states, State[] new_states, int nonce) { require(nonce >= 0); }
+            }
+        

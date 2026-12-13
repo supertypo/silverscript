@@ -1,0 +1,16 @@
+        contract StructBindingBlockShadowing() {
+            struct S {
+                int value;
+            }
+
+            entry main() {
+                int x = 3;
+                S s = S {value: 1};
+                {
+                    S {value: int x} = s;
+                    require(x == 1);
+                }
+                require(x == 3);
+            }
+        }
+    

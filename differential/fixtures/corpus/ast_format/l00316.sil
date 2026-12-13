@@ -1,0 +1,7 @@
+contract Generated() {
+    int first = 1;
+
+    entry spend() {
+        require(first == 1);
+    }
+}

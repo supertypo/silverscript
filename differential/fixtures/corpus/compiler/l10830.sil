@@ -1,0 +1,6 @@
+        contract P2PK(sig signature, pubkey publicKey) {
+            entry main() {
+                require(checkSig(signature, publicKey) == true);
+            }
+        }
+    

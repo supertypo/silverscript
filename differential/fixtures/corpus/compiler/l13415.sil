@@ -1,0 +1,8 @@
+        contract Test() {
+            entry main() {
+                int a = 2 + 3;
+                int b = a * a + a;
+                require(b == 30);
+            }
+        }
+    

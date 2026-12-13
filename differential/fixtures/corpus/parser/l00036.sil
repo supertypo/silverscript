@@ -1,0 +1,8 @@
+        contract Convert() {
+            entry main(int x) {
+                byte[8] y = x as byte[8];
+                byte[_] z = x as byte[4];
+                require(y.length == 8 && z.length == 4);
+            }
+        }
+    

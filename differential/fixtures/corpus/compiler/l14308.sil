@@ -1,0 +1,9 @@
+        contract Test() {
+            int constant SIZE = 4;
+
+            entry test(int x) {
+                byte[_] encoded = x as byte[SIZE];
+                require(encoded.length == SIZE);
+            }
+        }
+    

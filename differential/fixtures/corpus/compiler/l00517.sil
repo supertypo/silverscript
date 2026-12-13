@@ -1,0 +1,13 @@
+        contract ResolveState(int initAmount, byte[2] initTag) {
+            int constant DEFAULT_COUNT = 9;
+
+            int amount = initAmount;
+            byte[2] tag = initTag;
+            int count = DEFAULT_COUNT;
+            int mirrored = amount;
+
+            entry spend() {
+                require(true);
+            }
+        }
+    

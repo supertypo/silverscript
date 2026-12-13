@@ -1,0 +1,8 @@
+        contract Groth16() {
+            int constant INPUT_SIZE = 32;
+
+            entry verify(byte[] verifying_key, byte[] proof, byte[INPUT_SIZE] public_input) {
+                g16.verify(verifying_key, proof, public_input);
+            }
+        }
+    

@@ -1,0 +1,7 @@
+        contract TernaryRuntime() {
+            entry main(int dispatch_tag, int expected) {
+                int value = dispatch_tag > 0 ? 7 : 11;
+                require(value == expected);
+            }
+        }
+    

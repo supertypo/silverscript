@@ -1,0 +1,9 @@
+        contract ConstantLoopBounds() {
+            entry main() {
+                for (i, 9223372036854775807, -9223372036854775807, 1) {
+                    require(false);
+                }
+                require(true);
+            }
+        }
+    

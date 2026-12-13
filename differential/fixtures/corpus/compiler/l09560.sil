@@ -1,0 +1,15 @@
+        contract C(int initX, byte[2] initY) {
+            int x = initX;
+            byte[2] y = initY;
+
+            function check(State s) {
+                require(s.x == 6);
+                require(s.y == byte[_](0x3412));
+            }
+
+            entry main() {
+                State next = State {x: x + 1, y: byte[_](0x3412)};
+                check(next);
+            }
+        }
+    

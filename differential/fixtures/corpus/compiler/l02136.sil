@@ -1,0 +1,9 @@
+        contract Arrays() {
+            entry main() {
+                int[1] inferred = int[_]{1};
+                int[1] fixed = int[1]{1};
+                require(inferred[0] == 1);
+                require(fixed[0] == 1);
+            }
+        }
+    

@@ -1,0 +1,8 @@
+        contract StructEquality() {
+            struct Item { int[] values; }
+
+            entry main(Item left, Item right) {
+                require(left == right);
+            }
+        }
+    

@@ -1,0 +1,6 @@
+        contract Test() {
+            entry main(int a) {
+                require(a * a + a == 12);
+            }
+        }
+    

@@ -1,0 +1,11 @@
+        contract C() {
+            struct S { int a; int b; }
+
+            entry main() {
+                S s = S {a: 10, b: 20};
+                s = S {a: s.b, b: s.a};
+                require(s.a == 20);
+                require(s.b == 10);
+            }
+        }
+    

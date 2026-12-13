@@ -1,0 +1,7 @@
+        contract Arrays() {
+            entry main() {
+                int[1] values = int[]{1};
+                require(values[0] == 1);
+            }
+        }
+    

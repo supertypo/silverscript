@@ -1,0 +1,10 @@
+        contract Calls() {
+            function plus_one(int n) : int {
+                return n + 1;
+            }
+
+            entry main(int n) {
+                require(plus_one(n) == n + 1);
+            }
+        }
+    

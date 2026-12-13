@@ -1,0 +1,7 @@
+        contract UnknownLocalType() {
+            entry main() {
+                Missing value;
+                require(true);
+            }
+        }
+    

@@ -1,0 +1,13 @@
+        contract LockRequirements() {
+            entry main(temporal a, temporal b) {
+                require(a + b == temporal(23));
+                require(a - b == temporal(17));
+                require(a * b == temporal(60));
+                require(a / b == temporal(6));
+                require(a % b == temporal(2));
+                require(a >= b);
+                require(b < a);
+                require(-b == temporal(-3));
+            }
+        }
+    

@@ -1,0 +1,15 @@
+        contract C() {
+            struct S {
+                int x;
+            }
+
+            function f(S s) {
+                require(s.x > 0);
+            }
+
+            entry main() {
+                int x = 5;
+                f(x);
+            }
+        }
+    

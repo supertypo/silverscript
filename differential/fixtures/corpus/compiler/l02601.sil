@@ -1,0 +1,6 @@
+        contract C() {
+            entry spend(int a, int b) {
+                require(a == b);
+            }
+        }
+    

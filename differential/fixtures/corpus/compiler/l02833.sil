@@ -1,0 +1,11 @@
+        contract HelperReturn() {
+            function value() : int {
+                require(true);
+            }
+
+            entry main() {
+                value();
+                require(true);
+            }
+        }
+    

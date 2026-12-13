@@ -1,0 +1,5 @@
+        contract Test() {
+            entry a() { require(1 == 1); }
+            entry b() { require(2 == 2); }
+        }
+    

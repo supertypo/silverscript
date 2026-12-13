@@ -1,0 +1,9 @@
+        contract Test() {
+            entry test() {
+                int[4] nums = int[_]{1, 2, 3, 4};
+                byte[3] data = byte[_](0x010203);
+                require(nums.length == 4);
+                require(data.length == 3);
+            }
+        }
+    

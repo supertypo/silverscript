@@ -1,0 +1,12 @@
+        contract Test() {
+            int constant N = 4;
+
+            entry step(int value, byte[N] data, bool enabled, byte marker) {
+                require(value == 17);
+                require(data == byte[4](0x01020304));
+                require(enabled);
+                require(marker == byte(1));
+            }
+            entry other() { require(true); }
+        }
+    

@@ -1,0 +1,16 @@
+        contract Introspection() {
+            entry main() {
+                require(tx.inputs[0].value == 5000);
+                require(tx.inputs[0].scriptPubKey.length >= 0);
+                require(tx.inputs[0].sigScript.length == 5);
+                byte[32] outpoint_tx_id = tx.inputs[0].outpointTxId;
+                require(byte[](outpoint_tx_id).length == 32);
+                require(outpoint_tx_id == byte[32]("0123456789abcdef0123456789abcdef"));
+                require(tx.inputs[0].outpointIndex == 7);
+                require(tx.outputs[0].value == 1000);
+                require(tx.outputs[0].scriptPubKey.length >= 0);
+                require(OpTxLockTime() == 0);
+                require(OpTxInputSeq(0) == byte[8]("sequence"));
+            }
+        }
+    

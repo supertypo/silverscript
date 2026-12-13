@@ -1,0 +1,10 @@
+            contract ZeroWidthStructField() {
+                struct Item {
+                    byte[0] data;
+                }
+
+                entry main() {
+                    require(true);
+                }
+            }
+        

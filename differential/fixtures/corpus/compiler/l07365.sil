@@ -1,0 +1,38 @@
+        contract AbiStructs(int expectedAmount) {
+            struct Coordinates {
+                int x;
+                int y;
+            }
+
+            struct Item {
+                int amount;
+                Coordinates location;
+                byte[4] code;
+                bool active;
+            }
+
+            entry main(Item selected, Item[] items, Item[2] fixedItems) {
+                Coordinates selectedLocation = selected.location;
+                require(selected.amount == expectedAmount);
+                require(selectedLocation.x == 1);
+                require(selectedLocation.y == 2);
+                require(selected.code == byte[4](0x01020304));
+                require(selected.active);
+
+                require(items.length == 2);
+                require(items[0].amount == 10);
+                require(items[0].code == byte[4](0x11121314));
+                require(!items[0].active);
+                require(items[1].amount == 20);
+                require(items[1].code == byte[4](0x21222324));
+                require(items[1].active);
+
+                require(fixedItems[0].amount == 30);
+                require(fixedItems[0].code == byte[4](0x31323334));
+                require(fixedItems[0].active);
+                require(fixedItems[1].amount == 40);
+                require(fixedItems[1].code == byte[4](0x41424344));
+                require(!fixedItems[1].active);
+            }
+        }
+    

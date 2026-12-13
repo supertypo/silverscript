@@ -1,0 +1,31 @@
+        contract Arrays() {
+            entry main() {
+                int[_] ints = int[_]{1, 2, 3, 4};
+                int[4] ints_expected = int[_]{1, 2, 3, 4};
+                bool[_] flags = bool[_]{true, false};
+                bool[2] flags_expected = bool[_]{true, false};
+                pubkey[_] keys = pubkey[_]{
+                    pubkey(0x0101010101010101010101010101010101010101010101010101010101010101),
+                    pubkey(0x0202020202020202020202020202020202020202020202020202020202020202)
+                };
+                pubkey[2] keys_expected = pubkey[_]{
+                    pubkey(0x0303030303030303030303030303030303030303030303030303030303030303),
+                    pubkey(0x0404040404040404040404040404040404040404040404040404040404040404)
+                };
+                require(ints.length == 4);
+                require(ints_expected.length == 4);
+                require(ints[0] == ints_expected[0]);
+                require(ints[1] == ints_expected[1]);
+                require(ints[2] == ints_expected[2]);
+                require(ints[3] == ints_expected[3]);
+                require(flags.length == 2);
+                require(flags_expected.length == 2);
+                require(flags[0] == flags_expected[0]);
+                require(flags[1] == flags_expected[1]);
+                require(keys.length == 2);
+                require(keys_expected.length == 2);
+                require(keys[0] == keys_expected[0]);
+                require(keys[1] == keys_expected[1]);
+            }
+        }
+    

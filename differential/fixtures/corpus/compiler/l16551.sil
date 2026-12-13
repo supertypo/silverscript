@@ -1,0 +1,10 @@
+        contract BlockScope() {
+            entry main() {
+                {
+                    int x = 1;
+                    require(x == 1);
+                }
+                require(x > 0);
+            }
+        }
+    

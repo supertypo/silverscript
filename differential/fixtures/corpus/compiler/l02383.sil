@@ -1,0 +1,9 @@
+        contract ByteBoolCast() {
+            entry main() {
+                bool set = bool(byte(1));
+                bool unset = bool(byte(0));
+                require(set);
+                require(!unset);
+            }
+        }
+    

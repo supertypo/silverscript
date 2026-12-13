@@ -1,0 +1,8 @@
+                contract Test() {
+                    entry main() {
+                        byte[32] outpoint_tx_id = OpOutpointTxId(0);
+                        require(byte[](outpoint_tx_id).length == 32);
+                        require(byte[](outpoint_tx_id) == byte[]("0123456789abcdef0123456789abcdef"));
+                    }
+                }
+            

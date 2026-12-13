@@ -1,0 +1,1 @@
+contract C() { entry main() { require(tx.time >= temporal(9223372036854775807 / 0)); } }

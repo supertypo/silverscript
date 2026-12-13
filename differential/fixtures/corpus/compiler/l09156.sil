@@ -1,0 +1,15 @@
+            contract C(int[2] initInts) {
+                int[2] someInts = initInts;
+
+                entry noop() {
+                    require(true);
+                }
+
+                entry main() {
+                    State x = readInputState(this.activeInputIndex);
+                    require(x.someInts.length == 2);
+                    require(x.someInts[0] == 1);
+                    require(x.someInts[1] + 5 == 7);
+                }
+            }
+        

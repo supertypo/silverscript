@@ -1,0 +1,7 @@
+        contract Test() {
+            entry test(byte[] data, byte[] key) {
+                require(blake2b(data).length == 32);
+                require(blake2bWithKey(data, key).length == 32);
+            }
+        }
+    

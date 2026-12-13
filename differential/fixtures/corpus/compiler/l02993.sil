@@ -1,0 +1,10 @@
+        contract C(int initX, byte[2] initY) {
+            int x = initX;
+            byte[2] y = initY;
+
+            entry main(State s) {
+                require(s.x == 9);
+                require(s.y == byte[_](0x3412));
+            }
+        }
+    

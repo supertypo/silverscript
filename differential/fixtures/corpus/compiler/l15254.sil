@@ -1,0 +1,32 @@
+        contract TernaryDefaults(int N, byte[N] initial_bytes, pubkey initial_pubkey, sig initial_sig, datasig initial_datasig) {
+            struct Pair {
+                int number;
+                bool flag;
+            }
+
+            entry main(bool select_then, int number, byte value) {
+                int int_result = select_then ? number : 1;
+                bool bool_result = select_then ? true : false;
+                byte byte_result = select_then ? value : 1;
+                string string_result = select_then ? "then" : "else";
+                byte[N] fixed_array_result = select_then ? initial_bytes : initial_bytes;
+                byte[] dynamic_array_result = select_then ? byte[](initial_bytes) : byte[](initial_bytes);
+                pubkey pubkey_result = select_then ? initial_pubkey : initial_pubkey;
+                sig sig_result = select_then ? initial_sig : initial_sig;
+                datasig datasig_result = select_then ? initial_datasig : initial_datasig;
+                Pair struct_result = select_then
+                    ? Pair {number: number, flag: true}
+                    : Pair {number: 1, flag: false};
+                require(int_result >= 0);
+                require(bool_result || !bool_result);
+                require(byte_result == value || byte_result == 1);
+                require(string_result.length > 0);
+                require(fixed_array_result.length == 2);
+                require(dynamic_array_result.length == 2);
+                require(pubkey_result == initial_pubkey);
+                require(sig_result == initial_sig);
+                require(datasig_result == initial_datasig);
+                require(struct_result.number >= 0);
+            }
+        }
+    

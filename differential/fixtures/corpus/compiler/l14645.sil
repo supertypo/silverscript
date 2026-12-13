@@ -1,0 +1,17 @@
+        contract SeparateFunctionScopes() {
+            function check_positive(int value) {
+                int result = value + 1;
+                require(result > 0);
+            }
+
+            function check_negative(int value) {
+                int result = value - 1;
+                require(result < 0);
+            }
+
+            entry main() {
+                check_positive(1);
+                check_negative(-1);
+            }
+        }
+    

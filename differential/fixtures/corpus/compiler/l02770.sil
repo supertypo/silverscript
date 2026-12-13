@@ -1,0 +1,10 @@
+        contract Entry() {
+            function helper() {
+                require(true);
+            }
+
+            entry main() {
+                require(true);
+            }
+        }
+    

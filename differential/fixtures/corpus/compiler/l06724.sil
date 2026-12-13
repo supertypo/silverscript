@@ -1,0 +1,16 @@
+        contract RuntimeLoop() {
+            entry main(int start, int end, int expected_count, int expected_last) {
+                int count = 0;
+                int last = -1;
+
+                for (i, start, end, 3) {
+                    require(i < 10);
+                    count = count + 1;
+                    last = i;
+                }
+
+                require(count == expected_count);
+                require(last == expected_last);
+            }
+        }
+    

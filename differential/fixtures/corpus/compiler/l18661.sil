@@ -1,0 +1,5 @@
+        contract Initializer() {
+            byte[32] state = blake3(byte[](0x01));
+            entry main() {}
+        }
+    

@@ -1,0 +1,10 @@
+        contract NestedInferredParam() {
+            struct NestedInferred {
+                byte[_] data;
+            }
+
+            entry main(NestedInferred value) {
+                require(true);
+            }
+        }
+    

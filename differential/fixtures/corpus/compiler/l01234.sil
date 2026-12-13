@@ -1,0 +1,6 @@
+        contract BoundedBytes() {
+            entry spend(byte[4] b, int i) {
+                require(b == i as byte[4]);
+            }
+        }
+    

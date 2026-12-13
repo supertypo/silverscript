@@ -1,0 +1,8 @@
+                contract Test() {
+                    entry main() {
+                        byte[20] subnet_id = OpTxSubnetId();
+                        require(byte[](subnet_id).length == 20);
+                        require(byte[](subnet_id) == byte[]("abcdefghijklmnopqrst"));
+                    }
+                }
+            

@@ -1,0 +1,1 @@
+contract DuplicateHelper() { function helper(int value, int value) { require(true); } entry spend() { require(true); } }

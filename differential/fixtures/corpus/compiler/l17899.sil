@@ -1,0 +1,6 @@
+            contract ZeroWidthArray() {
+                entry main(byte[0][] values) {
+                    require(true);
+                }
+            }
+        

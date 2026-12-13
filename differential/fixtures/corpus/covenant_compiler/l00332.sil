@@ -1,0 +1,7 @@
+        contract Decls() {
+            #[covenant.fanout]
+            function split() {
+                require(true);
+            }
+        }
+    

@@ -1,0 +1,24 @@
+contract Advanced(int limit, pubkey owner) {
+    int balance = 10;
+
+    function compute(int x): (int, int) {
+        int left = x + balance;
+        int right = left * 2;
+        return(left, right);
+    }
+
+    entry main() {
+        (int left, int right) = compute(1 + 2 * 3);
+        State {balance: int current} = readState();
+        int[] values = int[]{1, 2};
+        values = values.append(current);
+        byte[] tail = this.activeScriptPubKey.slice(1, this.activeScriptPubKey.length);
+        validateOutputState(0, State {balance: current});
+        for (i, 0, limit, limit) {
+            console.log("loop", i + current);
+        }
+        balance = current;
+        require(this.ageDaa >= 10, "age");
+        return(tail.split(1).1);
+    }
+}

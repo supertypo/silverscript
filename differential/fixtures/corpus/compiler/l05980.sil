@@ -1,0 +1,9 @@
+        contract SliceLowering() {
+            entry main() {
+                byte[] data = byte[](0x0102030405060708090a);
+                byte[] segment = data.slice(3, 8);
+                require(segment.length == 5);
+                require(segment == byte[](byte[_](0x0405060708)));
+            }
+        }
+    

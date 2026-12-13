@@ -1,0 +1,7 @@
+        contract Arrays() {
+            entry main() {
+                int[] x;
+                x[3] = 9;
+            }
+        }
+    

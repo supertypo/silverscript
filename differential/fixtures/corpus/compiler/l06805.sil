@@ -1,0 +1,8 @@
+        contract RuntimeLoop() {
+            entry main(int start, int end) {
+                for (i, start, end, 3) {
+                    require(i >= start);
+                }
+            }
+        }
+    

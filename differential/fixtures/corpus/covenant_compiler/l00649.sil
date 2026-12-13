@@ -1,0 +1,9 @@
+        contract Decls() {
+            byte dummy = 0x00;
+
+            #[covenant(binding = auth, from = 1, to = 4, mode = verification, groups = single)]
+            function spend(State prev_state, State[] new_states) {
+                require(true);
+            }
+        }
+    

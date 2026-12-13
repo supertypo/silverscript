@@ -1,0 +1,21 @@
+contract Decls(int init_value) {
+    int value = init_value;
+
+    function covenant_policy_bump_or_terminate(State prev_state, State[] next_states) : (State[]) {
+        return(next_states);
+    }
+
+    entry bump_or_terminate(State[] next_states) {
+        int auth_out_count = OpAuthOutputCount(this.activeInputIndex);
+
+        State prev_state = State { value: value };
+        (State[] cov_new_states) = covenant_policy_bump_or_terminate(prev_state, next_states);
+        require(auth_out_count <= 1);
+        require(auth_out_count == cov_new_states.length);
+
+        for(cov_k, 0, auth_out_count, 1) {
+            int cov_out_idx = OpAuthOutputIdx(this.activeInputIndex, cov_k);
+            validateOutputState(cov_out_idx, cov_new_states[cov_k]);
+        }
+    }
+}

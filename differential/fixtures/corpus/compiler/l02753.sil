@@ -1,0 +1,10 @@
+        contract Bad() {
+            struct State {
+                int value;
+            }
+
+            entry main() {
+                require(true);
+            }
+        }
+    

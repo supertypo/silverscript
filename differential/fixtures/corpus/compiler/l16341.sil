@@ -1,0 +1,7 @@
+        contract InferredTupleSplitBinding() {
+            entry main(byte[] values) {
+                (byte[] left, byte[] right) = values.split(4);
+                require(left.length == 4);
+            }
+        }
+    

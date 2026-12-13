@@ -1,0 +1,12 @@
+        contract T() {
+            entry f(byte[] dynamicBytes, byte[32] pubkeyBytes, byte[65] sigBytes, byte[64] datasigBytes) {
+                pubkey dynamicPubkey = pubkey(dynamicBytes);
+                sig dynamicSig = sig(dynamicBytes);
+                datasig dynamicDatasig = datasig(dynamicBytes);
+
+                pubkey fixedPubkey = pubkey(pubkeyBytes);
+                sig fixedSig = sig(sigBytes);
+                datasig fixedDatasig = datasig(datasigBytes);
+            }
+        }
+    

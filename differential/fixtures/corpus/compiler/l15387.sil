@@ -1,0 +1,11 @@
+        contract TernaryReturnType() {
+            function choose(bool cond, bool y, bool z): int {
+                return cond ? y : z;
+            }
+
+            entry main(bool cond, bool y, bool z) {
+                int value = choose(cond, y, z);
+                require(value > 0);
+            }
+        }
+    

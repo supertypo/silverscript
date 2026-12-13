@@ -1,0 +1,13 @@
+        contract BranchScope() {
+            entry main(bool cond) {
+                if (cond) {
+                    int x = 1;
+                    require(x == 1);
+                } else {
+                    int x = 2;
+                    require(x == 2);
+                }
+                require(x > 0);
+            }
+        }
+    

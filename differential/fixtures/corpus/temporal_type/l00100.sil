@@ -1,0 +1,9 @@
+        contract TimeSeries() {
+            entry main(temporal[3] points) {
+                require(points.length == 3);
+                require(points[0] == temporal(1_000));
+                require(points[1] - points[0] == 1 seconds);
+                require(points[2] - points[1] == 1 minutes);
+            }
+        }
+    

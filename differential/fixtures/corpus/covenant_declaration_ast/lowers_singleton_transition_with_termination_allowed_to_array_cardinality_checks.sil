@@ -1,0 +1,8 @@
+contract Decls(int init_value) {
+    int value = init_value;
+
+    #[covenant.singleton(mode = transition, termination = allowed)]
+    function bump_or_terminate(State prev_state, State[] next_states) : (State[]) {
+        return(next_states);
+    }
+}

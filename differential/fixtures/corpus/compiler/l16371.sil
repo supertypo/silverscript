@@ -1,0 +1,16 @@
+        contract FunctionResultBlockShadowing() {
+            function pair() : (int, int) {
+                return(1, 2);
+            }
+
+            entry main() {
+                int x = 3;
+                {
+                    (int x, int y) = pair();
+                    require(x == 1);
+                    require(y == 2);
+                }
+                require(x == 3);
+            }
+        }
+    

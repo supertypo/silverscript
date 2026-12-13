@@ -1,0 +1,14 @@
+        pragma silverscript ^0.1.0;
+        contract Test(int init_amount) {
+            int amount = init_amount;
+
+            function validateOutputState(int idx, State s) {
+                require(idx == 12345);
+            }
+
+            entry main(int out_idx, int out_amount) {
+                validateOutputState(out_idx, State { amount: out_amount });
+                require(true);
+            }
+        }
+    

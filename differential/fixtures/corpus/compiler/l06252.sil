@@ -1,0 +1,8 @@
+        contract Arrays() {
+            entry main() {
+                byte[20][] x;
+                x = x.append(byte[_](0x0102030405060708090a0b0c0d0e0f1011121314));
+                require(x.length == 1);
+            }
+        }
+    

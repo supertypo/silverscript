@@ -1,0 +1,8 @@
+        pragma silverscript ^0.1.0;
+        contract T() {
+            entry f(byte[10] x, pubkey pk) {
+                sig s = sig(x);
+                require(checkSig(s, pk));
+            }
+        }
+    

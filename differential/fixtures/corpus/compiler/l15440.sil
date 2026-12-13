@@ -1,0 +1,12 @@
+        contract InlineRepeat() {
+            function helper(int x) {
+                int y = x + 1;
+                require(y > 1);
+                require(y < 10);
+            }
+
+            entry main(int x) {
+                helper(x);
+            }
+        }
+    

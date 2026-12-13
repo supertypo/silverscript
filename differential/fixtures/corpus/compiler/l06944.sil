@@ -1,0 +1,7 @@
+        contract Test() {
+            entry main(byte[32] hash, byte[] expected) {
+                byte[] spk = byte[](new ScriptPubKeyP2SH(hash));
+                require(spk == expected);
+            }
+        }
+    

@@ -1,0 +1,9 @@
+        contract A(byte[2] initY, int initX) {
+            byte[2] y = initY;
+            int x = initX;
+
+            entry noop() {
+                require(true);
+            }
+        }
+    

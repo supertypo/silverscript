@@ -1,0 +1,11 @@
+        contract Peer(byte initFlag, byte[32] initKey) {
+            byte flag = initFlag;
+            byte[32] key = initKey;
+
+            entry main(byte expectedFlag, byte[32] expectedKey) {
+                State remote = readInputState(1);
+                require(remote.flag == expectedFlag);
+                require(remote.key == expectedKey);
+            }
+        }
+    

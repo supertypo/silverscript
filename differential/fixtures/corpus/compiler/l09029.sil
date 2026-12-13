@@ -1,0 +1,22 @@
+        contract C(int initA, byte[2] initB) {
+            int a = initA;
+            byte[2] b = initB;
+
+            entry noop() {
+                require(true);
+            }
+
+            entry main() {
+                {
+                    State {a: int firstA, b: byte[2] firstB} = readInputState(this.activeInputIndex);
+                    require(firstA == 5);
+                    require(firstB == byte[_](0x3412));
+                }
+                {
+                    State {a: int secondA, b: byte[2] secondB} = readInputState(this.activeInputIndex);
+                    require(secondA == 5);
+                    require(secondB == byte[_](0x3412));
+                }
+            }
+        }
+    

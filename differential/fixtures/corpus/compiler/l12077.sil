@@ -1,0 +1,6 @@
+                contract Test() {
+                    entry main() {
+                        require(OpTxPayloadLen() >= 0);
+                    }
+                }
+            

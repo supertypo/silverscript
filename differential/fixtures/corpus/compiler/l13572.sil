@@ -1,0 +1,7 @@
+        contract PrefixSmall() {
+            entry main(byte[] expected_data_prefix) {
+                require(expected_data_prefix == this.bytecodeSizeDataPrefix);
+                require(true);
+            }
+        }
+    

@@ -1,0 +1,6 @@
+                contract Test() {
+                    entry main() {
+                        require(OpTxInputSpkSubstr(0, 0, 1) == byte[]("spk"));
+                    }
+                }
+            
