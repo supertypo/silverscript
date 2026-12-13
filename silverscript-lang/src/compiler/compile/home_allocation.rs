@@ -411,12 +411,27 @@ fn expr_is_pushable<'i>(expr: &Expr<'i>, constants: &HashMap<String, Expr<'i>>, 
                 })
         }
         // A remat moves the initializer to each read, so one that can fail at run time would skip
-        // the failure on paths that never read it. Arithmetic is therefore never pushable.
-        ExprKind::Unary { op: UnaryOp::Neg, expr } => matches!(expr.kind, ExprKind::Int(value) if value != i64::MIN),
+        // the failure on paths that never read it. Arithmetic is pushable only where it folds.
+        ExprKind::Unary { op: UnaryOp::Neg, .. } | ExprKind::Binary { .. } => {
+            super::const_eval::is_foldable_operation(expr) && fold_with_constants(expr, constants, visiting).is_some()
+        }
         ExprKind::Unary { op: UnaryOp::Not, expr } => matches!(expr.kind, ExprKind::Bool(_)),
         ExprKind::Array { values, .. } => values.iter().all(|value| expr_is_pushable(value, constants, visiting)),
         _ => false,
     }
+}
+
+fn fold_with_constants<'i>(expr: &Expr<'i>, constants: &HashMap<String, Expr<'i>>, visiting: &mut HashSet<String>) -> Option<i64> {
+    super::const_eval::fold_vm_int(expr, &mut |name| {
+        if visiting.contains(name) {
+            return None;
+        }
+        let resolved = constants.get(name)?;
+        visiting.insert(name.to_string());
+        let value = fold_with_constants(resolved, constants, visiting);
+        visiting.remove(name);
+        value
+    })
 }
 
 fn tape_kinds(handle: &LayoutRecorderHandle) -> Vec<(String, LayoutEventKind)> {
@@ -630,7 +645,12 @@ mod tests {
             ExprKind::Binary { op: BinaryOp::Add, left: Box::new(Expr::int(1)), right: Box::new(Expr::int(2)) },
             span::Span::default(),
         );
-        assert!(!let_initializer_is_pushable(&sum, &constants), "arithmetic can fail at run time");
+        assert!(let_initializer_is_pushable(&sum, &constants), "arithmetic that folds cannot fail");
+        let failing = Expr::new(
+            ExprKind::Binary { op: BinaryOp::Div, left: Box::new(Expr::int(1)), right: Box::new(Expr::int(0)) },
+            span::Span::default(),
+        );
+        assert!(!let_initializer_is_pushable(&failing, &constants), "a division by zero fails at run time");
         let negative = Expr::new(ExprKind::Unary { op: UnaryOp::Neg, expr: Box::new(Expr::int(7)) }, span::Span::default());
         assert!(let_initializer_is_pushable(&negative, &constants));
         assert!(!let_initializer_is_pushable(&Expr::identifier("some_binding".to_string()), &constants));

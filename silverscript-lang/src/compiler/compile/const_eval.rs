@@ -21,6 +21,46 @@ pub(crate) fn eval_optional_const_int<'i>(
     }
 }
 
+/// Folds an integer expression to the exact value the script VM computes for it.
+///
+/// Returns `None` whenever a leaf is not a known constant or the VM would fail on the expression: overflow, a zero
+/// divisor, or a value the VM cannot hold as an 8-byte number (`i64::MIN`). Such expressions stay run-time code, so
+/// they keep failing where they failed before.
+pub(crate) fn fold_vm_int(expr: &Expr<'_>, leaf: &mut dyn FnMut(&str) -> Option<i64>) -> Option<i64> {
+    let value = match &expr.kind {
+        ExprKind::Int(value) | ExprKind::Temporal(value) | ExprKind::DateLiteral(value) => *value,
+        ExprKind::Identifier(name) => leaf(name)?,
+        ExprKind::Unary { op: UnaryOp::Neg, expr } => fold_vm_int(expr, leaf)?.checked_neg()?,
+        ExprKind::Binary { op, left, right } if is_foldable_arithmetic(*op) => {
+            let lhs = fold_vm_int(left, leaf)?;
+            let rhs = fold_vm_int(right, leaf)?;
+            match op {
+                BinaryOp::Add => lhs.checked_add(rhs)?,
+                BinaryOp::Sub => lhs.checked_sub(rhs)?,
+                BinaryOp::Mul => lhs.checked_mul(rhs)?,
+                BinaryOp::Div => lhs.checked_div(rhs)?,
+                BinaryOp::Mod => lhs.checked_rem(rhs)?,
+                _ => return None,
+            }
+        }
+        _ => return None,
+    };
+    (value != i64::MIN).then_some(value)
+}
+
+/// Whether `expr` is an operation `fold_vm_int` can replace by a single push.
+pub(crate) fn is_foldable_operation(expr: &Expr<'_>) -> bool {
+    match &expr.kind {
+        ExprKind::Unary { op, .. } => *op == UnaryOp::Neg,
+        ExprKind::Binary { op, .. } => is_foldable_arithmetic(*op),
+        _ => false,
+    }
+}
+
+fn is_foldable_arithmetic(op: BinaryOp) -> bool {
+    matches!(op, BinaryOp::Add | BinaryOp::Sub | BinaryOp::Mul | BinaryOp::Div | BinaryOp::Mod)
+}
+
 fn eval_const_int_inner<'i>(
     expr: &Expr<'i>,
     constants: &HashMap<String, Expr<'i>>,

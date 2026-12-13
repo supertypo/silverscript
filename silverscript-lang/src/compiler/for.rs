@@ -1,5 +1,8 @@
 use super::*;
-use crate::ast::{ContractAst, Expr, FunctionAst, Statement, TypeBase, TypeRef};
+use std::collections::HashSet;
+
+use crate::ast::visit::{AstVisitorMut, NameKind, walk_expr_mut};
+use crate::ast::{ContractAst, Expr, ExprKind, FunctionAst, Statement, TypeBase, TypeRef};
 use crate::span;
 
 pub(super) fn lower_for_loops<'i>(
@@ -227,10 +230,96 @@ impl<'a, 'i> ForLowerer<'a, 'i> {
                 modifier_spans: Vec::new(),
                 name_span: ident_span,
             }];
-            then_branch.extend(lowered_body.clone());
+            let mut body = lowered_body.clone();
+            substitute_loop_index_in_constant_operations(&mut body, ident, value, self.constants);
+            then_branch.extend(body);
             lowered.push(Statement::Block { body: then_branch, span });
         }
 
         Ok(lowered)
+    }
+}
+
+/// Replaces the loop index by its value inside every arithmetic subexpression that becomes fully constant, so
+/// expression compilation folds it into one push. The index can be neither assigned nor redeclared in the body, so
+/// each replaced read has exactly this value; reads elsewhere stay reads of the index binding.
+fn substitute_loop_index_in_constant_operations<'i>(
+    body: &mut [Statement<'i>],
+    ident: &str,
+    value: i64,
+    constants: &HashMap<String, Expr<'i>>,
+) {
+    let mut rebinding = RebindingFinder { ident, found: false };
+    for statement in body.iter_mut() {
+        rebinding.visit_statement(statement);
+    }
+    if rebinding.found {
+        return;
+    }
+    let mut substituter = ConstantOperationSubstituter { ident, value, constants };
+    for statement in body.iter_mut() {
+        substituter.visit_statement(statement);
+    }
+}
+
+struct RebindingFinder<'a> {
+    ident: &'a str,
+    found: bool,
+}
+
+impl<'i> AstVisitorMut<'i> for RebindingFinder<'_> {
+    fn visit_name(&mut self, name: &mut String, kind: NameKind, _span: span::Span<'i>) {
+        let binds = matches!(
+            kind,
+            NameKind::LocalBinding | NameKind::LoopBinding | NameKind::StateBinding | NameKind::Parameter | NameKind::AssignmentTarget
+        );
+        self.found |= binds && name == self.ident;
+    }
+}
+
+struct ConstantOperationSubstituter<'a, 'i> {
+    ident: &'a str,
+    value: i64,
+    constants: &'a HashMap<String, Expr<'i>>,
+}
+
+impl<'i> ConstantOperationSubstituter<'_, 'i> {
+    fn leaf(&self, name: &str, visiting: &mut HashSet<String>) -> Option<i64> {
+        if name == self.ident {
+            return Some(self.value);
+        }
+        let expr = self.constants.get(name)?;
+        if !visiting.insert(name.to_string()) {
+            return None;
+        }
+        let folded = fold_vm_int(expr, &mut |inner| self.leaf(inner, visiting));
+        visiting.remove(name);
+        folded
+    }
+}
+
+impl<'i> AstVisitorMut<'i> for ConstantOperationSubstituter<'_, 'i> {
+    fn visit_expr(&mut self, expr: &mut Expr<'i>) {
+        if is_foldable_operation(expr) && fold_vm_int(expr, &mut |name| self.leaf(name, &mut HashSet::new())).is_some() {
+            let mut replacer = IdentifierReplacer { ident: self.ident, value: self.value };
+            replacer.visit_expr(expr);
+            return;
+        }
+        walk_expr_mut(self, expr);
+    }
+}
+
+struct IdentifierReplacer<'a> {
+    ident: &'a str,
+    value: i64,
+}
+
+impl<'i> AstVisitorMut<'i> for IdentifierReplacer<'_> {
+    fn visit_expr(&mut self, expr: &mut Expr<'i>) {
+        if matches!(&expr.kind, ExprKind::Identifier(name) if name == self.ident) {
+            expr.kind = ExprKind::Int(self.value);
+            return;
+        }
+        walk_expr_mut(self, expr);
     }
 }
