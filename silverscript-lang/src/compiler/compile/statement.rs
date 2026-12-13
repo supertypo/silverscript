@@ -231,6 +231,16 @@ fn compile_param_size_validations<'i>(
         if exact_size.is_none() && !is_dynamic_array && !param.type_ref.is_int_like() && !param.type_ref.is_bool() {
             continue;
         }
+        let element_size = if exact_size.is_none() && is_dynamic_array {
+            array_element_size(&param.type_ref, constants)?
+                .expect("type_check must validate dynamic array element types have known size")
+        } else {
+            0
+        };
+        // Every byte length is a multiple of one, so that shape check can never fail.
+        if element_size == 1 {
+            continue;
+        }
 
         let mut stack_depth = 0;
         let copied = stack_bindings.emit_copy_binding_to_top(&param.name, &mut stack_depth, builder)?;
@@ -243,8 +253,6 @@ fn compile_param_size_validations<'i>(
             builder.add_i64(expected_size)?;
             builder.add_op(OpNumEqualVerify)?;
         } else if is_dynamic_array {
-            let element_size = array_element_size(&param.type_ref, constants)?
-                .expect("type_check must validate dynamic array element types have known size");
             builder.add_i64(element_size)?;
             builder.add_op(OpMod)?;
             builder.add_i64(0)?;
@@ -305,11 +313,14 @@ fn emit_checked_dynamic_array_length<'i>(
     let copied = stack_bindings.emit_copy_binding_to_top(param_name, stack_depth, builder)?;
     debug_assert!(copied, "entrypoint parameter must have a stack binding");
     builder.add_op(OpSize)?;
-    builder.add_op(OpDup)?;
-    builder.add_i64(element_size)?;
-    builder.add_op(OpMod)?;
-    builder.add_i64(0)?;
-    builder.add_op(OpNumEqualVerify)?;
+    // Every byte length is a multiple of one, so that shape check can never fail and the length is the count.
+    if element_size != 1 {
+        builder.add_op(OpDup)?;
+        builder.add_i64(element_size)?;
+        builder.add_op(OpMod)?;
+        builder.add_i64(0)?;
+        builder.add_op(OpNumEqualVerify)?;
+    }
     builder.add_op(OpSwap)?;
     builder.add_op(OpDrop)?;
     if element_size != 1 {
