@@ -118,7 +118,7 @@ fn hex(bytes: &[u8]) -> String {
 }
 
 fn push_bytecode(bytecode: &[u8]) -> Vec<u8> {
-    ScriptBuilder::with_flags(EngineFlags { covenants_enabled: true, ..Default::default() })
+    ScriptBuilder::with_flags(EngineFlags::default())
         .add_data_with_push_opcode(bytecode)
         .expect("push bytecode")
         .drain()
@@ -146,7 +146,7 @@ fn execute_input(tx: Transaction, entries: Vec<UtxoEntry>, input_idx: usize) -> 
         input_idx,
         utxo_entry,
         EngineCtx::new(&sig_cache).with_reused(&reused_values),
-        EngineFlags { covenants_enabled: true, ..Default::default() },
+        EngineFlags::default(),
     );
     vm.execute()
 }
