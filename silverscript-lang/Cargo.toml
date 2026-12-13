@@ -34,6 +34,10 @@ semver = "1.0"
 silverscript-abi.workspace = true
 silverscript-core.workspace = true
 
+[features]
+# Lets the environment force the slot-allocation fallbacks. Only `./check.sh test` enables it.
+debug-switches = []
+
 [dev-dependencies]
 kaspa-addresses.workspace = true
 kaspa-consensus.workspace = true

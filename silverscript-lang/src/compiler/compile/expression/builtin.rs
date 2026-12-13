@@ -46,6 +46,33 @@ pub(super) fn compile_call_expr<'i>(
     }
 }
 
+/// Whether `compile_call_expr` compiles each argument of `name` exactly once, left to right, before
+/// it emits anything else. Other builtins rebuild or reorder their arguments.
+pub(in crate::compiler::compile) fn call_compiles_args_once_in_order(name: &str) -> bool {
+    if as_cast_type(name).is_some() || opcode_builtin(name).is_some() {
+        return true;
+    }
+    matches!(
+        name,
+        "sha256"
+            | "signed"
+            | "unsigned"
+            | "int"
+            | "temporal"
+            | "bool"
+            | "string"
+            | "sig"
+            | "pubkey"
+            | "datasig"
+            | "blake2b"
+            | "blake2bWithKey"
+            | "blake3"
+            | "blake3WithKey"
+            | "checkSig"
+            | "checkSigEcdsa"
+    ) || parse_type_ref(name).is_ok_and(|type_ref| type_ref.is_array())
+}
+
 fn opcode_builtin(name: &str) -> Option<u8> {
     Some(match name {
         "OpTxSubnetId" => OpTxSubnetId,

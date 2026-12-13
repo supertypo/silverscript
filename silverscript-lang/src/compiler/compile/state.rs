@@ -181,7 +181,8 @@ pub(super) fn compile_input_script_binding(
         span::Span::default(),
     );
 
-    let env = ExprEnv { constants: contract_constants, stack_bindings, types, bytecode_size, contract_constants };
+    let env =
+        ExprEnv { constants: contract_constants, stack_bindings, types, bytecode_size, contract_constants, consume_binding: None };
     let mut emitter = ScriptEmitter::new(builder, 0);
     let dynamic_bytes = byte_array_type(ArrayDim::Dynamic);
     let p2sh_script_type = constructor_return_type("ScriptPubKeyP2SHFromRedeemScript").expect("known constructor type");
@@ -205,7 +206,8 @@ pub(super) fn compile_state_framing_guard(
     bytecode_size: Option<i64>,
     contract_constants: &HashMap<String, Expr<'_>>,
 ) -> Result<(), CompilerError> {
-    let env = ExprEnv { constants: contract_constants, stack_bindings, types, bytecode_size, contract_constants };
+    let env =
+        ExprEnv { constants: contract_constants, stack_bindings, types, bytecode_size, contract_constants, consume_binding: None };
     let mut emitter = ScriptEmitter::new(builder, 0);
     emit_state_framing_guard(input_idx, state_start_offset_expr, layout_field_types, sigscript_base_expr, &env, &mut emitter)
 }
@@ -336,8 +338,14 @@ pub(super) fn compile_read_input_state_with_template_validation(
     );
     let actual_input_spk_expr = input_script_pubkey_expr(input_idx);
 
-    let env =
-        ExprEnv { constants: contract_constants, stack_bindings, types, bytecode_size: current_bytecode_size, contract_constants };
+    let env = ExprEnv {
+        constants: contract_constants,
+        stack_bindings,
+        types,
+        bytecode_size: current_bytecode_size,
+        contract_constants,
+        consume_binding: None,
+    };
     let mut emitter = ScriptEmitter::new(builder, 0);
     let dynamic_bytes = byte_array_type(ArrayDim::Dynamic);
     let p2sh_script_type = constructor_return_type("ScriptPubKeyP2SHFromRedeemScript").expect("known constructor type");
@@ -457,7 +465,14 @@ pub(super) fn compile_validate_output_state_inner_statement(
     emitter.emit_op(OpCat, -1)?;
 
     // Require the selected output to use that scriptPubKey.
-    let env = ExprEnv { constants, stack_bindings, types, bytecode_size: Some(bytecode_size_value), contract_constants };
+    let env = ExprEnv {
+        constants,
+        stack_bindings,
+        types,
+        bytecode_size: Some(bytecode_size_value),
+        contract_constants,
+        consume_binding: None,
+    };
     let int_type = scalar_type(TypeBase::Int);
     compile_expr(output_idx, Some(&int_type), &env, &mut emitter)?;
     emitter.emit_op(OpTxOutputSpk, 0)?;
@@ -490,7 +505,7 @@ pub(super) fn compile_validate_output_state_with_template_inner_statement(
         return Err(CompilerError::Unsupported("validateOutputStateWithTemplate requires contract fields".to_string()));
     }
 
-    let env = ExprEnv { constants, stack_bindings, types, bytecode_size, contract_constants };
+    let env = ExprEnv { constants, stack_bindings, types, bytecode_size, contract_constants, consume_binding: None };
     let dynamic_bytes_type = byte_array_type(ArrayDim::Dynamic);
     let hash_type = builtin_return_type("blake3").expect("known builtin type");
     let int_type = scalar_type(TypeBase::Int);
@@ -605,7 +620,7 @@ where
     'i: 'a,
 {
     let field_count = state_fields.len();
-    let env = ExprEnv { constants, stack_bindings, types, bytecode_size, contract_constants };
+    let env = ExprEnv { constants, stack_bindings, types, bytecode_size, contract_constants, consume_binding: None };
     let mut emitter = ScriptEmitter::new(builder, 0);
     for new_value in state_fields {
         let type_ref = infer_expr_type(new_value, constants, types)?;

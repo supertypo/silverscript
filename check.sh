@@ -9,9 +9,9 @@ run_check() {
 
 run_tests() {
     if cargo nextest --version >/dev/null 2>&1; then
-        cargo nextest run --release --workspace
+        cargo nextest run --release --workspace --all-features
     else
-        cargo test --release --workspace
+        cargo test --release --workspace --all-features
     fi
 }
 
