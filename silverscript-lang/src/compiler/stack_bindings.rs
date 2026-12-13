@@ -707,6 +707,10 @@ impl StackBindings {
             return Ok(());
         }
 
+        // A plan replay that diverged reaches here with other bindings, and must decline, not panic.
+        if !self.set_eq(target_bindings) {
+            return Err(CompilerError::Unsupported("stack reconciliation requires both layouts to contain the same bindings".into()));
+        }
         let permutation = Permutation::from_orders(self, target_bindings);
 
         if let Some(opcodes) = permutation.local_stack_reordering_opcodes() {
