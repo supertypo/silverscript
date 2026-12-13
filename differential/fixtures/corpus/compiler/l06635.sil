@@ -1,0 +1,10 @@
+            contract ConstantLoop() {
+                entry main() {
+                    int s = 0;
+                    for (i, 0, 3, 3) {
+                        i = i + 100;
+                        s = s + i;
+                    }
+                }
+            }
+        

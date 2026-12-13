@@ -1,0 +1,6 @@
+            contract LoopShadowing() {
+                entry main(int i) {
+                    for (i, 0, 1, 1) { require(i == 0); }
+                }
+            }
+        

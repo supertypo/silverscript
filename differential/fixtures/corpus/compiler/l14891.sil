@@ -1,0 +1,8 @@
+            contract TupleShadowing() {
+                entry main() {
+                    byte[] left = byte[](0xaa);
+                    byte[] source = byte[](0x0102);
+                    { (byte[] left, byte[] right) = source.split(1); }
+                }
+            }
+        

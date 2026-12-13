@@ -1,0 +1,8 @@
+    contract Target(byte initFlag, byte[32] initKey) {
+        byte flag = initFlag;
+        byte[32] key = initKey;
+
+        entry noop() {
+            require(true);
+        }
+    }

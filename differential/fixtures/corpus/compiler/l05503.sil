@@ -1,0 +1,8 @@
+        contract Arrays() {
+            entry main(int x) {
+                int[] values = int[]{};
+                int[] result = values.append(x, 0);
+                require(byte[16](result) == byte[_](0x01000000000000000000000000000000));
+            }
+        }
+    

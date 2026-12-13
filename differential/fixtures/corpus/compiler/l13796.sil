@@ -1,0 +1,6 @@
+        contract IntSize() {
+            entry main(int value) {
+                require(true);
+            }
+        }
+    

@@ -1,0 +1,11 @@
+        contract LoopInitializerShadowing() {
+            entry main() {
+                int x = 3;
+                for (i, 0, 2, 2) {
+                    int x = x + i;
+                    require(x == 3 + i);
+                }
+                require(x == 3);
+            }
+        }
+    

@@ -1,0 +1,11 @@
+        contract HexNumerals() {
+            entry main() {
+                int a = 0x1234;
+                byte b = 0x12;
+                int eight_bytes = 0x0102030405060708;
+                require(a == 4660);
+                require(b == 18);
+                require(eight_bytes == 72623859790382856);
+            }
+        }
+    

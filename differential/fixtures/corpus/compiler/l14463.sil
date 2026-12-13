@@ -1,0 +1,11 @@
+        contract Test() {
+            entry test() {
+                byte zero = byte(0);
+                byte value = byte(42);
+                byte max = byte(255);
+                require(zero == byte(0));
+                require(value == byte(42));
+                require(max == byte(255));
+            }
+        }
+    

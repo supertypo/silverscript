@@ -1,0 +1,10 @@
+    contract Counter(int init_value) {
+        int value = init_value;
+
+        #[covenant(binding = auth, from = 1, to = 1, groups = single)]
+        function step(State prev_state, State[] new_states) {
+            require(prev_state.value >= 0);
+            require(new_states.length <= 1);
+            require(OpAuthOutputIdx(this.activeInputIndex, 0) >= 0);
+        }
+    }

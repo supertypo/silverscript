@@ -1,0 +1,7 @@
+        contract Arrays() {
+            entry main(int x) {
+                int[] values = int[]{x, 0};
+                require(byte[16](values) == byte[_](0x01000000000000000000000000000000));
+            }
+        }
+    

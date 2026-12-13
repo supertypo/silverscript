@@ -1,0 +1,8 @@
+        contract Test(byte[] x) {
+            byte[2] y = byte[_](0x1234);
+
+            entry main() {
+                require(x == y);
+            }
+        }
+    

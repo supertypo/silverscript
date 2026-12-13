@@ -1,0 +1,5 @@
+        contract VariableState(string initial) {
+            string stored = initial;
+            entry main() { require(stored == "hello"); }
+        }
+    

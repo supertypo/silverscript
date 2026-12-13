@@ -1,0 +1,17 @@
+            contract C(datasig initDatasig) {
+                datasig someDatasig = initDatasig;
+
+                entry noop() {
+                    require(true);
+                }
+
+                entry main() {
+                    State x = readInputState(this.activeInputIndex);
+                    require(x.someDatasig == datasig(0x22222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222));
+
+                    byte[] datasigBytes = byte[](x.someDatasig);
+                    datasigBytes = datasigBytes.append(byte(0x24));
+                    require(datasigBytes.length == 65);
+                }
+            }
+        

@@ -1,0 +1,5 @@
+        contract Decls() {
+            #[covenant.delegate]
+            function authorize(byte[] witness) { require(witness.length >= 0); }
+        }
+    

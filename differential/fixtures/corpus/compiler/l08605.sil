@@ -1,0 +1,17 @@
+pragma silverscript ^0.1.0;
+
+contract Sweep(int BOUND, byte[64] init_board) {
+    byte[64] board = init_board;
+
+    entry main() {
+        int zero_count = 0;
+        // Keep this loop small so regressions fail fast (the previous exponential blow-up
+        // already manifested at single-digit iteration counts).
+        for (i, 0, BOUND, BOUND) {
+            if (OpBin2Num(byte[](board[i])) == 0) {
+                zero_count = zero_count + 1;
+            }
+        }
+        require(zero_count >= 0);
+    }
+}

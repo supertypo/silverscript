@@ -1,0 +1,29 @@
+pragma silverscript ^0.1.0;
+
+// Reads a sibling instance's state with a plain readInputState, over fields of every fixed width.
+contract PlainReader(byte initA, int initB, byte[32] initC, bool initD, byte[2] initE) {
+    byte a = initA;
+    int b = initB;
+    byte[32] c = initC;
+    bool d = initD;
+    byte[2] e = initE;
+
+    entry peer(int idx, byte wantA, int wantB, byte[32] wantC, bool wantD, byte[2] wantE) {
+        State {a: byte pa, b: int pb, c: byte[32] pc, d: bool pd, e: byte[2] pe} = readInputState(idx);
+        require(pa == wantA);
+        require(pb == wantB);
+        require(pc == wantC);
+        require(pd == wantD);
+        require(pe == wantE);
+    }
+
+    entry sum(int idx, int outIdx) {
+        State other = readInputState(idx);
+        validateOutputState(outIdx, State { a: a, b: b + other.b, c: other.c, d: d && other.d, e: e });
+    }
+
+    entry bump(int delta) {
+        require(delta > 0);
+        validateOutputState(0, State { a: a, b: b + delta, c: c, d: d, e: e });
+    }
+}

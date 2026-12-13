@@ -1,0 +1,13 @@
+        contract C(int initX) {
+            struct OtherState {
+                int x;
+            }
+
+            int x = initX;
+
+            entry main() {
+                OtherState {x: int inputX} = readInputState(0);
+                require(inputX > 0);
+            }
+        }
+    

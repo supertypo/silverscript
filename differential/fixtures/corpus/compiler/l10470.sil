@@ -1,0 +1,17 @@
+        contract Reader() {
+            struct RemoteState {
+                int x;
+            }
+
+            function identity(RemoteState remote) : RemoteState {
+                return remote;
+            }
+
+            entry main(int prefixLen, int suffixLen, byte[32] expectedTemplateHash) {
+                RemoteState remote = identity(
+                    readInputStateWithTemplate(1, prefixLen, suffixLen, expectedTemplateHash)
+                );
+                require(remote.x > 0);
+            }
+        }
+    

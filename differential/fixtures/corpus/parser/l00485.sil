@@ -1,0 +1,7 @@
+        contract Decls() {
+            #[.covenant(binding = auth, from = 1, to = 1, mode = transition)]
+            function main() {
+                require(true);
+            }
+        }
+    

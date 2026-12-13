@@ -1,0 +1,17 @@
+        contract ScriptPubKeyDimensions() {
+            entry main() {
+                byte[36] p2pk = new ScriptPubKeyP2PK(
+                    pubkey(0x000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f)
+                );
+                byte[37] p2sh = new ScriptPubKeyP2SH(
+                    byte[32](0x000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f)
+                );
+                byte[37] p2sh_from_redeem_script =
+                    new ScriptPubKeyP2SHFromRedeemScript(byte[]("redeem"));
+
+                require(byte[](p2pk).length == 36);
+                require(byte[](p2sh).length == 37);
+                require(byte[](p2sh_from_redeem_script).length == 37);
+            }
+        }
+    

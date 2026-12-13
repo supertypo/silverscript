@@ -1,0 +1,6 @@
+                contract Test() {
+                    entry main() {
+                        require(OpNum2Bin(5, 2) == byte[]("bin"));
+                    }
+                }
+            

@@ -1,0 +1,5 @@
+        contract Test() {
+            entry f75360() { require(true); }
+            entry f79327() { require(true); }
+        }
+    

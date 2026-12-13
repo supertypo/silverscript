@@ -1,0 +1,13 @@
+        contract C(int initA) {
+            int a = initA;
+
+            entry noop() {
+                require(true);
+            }
+
+            entry main() {
+                State {a: int readA} = readInputState(this.activeInputIndex);
+                require(readA == 5);
+            }
+        }
+    

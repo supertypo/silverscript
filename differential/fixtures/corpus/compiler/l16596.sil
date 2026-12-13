@@ -1,0 +1,11 @@
+        contract InlineCallRepeat() {
+            function f(int y) {
+                require(y > 10);
+                require(y < 100);
+            }
+
+            entry main(int x) {
+                f((x + 1) * (x + 2));
+            }
+        }
+    

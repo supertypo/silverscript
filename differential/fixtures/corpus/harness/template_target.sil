@@ -1,0 +1,12 @@
+pragma silverscript ^0.1.0;
+
+contract TemplateTarget(byte initFlag, int initCount, byte[32] initKey, byte[2] initTag) {
+    byte flag = initFlag;
+    int count = initCount;
+    byte[32] key = initKey;
+    byte[2] tag = initTag;
+
+    entry noop() {
+        require(true);
+    }
+}

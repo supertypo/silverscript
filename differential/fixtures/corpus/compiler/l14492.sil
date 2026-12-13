@@ -1,0 +1,6 @@
+        contract ByteCast() {
+            entry main(string value) {
+                require(byte(value) == byte(1));
+            }
+        }
+    

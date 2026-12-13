@@ -1,0 +1,83 @@
+pragma silverscript ^0.1.0;
+
+// The commit of a dotk.name registration holds the registration stake at a P2SH address that hides
+// the name. commitment = blake3(DOMAIN ‖ name ‖ ownerType ‖ owner ‖ funderSpk ‖ cardHash ‖ salt), and
+// funder = blake3(funderSpk). Every script public key here is versioned, 0x0000 ‖ script, as SPK
+// introspection returns it.
+//
+// A commit leaves only into the register that its commitment names, or back to funderSpk in a
+// two-input refund. `registry` is the registry covenant id. The gap template commits to this
+// template, so the registry lineage is a state field here and not a parameter.
+contract DotkCommit(
+    int REFUND_FEE,
+    byte[32] DEED_HASH,
+    byte[32] initCommitment,
+    byte[32] initFunder,
+    byte[32] initRegistry
+) {
+    byte[32] commitment = initCommitment;
+    byte[32] funder = initFunder;
+    byte[32] registry = initRegistry;
+
+    // Must match the state fields of DotkDeed, in order and type.
+    struct DeedState {
+        byte status;
+        byte[32] key;
+        byte ownerType;
+        byte[32] owner;
+        byte[32] name;
+    }
+
+    byte constant STATUS_ACTIVE = 0x02;
+    byte[16] constant DOMAIN = byte[16](0x646f746b2e6e616d652f636f6d6d6974);
+    byte[32] constant ZERO32 = byte[32](0x0000000000000000000000000000000000000000000000000000000000000000);
+    int constant MAX_NAME_LEN = 32;
+    int constant REGISTER_OUTPUTS = 3;
+
+    function requireFunder(byte[] funderSpk, int funderIdx) {
+        require(blake3(funderSpk) == funder);
+        require(funderIdx >= 0 && funderIdx < tx.inputs.length);
+        require(tx.inputs[funderIdx].scriptPubKey == funderSpk);
+    }
+
+    // The registry gap at input 0 runs `register`. Inside the lineage, only a gap writes three
+    // outputs from one input, and only `register` puts a deed at output 0.
+    entry register(
+        byte[] name_,
+        byte ownerType_,
+        byte[32] owner_,
+        byte[] funderSpk,
+        byte[32] cardHash,
+        byte[32] salt,
+        int funderIdx,
+        byte[] deedPrefix,
+        byte[] deedSuffix
+    ) {
+        require(this.activeInputIndex == 1);
+        requireFunder(funderSpk, funderIdx);
+        require(blake3(byte[](DOMAIN) + name_ + byte[](ownerType_) + byte[](owner_) + funderSpk + byte[](cardHash) + byte[](salt)) == commitment);
+
+        require(OpInputCovenantId(0) == registry);
+        require(OpCovInputCount(registry) == 1);
+        require(OpCovOutputCount(registry) == REGISTER_OUTPUTS);
+        require(OpCovOutputIdx(registry, 0) == 0);
+
+        int nameLen = name_.length;
+        require(nameLen >= 1 && nameLen <= MAX_NAME_LEN);
+        byte[32] storedName = byte[32](name_ + byte[](ZERO32).slice(0, MAX_NAME_LEN - nameLen));
+        // The builtin checks the deed template arguments against DEED_HASH.
+        validateOutputStateWithTemplate(0,
+            DeedState { status: STATUS_ACTIVE, key: blake3(name_), ownerType: ownerType_, owner: owner_, name: storedName },
+            deedPrefix, deedSuffix, DEED_HASH);
+    }
+
+    // Returns the stake to funderSpk. Exactly two inputs, so the refund rides in no larger
+    // transaction, and one output pays back all but REFUND_FEE of both.
+    entry refund(byte[] funderSpk, int funderIdx, int outIdx) {
+        requireFunder(funderSpk, funderIdx);
+        require(tx.inputs.length == 2);
+        require(outIdx >= 0 && outIdx < tx.outputs.length);
+        require(tx.outputs[outIdx].scriptPubKey == funderSpk);
+        require(tx.outputs[outIdx].value >= tx.inputs[0].value + tx.inputs[1].value - REFUND_FEE);
+    }
+}

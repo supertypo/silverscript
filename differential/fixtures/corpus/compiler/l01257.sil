@@ -1,0 +1,7 @@
+        contract Bytes() {
+            entry main() {
+                byte x = 5;
+                require(OpBin2Num(byte[](x)) == 5);
+            }
+        }
+    

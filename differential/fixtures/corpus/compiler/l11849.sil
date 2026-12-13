@@ -1,0 +1,10 @@
+        contract DataSig(datasig signature, byte[32] digest, pubkey publicKey) {
+            function bad() : byte[32] {
+                return checkMsgSig(signature, digest, publicKey);
+            }
+
+            entry main() {
+                require(true);
+            }
+        }
+    

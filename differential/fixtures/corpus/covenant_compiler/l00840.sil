@@ -1,0 +1,29 @@
+        contract Token(byte[1] initial_owner, int initial_amount) {
+            byte[1] owner = initial_owner;
+            int amount = initial_amount;
+
+            function verifyOwner(byte[1] expected_owner, byte[] witness) {
+                require(witness.length == 1);
+                require(expected_owner == byte[1](witness));
+            }
+
+            #[covenant(
+                binding = cov,
+                from = 2,
+                to = 2,
+                mode = verification,
+                name = transfer,
+                delegate_name = transfer_delegator
+            )]
+            function transferPolicy(State[] prev_states, State[] next_states, byte[] witness) {
+                require(prev_states.length == 2);
+                require(next_states.length == 2);
+                verifyOwner(owner, witness);
+            }
+
+            #[covenant.delegate]
+            function authorizeDelegate(byte[] witness) {
+                verifyOwner(owner, witness);
+            }
+        }
+    

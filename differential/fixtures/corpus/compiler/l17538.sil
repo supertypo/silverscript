@@ -1,0 +1,8 @@
+        contract FieldParameterCollision() {
+            int field = 5;
+
+            entry spend(int field) {
+                require(field == 7);
+            }
+        }
+    

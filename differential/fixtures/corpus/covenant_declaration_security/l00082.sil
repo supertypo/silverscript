@@ -1,0 +1,8 @@
+    contract Pair(int init_value) {
+        int value = init_value;
+
+        #[covenant(from = 2, to = 2, mode = transition)]
+        function carry_forward(State[] prev_states) : (State[]) {
+            return(prev_states);
+        }
+    }

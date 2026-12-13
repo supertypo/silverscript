@@ -1,0 +1,1 @@
+contract C() { entry main(datasig value) { byte[] part = value.slice(0, 65); } }

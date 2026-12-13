@@ -1,0 +1,10 @@
+        contract Test() {
+            entry main() {
+                if (1 < 2) {
+                    require(true);
+                } else {
+                    require(false);
+                }
+            }
+        }
+    

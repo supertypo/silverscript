@@ -1,0 +1,8 @@
+        contract Arrays() {
+            entry main() {
+                byte[_] x = byte[_](0x1256);
+                byte[2] y = byte[_](0x1234);
+                require(x == y);
+            }
+        }
+    

@@ -1,0 +1,6 @@
+        contract Test() {
+            entry test() {
+                int[3] nums = int[_]{1, 2, 3, 4, 5};  // Too many
+            }
+        }
+    

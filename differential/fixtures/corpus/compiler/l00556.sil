@@ -1,0 +1,8 @@
+        contract ResolveState(int initAmount) {
+            int amount = initAmount;
+
+            entry spend() {
+                require(true);
+            }
+        }
+    

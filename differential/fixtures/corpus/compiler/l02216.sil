@@ -1,0 +1,13 @@
+        contract Arrays() {
+            entry main(bool condition) {
+                int[_] values = int[_]{1, 2};
+                if (condition) {
+                    bool[_] values = bool[_]{true};
+                    require(values.length == 1);
+                }
+
+                int[_] copy = values;
+                require(copy.length == 2);
+            }
+        }
+    

@@ -1,0 +1,6 @@
+        contract Types(byte b, byte[4] c, pubkey pk, sig s, datasig ds) {
+            entry main() {
+                require(true);
+            }
+        }
+    

@@ -1,0 +1,9 @@
+        contract ArrayCastRepresentation() {
+            entry main(sig[] dynamicSignatures, sig[1] fixedSignatures) {
+                sig[1] refined = sig[1](dynamicSignatures);
+                sig[] derefined = sig[](fixedSignatures);
+                require(refined.length == 1);
+                require(derefined.length == 1);
+            }
+        }
+    

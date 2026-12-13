@@ -1,0 +1,10 @@
+        contract ByteArgument() {
+            entry main(byte value) {
+                require(true);
+            }
+
+            entry array(byte[] values) {
+                require(values.length == 1);
+            }
+        }
+    

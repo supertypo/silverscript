@@ -1,0 +1,15 @@
+        contract C(int initA, byte[2] initB) {
+            int a = initA;
+            byte[2] b = initB;
+
+            entry noop() {
+                require(true);
+            }
+
+            entry main(int inputIdx) {
+                State {a: int readA, b: byte[2] readB} = readInputState(inputIdx);
+                require(readA == 5);
+                require(readB == byte[_](0x3412));
+            }
+        }
+    

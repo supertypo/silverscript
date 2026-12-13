@@ -1,0 +1,11 @@
+        contract Arrays() {
+            int constant MAX_ARRAY_SIZE = 7;
+
+            entry main(int[] x) {
+                require(x.length <= MAX_ARRAY_SIZE);
+                for (i, 1, x.length, MAX_ARRAY_SIZE - 1) {
+                    require(x[i] == x[i-1]+1);
+                }
+            }
+        }
+    

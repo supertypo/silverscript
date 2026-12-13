@@ -1,0 +1,6 @@
+        contract UnknownRecordAbi() {
+            entry main(Missing value) {
+                require(true);
+            }
+        }
+    

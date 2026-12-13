@@ -1,0 +1,1 @@
+contract Age() { entry main(int age) { require(this.ageDaa >= age); } }

@@ -1,0 +1,6 @@
+        contract SplitRuntimeMismatch() {
+            entry main(int[] values, int n) {
+                (int[1] left, int[] right) = values.split(n);
+            }
+        }
+    

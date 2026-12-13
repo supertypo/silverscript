@@ -1,0 +1,8 @@
+        contract Reproduce() {
+            entry main() {
+                if (1 == true) {
+                    require(false);
+                }
+            }
+        }
+    

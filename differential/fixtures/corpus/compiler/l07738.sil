@@ -1,0 +1,14 @@
+        contract C() {
+            int x = 5;
+            byte[2] y = byte[_](0x1234);
+
+            entry a() {
+                require(true);
+            }
+
+            entry b() {
+                require(x == 5);
+                require(y == byte[_](0x1234));
+            }
+        }
+    

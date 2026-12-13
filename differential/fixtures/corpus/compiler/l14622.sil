@@ -1,0 +1,7 @@
+        contract Shadow(int fee) {
+            entry main(int fee) {
+                int local = fee + 1;
+                require(local == 4);
+            }
+        }
+    

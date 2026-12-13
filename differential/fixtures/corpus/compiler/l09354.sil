@@ -1,0 +1,13 @@
+            contract C(pubkey initPubkey) {
+                pubkey somePubkey = initPubkey;
+
+                entry main() {
+                    State x = readInputState(this.activeInputIndex);
+                    require(x.somePubkey == pubkey(0x0202020202020202020202020202020202020202020202020202020202020202));
+
+                    byte[] owner = byte[](x.somePubkey);
+                    owner = owner.append(byte(3));
+                    require(owner.length == 33);
+                }
+            }
+        

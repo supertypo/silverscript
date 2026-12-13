@@ -1,0 +1,7 @@
+        contract Foo() {
+            function bar(byte[] data) {
+                int x = a + b
+                int t = x + a;
+            }
+        }
+    

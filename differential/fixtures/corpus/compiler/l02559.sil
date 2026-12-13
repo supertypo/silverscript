@@ -1,0 +1,9 @@
+        contract Arrays() {
+            entry main() {
+                byte[2] left = byte[_](0x0102);
+                byte[2] right = byte[_](0x0304);
+                byte[5] combined = byte[5](left + right);
+                require(combined.length == 5);
+            }
+        }
+    

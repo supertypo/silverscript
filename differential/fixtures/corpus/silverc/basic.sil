@@ -1,0 +1,5 @@
+contract Basic() {
+    entry main() {
+        require(true);
+    }
+}

@@ -1,0 +1,11 @@
+        contract Bytes() {
+            entry main() {
+                byte b1 = 5;
+                byte b2 = 7;
+                int signedResult = signed(b1) + signed(b2);
+                int unsignedResult = unsigned(b1) + unsigned(b2);
+                require(signedResult == 12);
+                require(unsignedResult == 12);
+            }
+        }
+    

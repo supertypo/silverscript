@@ -1,0 +1,18 @@
+        contract Reader() {
+            struct RemoteState {
+                int n;
+            }
+
+            int n = 0;
+
+            entry main() {
+                RemoteState remote = readInputStateWithTemplate(
+                    1,
+                    0,
+                    0,
+                    byte[_](0x0000000000000000000000000000000000000000000000000000000000000000)
+                );
+                require(remote.n >= 0);
+            }
+        }
+    

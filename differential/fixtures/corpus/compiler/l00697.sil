@@ -1,0 +1,10 @@
+        contract DebugDispatchTag() {
+            entry a(int x) {
+                require(x >= 0);
+            }
+
+            entry b(int x) {
+                require(x > 0);
+            }
+        }
+    

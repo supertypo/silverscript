@@ -1,0 +1,23 @@
+        contract ArtifactConstructors(Config config, int[] values, byte[] payload, string label) {
+            struct Flags {
+                bool enabled;
+            }
+
+            struct Config {
+                int count;
+                Flags flags;
+            }
+
+            entry main() {
+                require(config.count == 7);
+                require(config.flags.enabled);
+                require(values.length == 2);
+                require(values[0] == 11);
+                require(values[1] == 12);
+                require(payload.length == 2);
+                require(payload[0] == 0xaa);
+                require(payload[1] == 0xbb);
+                require(label == "ready");
+            }
+        }
+    

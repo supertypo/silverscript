@@ -1,0 +1,11 @@
+        contract C(int initX, byte[2] initY) {
+            int x = initX;
+            byte[2] y = initY;
+
+            entry main() {
+                State {x: int in1_x, y: byte[2] in1_y} = readInputState(1);
+                require(in1_x > 7);
+                require(in1_y == byte[_](0x3412));
+            }
+        }
+    

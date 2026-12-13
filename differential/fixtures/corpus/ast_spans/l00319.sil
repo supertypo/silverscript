@@ -1,0 +1,1 @@
+contract Container() { struct Item { int value; } }

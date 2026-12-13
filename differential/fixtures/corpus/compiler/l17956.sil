@@ -1,0 +1,8 @@
+        contract EmptyRecordArray() {
+            struct Empty {}
+
+            entry main(Empty[] values) {
+                require(true);
+            }
+        }
+    

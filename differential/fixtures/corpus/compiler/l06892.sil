@@ -1,0 +1,6 @@
+        contract Arrays() {
+            entry main() {
+                bytes[] x;
+            }
+        }
+    

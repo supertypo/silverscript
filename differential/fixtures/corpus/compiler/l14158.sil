@@ -1,0 +1,10 @@
+        contract Test() {
+            function consume(byte[] hash) {
+                require(hash.length == 32);
+            }
+
+            entry test(byte[32] hash) {
+                consume(hash);
+            }
+        }
+    

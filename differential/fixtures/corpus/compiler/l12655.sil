@@ -1,0 +1,6 @@
+                contract Test() {
+                    entry main() {
+                        require(byte[](OpChainblockSeqCommit(byte[32]("0123456789abcdef0123456789abcdef"))) == byte[]("commit"));
+                    }
+                }
+            

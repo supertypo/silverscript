@@ -1,0 +1,9 @@
+        contract Initializer() {
+            int constant OFFSET = 1 + 2;
+            int state = OFFSET * 3;
+
+            entry main() {
+                require(state == 9);
+            }
+        }
+    

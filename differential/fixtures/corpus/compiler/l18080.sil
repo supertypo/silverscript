@@ -1,0 +1,7 @@
+        contract NestedArrayAppend() {
+            entry main(int[2][] rows) {
+                int[3] result = rows[0].append(7);
+                require(result.length == 3);
+            }
+        }
+    

@@ -1,0 +1,9 @@
+        contract PrefixLarge() {
+            entry main(byte[] expected_data_prefix) {
+                require(expected_data_prefix == this.bytecodeSizeDataPrefix);
+                for (i, 0, 300, 300) {
+                    require(true);
+                }
+            }
+        }
+    

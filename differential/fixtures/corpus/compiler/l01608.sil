@@ -1,0 +1,12 @@
+        contract Test(byte[32] genesisPk, byte genesisIdentifierType) {
+            byte[32] ownerIdentifier = genesisPk;
+            byte identifierType = genesisIdentifierType;
+            byte constant ZERO = 0x00;
+
+            entry main() {
+                if (ownerIdentifier == ZERO) {
+                    require(true);
+                }
+            }
+        }
+    

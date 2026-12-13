@@ -1,0 +1,7 @@
+        contract TernaryTypes() {
+            entry main(bool flag) {
+                int value = flag ? 7 : false;
+                require(value > 0);
+            }
+        }
+    

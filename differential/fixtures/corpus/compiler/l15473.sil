@@ -1,0 +1,11 @@
+        contract InlineArgRepeat() {
+            function f(int y) {
+                require(y > 1);
+                require(y < 10);
+            }
+
+            entry main(int x) {
+                f(x + 1);
+            }
+        }
+    

@@ -1,0 +1,11 @@
+        contract Calls() {
+            function f(int a) : (int) {
+                require(a >= 0);
+                return(a + 1);
+            }
+
+            entry main() {
+                f(2);
+            }
+        }
+    

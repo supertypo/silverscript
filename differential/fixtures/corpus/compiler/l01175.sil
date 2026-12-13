@@ -1,0 +1,6 @@
+        contract Types(int a, bool b, string c) {
+            entry main() {
+                require(true);
+            }
+        }
+    

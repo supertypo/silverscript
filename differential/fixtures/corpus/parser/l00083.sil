@@ -1,0 +1,6 @@
+        contract Convert() {
+            entry main(int value) {
+                byte result = byte(value);
+            }
+        }
+    

@@ -1,0 +1,7 @@
+            contract InferredZeroWidthArray() {
+                entry main() {
+                    byte[_] values = byte[]{};
+                    require(true);
+                }
+            }
+        

@@ -1,0 +1,13 @@
+        contract Test() {
+            int constant HALF_SIZE = 16;
+            int constant HASH_SIZE = HALF_SIZE * 2;
+
+            function consume(byte[32] hash) {
+                require(hash.length == 32);
+            }
+
+            entry test(byte[HASH_SIZE] hash) {
+                consume(hash);
+            }
+        }
+    

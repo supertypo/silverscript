@@ -1,0 +1,9 @@
+            contract StructBindingShadowing() {
+                struct S { int field; }
+                entry main() {
+                    int value = 3;
+                    S source = S {field: 1};
+                    { S {field: int value} = source; }
+                }
+            }
+        

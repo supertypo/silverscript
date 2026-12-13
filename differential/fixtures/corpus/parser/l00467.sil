@@ -1,0 +1,10 @@
+        contract Decls(int max_outs) {
+            #[covenant(binding = auth, from = 1, to = max_outs, mode = verification)]
+            function split() {
+                int dyn = tx.outputs.length;
+                for(i, 0, dyn, max_outs) {
+                    require(i >= 0);
+                }
+            }
+        }
+    

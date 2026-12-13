@@ -1,0 +1,6 @@
+                contract Test() {
+                    entry main() {
+                        require(sha256(byte[]("msg")) == sha256(byte[]("msg")));
+                    }
+                }
+            

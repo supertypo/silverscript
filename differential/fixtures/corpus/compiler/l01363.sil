@@ -1,0 +1,7 @@
+        contract Bytes() {
+            entry main() {
+                byte x = 200;
+                require(200 == x);
+            }
+        }
+    

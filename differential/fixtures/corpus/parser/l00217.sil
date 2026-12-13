@@ -1,0 +1,12 @@
+        contract Complex(byte[20] hash) {
+            function verify(int idx) {
+                int a = int[]{1, 2, 3}[0];
+                int b = (a * 2).split(1).length;
+                int c = tx.outputs[idx].value;
+                int d = tx.inputs[idx].outpointIndex;
+                byte[32] txId = tx.inputs[idx].outpointTxId;
+                int inputCount = tx.inputs.length;
+                require(c >= d);
+            }
+        }
+    

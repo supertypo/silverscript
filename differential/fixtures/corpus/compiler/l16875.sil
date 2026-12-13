@@ -1,0 +1,14 @@
+        contract ConsumePartialStructField() {
+            struct S {
+                int a;
+                int b;
+            }
+
+            entry main(int x) {
+                S s = S {a: x + 1, b: x * x};
+                s = S {a: s.a + 1, b: s.b};
+                require(s.a > 0);
+                require(s.b > 0);
+            }
+        }
+    

@@ -1,0 +1,14 @@
+        contract C(int initAmount, byte[2] initCode, byte[32] initOwner) {
+            int amount = initAmount;
+            byte[2] code = initCode;
+            byte[32] owner = initOwner;
+
+            entry noop() {
+                require(true);
+            }
+
+            entry main(State next) {
+                validateOutputState(0, next);
+            }
+        }
+    

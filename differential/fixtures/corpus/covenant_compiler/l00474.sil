@@ -1,0 +1,9 @@
+        contract Decls(int init_value) {
+            int value = init_value;
+
+            #[covenant(binding = auth, from = 1, to = 1, mode = transition)]
+            function roll(State prev_state, int x) : (State) {
+                return(State { value: prev_state.value + x });
+            }
+        }
+    

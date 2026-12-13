@@ -1,0 +1,11 @@
+        contract BranchInitializerShadowing() {
+            entry main(bool cond) {
+                int x = 3;
+                if (cond) {
+                    int x = x + 1;
+                    require(x == 4);
+                }
+                require(x == 3);
+            }
+        }
+    

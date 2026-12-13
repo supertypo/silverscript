@@ -1,0 +1,7 @@
+        contract TimeLock(pubkey owner) {
+            function unlock(sig s) {
+                require(this.ageDaa >= 10, "too early");
+                console.log("ok", 1 + 2, checkSig(s, owner));
+            }
+        }
+    

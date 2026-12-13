@@ -1,0 +1,6 @@
+        contract DerivedArrayLength() {
+            entry main(int[] values) {
+                require(values.slice(0, 1).length == 1);
+            }
+        }
+    

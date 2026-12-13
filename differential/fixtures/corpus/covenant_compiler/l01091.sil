@@ -1,0 +1,13 @@
+        contract Decls() {
+            byte dummy = 0x00;
+
+            #[covenant(binding = cov, from = 2, to = 2, name = transfer)]
+            function transferPolicy(State[] prev_states, State[] new_states, int nonce) { require(nonce >= 0); }
+
+            #[covenant.allow(rule = manual_entrypoint_in_leader_contract)]
+            entry transfer() {
+                byte[32] cov_id = OpInputCovenantId(this.activeInputIndex);
+                require(OpCovInputCount(cov_id) == 1);
+            }
+        }
+    

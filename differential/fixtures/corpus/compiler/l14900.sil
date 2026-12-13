@@ -1,0 +1,8 @@
+            contract FunctionResultShadowing() {
+                function pair() : (int, int) { return(1, 2); }
+                entry main() {
+                    int value = 3;
+                    { (int value, int other) = pair(); }
+                }
+            }
+        

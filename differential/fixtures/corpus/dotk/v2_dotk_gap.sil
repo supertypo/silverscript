@@ -1,0 +1,334 @@
+pragma silverscript ^0.1.0;
+
+// The gap of the dotk.name registry holds the open interval (lo, hi) of unregistered keys, where
+// key = blake3(name). Live gaps and live deed keys partition the keyspace, so a registration spends
+// the one gap that contains its key, and a second registration of a live name is a double spend.
+//
+// `root` is the root of the migration list, `count` its number of leaves, and `next` the index of
+// the next leaf to migrate. The frontier is the one gap with next < count, and it runs from the last
+// migrated key to the top of the keyspace. Every other gap has next == count. Only the genesis gap
+// can have next == 0.
+//
+// An exit spends three lineage inputs: the lower gap runs `merge` at seat 0, the deed runs `release`
+// at seat 1, and the upper gap runs `absorbed` at seat 2. No deed entry accepts seat 2, so `merge`
+// reads seat 2 by position.
+//
+// This covenant authorizes the registry covenant id only onto its own continuations and onto the
+// new deed at `register` and `migrate`. PREDECESSOR is the covenant id of the registry that this
+// one replaces, and no entry depends on it.
+contract DotkGap(
+    byte[] DEVFUND_SPK,              // version ‖ script, the form that SPK introspection returns
+    byte[] MIGRATION_AUTHORITY,      // version ‖ script
+    byte[32] PREDECESSOR,
+    int FEE_1CH,
+    int FEE_2CH,
+    int FEE_3CH,
+    int FEE_4CH,
+    int FEE_5PLUS,
+    int BOND,
+    int GAP_VALUE,
+    int COMMIT_STAKE,
+    int T_COMMIT,
+    int CUTOFF_DAA,
+    int REVIEW_DAA,
+    int OPEN_DAA,
+    byte[32] DEED_HASH,
+    int DEED_PREFIX_LEN,
+    int DEED_SUFFIX_LEN,
+    byte[32] COMMIT_HASH,
+    int COMMIT_PREFIX_LEN,
+    int COMMIT_SUFFIX_LEN,
+    byte[32] initLo,
+    byte[32] initHi,
+    byte[32] initRoot,
+    int initCount,
+    int initNext
+) {
+    byte[32] lo = initLo;
+    byte[32] hi = initHi;
+    byte[32] root = initRoot;
+    int count = initCount;
+    int next = initNext;
+
+    // Must match the state fields of DotkDeed, in order and type.
+    struct DeedState {
+        byte status;
+        byte[32] key;
+        byte ownerType;
+        byte[32] owner;
+        byte[32] name;
+    }
+
+    // Must match the state fields of DotkCommit, in order and type.
+    struct CommitState {
+        byte[32] commitment;
+        byte[32] funder;
+        byte[32] registry;
+    }
+
+    byte constant STATUS_ACTIVE = 0x02;
+    byte constant TYPE_PUBKEY = 0x00;
+    byte constant TYPE_SCRIPT_HASH = 0x03;
+    byte constant TYPE_P2PK_ECDSA_ODD  = 0x85;
+    byte constant TYPE_P2PK_ECDSA_EVEN = 0x86;
+    byte constant SEC1_BASE   = 0x02;
+    byte constant PARITY_MASK = 0x01;
+    byte constant NODE_TAG = 0x01;
+    byte[16] constant DOMAIN = byte[16](0x646f746b2e6e616d652f636f6d6d6974);
+    byte[32] constant ZERO32 = byte[32](0x0000000000000000000000000000000000000000000000000000000000000000);
+    int constant MAX_NAME_LEN = 32;   // the longest name, which also bounds the unrolled loop
+    int constant MAX_DEPTH = 16;      // the deepest migration proof, for up to 65,536 leaves
+    int constant MAX_LEAVES = 65536;  // 2^MAX_DEPTH
+    int constant CH_HYPHEN = 0x2d;
+    int constant CH_0 = 0x30;
+    int constant CH_9 = 0x39;
+    int constant CH_A = 0x61;
+    int constant CH_Z = 0x7a;
+    int constant DEED_SEAT = 1;
+    int constant UPPER_GAP_SEAT = 2;
+    int constant SEQ_LOCK_LEN = 4;
+    int constant SEQ_HIGH_BYTE = 7;
+    int constant SEQ_DISABLE_BIT = 0x80;
+
+    // lo < key < hi in big-endian order, in one pass. unsigned() is required, because int() reads a
+    // byte from 0x80 up as sign-magnitude.
+    function requireInside(byte[32] key) {
+        int below = 0;
+        int above = 0;
+        for (i, 0, 32, 32) {
+            int c = unsigned(key[i]);
+            if (below == 0) { below = c - unsigned(lo[i]); }
+            if (above == 0) { above = unsigned(hi[i]) - c; }
+        }
+        require(below > 0 && above > 0);
+    }
+
+    // The chain stores only the bare lowercase name. ".k" and letter case are for display. The
+    // charset excludes 0x00, so the zero padding of the stored name is unambiguous.
+    function requireNamePolicy(byte[] name_) {
+        int nameLen = name_.length;
+        require(nameLen >= 1 && nameLen <= MAX_NAME_LEN);
+        for (i, 0, nameLen, MAX_NAME_LEN) {
+            int c = unsigned(name_[i]);
+            require((c >= CH_A && c <= CH_Z) || (c >= CH_0 && c <= CH_9) || c == CH_HYPHEN);
+        }
+        require(unsigned(name_[0]) != CH_HYPHEN);
+        require(unsigned(name_[nameLen - 1]) != CH_HYPHEN);
+    }
+
+    // Mint admits the key schemes and p2sh/v1, never a covenant id.
+    function requireMintableOwner(byte ownerType_, byte[32] owner_) {
+        require(ownerType_ == TYPE_PUBKEY || ownerType_ == TYPE_SCRIPT_HASH
+             || ownerType_ == TYPE_P2PK_ECDSA_EVEN || ownerType_ == TYPE_P2PK_ECDSA_ODD);
+        require(owner_ != ZERO32);
+    }
+
+    function storedNameOf(byte[] name_) : byte[32] {
+        return byte[32](name_ + byte[](ZERO32).slice(0, MAX_NAME_LEN - name_.length));
+    }
+
+    // The versioned script public key of an owner, which pays to the owner's own address.
+    function ownerSpkOf(byte ownerType_, byte[32] owner_) : byte[] {
+        byte[] spk = byte[](new ScriptPubKeyP2SH(owner_));
+        if (ownerType_ == TYPE_PUBKEY) {
+            spk = byte[](new ScriptPubKeyP2PK(pubkey(owner_)));
+        } else if (ownerType_ == TYPE_P2PK_ECDSA_EVEN || ownerType_ == TYPE_P2PK_ECDSA_ODD) {
+            byte prefix = SEC1_BASE | (ownerType_ & PARITY_MASK);
+            spk = byte[](0x000021) + byte[](prefix) + byte[](owner_) + byte[](0xab);
+        }
+        return spk;
+    }
+
+    function feeFor(int nameLen) : int {
+        int fee = FEE_5PLUS;
+        if (nameLen == 1) { fee = FEE_1CH; }
+        else if (nameLen == 2) { fee = FEE_2CH; }
+        else if (nameLen == 3) { fee = FEE_3CH; }
+        else if (nameLen == 4) { fee = FEE_4CH; }
+        return fee;
+    }
+
+    function requireMergeShape(byte[32] self) {
+        require(OpCovInputCount(self) == 3);
+        require(OpCovInputIdx(self, 0) == 0);
+        require(OpCovInputIdx(self, 1) == DEED_SEAT);
+        require(OpCovInputIdx(self, 2) == UPPER_GAP_SEAT);
+        require(OpCovOutputCount(self) == 1);
+        require(OpCovOutputIdx(self, 0) == 0);
+    }
+
+    // Writes the migration root and its leaf count into a new genesis gap. The authority can
+    // replace a root until the first `migrate`, and never after it.
+    entry setRoot(byte[32] newRoot, int newCount, int witness) {
+        require(this.activeInputIndex == 0);
+        require(tx.daa >= CUTOFF_DAA);
+        require(next == 0);
+        require(newCount > 0 && newCount <= MAX_LEAVES);
+        // Always true. It compiles PREDECESSOR into the template, so the covenant id commits to it.
+        require(PREDECESSOR != ZERO32 || true);
+        require(witness >= 0 && witness < tx.inputs.length);
+        require(tx.inputs[witness].scriptPubKey == MIGRATION_AUTHORITY);
+
+        byte[32] self = OpInputCovenantId(0);
+        require(OpCovInputCount(self) == 1);
+        require(OpCovOutputCount(self) == 1);
+        require(OpCovOutputIdx(self, 0) == 0);
+        require(tx.outputs[0].value == GAP_VALUE);
+        validateOutputState(0, State { lo: lo, hi: hi, root: newRoot, count: newCount, next: 0 });
+    }
+
+    // Mints leaf `next` of the migration list. leaf = key ‖ len8(name) ‖ name ‖ ownerType ‖ owner.
+    // The proof has exactly ceil(log2 count) siblings, and the bits of `next` choose their sides.
+    entry migrate(byte[] leaf, byte[] proof, byte[] deedPrefix, byte[] deedSuffix) {
+        require(this.activeInputIndex == 0);
+        require(root != ZERO32);
+        require(next < count);
+        if (next == 0) {
+            require(this.ageDaa >= REVIEW_DAA);
+        }
+
+        int nameLen = unsigned(leaf[32]);
+        require(leaf.length == 66 + nameLen);
+        byte[32] key = byte[32](leaf.slice(0, 32));
+        byte[] name_ = leaf.slice(33, 33 + nameLen);
+        byte ownerType_ = leaf[33 + nameLen];
+        byte[32] owner_ = byte[32](leaf.slice(34 + nameLen, 66 + nameLen));
+        requireNamePolicy(name_);
+        require(blake3(name_) == key);
+        requireMintableOwner(ownerType_, owner_);
+        requireInside(key);
+
+        int depth = 0;
+        int width = 1;
+        for (i, 0, MAX_DEPTH, MAX_DEPTH) {
+            if (width < count) {
+                width = width * 2;
+                depth = depth + 1;
+            }
+        }
+        require(width >= count);
+        require(proof.length == depth * 32);
+        // The leaf tag 0x00 is a literal, because a zero byte constant casts to an empty byte[].
+        byte[32] node = blake3(byte[](0x00) + leaf);
+        int index = next;
+        for (i, 0, depth, MAX_DEPTH) {
+            byte[] sibling = proof.slice(i * 32, i * 32 + 32);
+            if (index % 2 == 0) {
+                node = blake3(byte[](NODE_TAG) + byte[](node) + sibling);
+            } else {
+                node = blake3(byte[](NODE_TAG) + sibling + byte[](node));
+            }
+            index = index / 2;
+        }
+        require(node == root);
+
+        byte[32] self = OpInputCovenantId(0);
+        require(OpCovInputCount(self) == 1);
+        require(OpCovOutputCount(self) == 3);
+        require(OpCovOutputIdx(self, 0) == 0);
+        require(OpCovOutputIdx(self, 1) == 1);
+        require(OpCovOutputIdx(self, 2) == 2);
+
+        require(tx.outputs[0].value == GAP_VALUE);
+        validateOutputState(0, State { lo: lo, hi: key, root: root, count: count, next: count });
+        require(tx.outputs[1].value == BOND);
+        // The builtin checks the deed template arguments against DEED_HASH.
+        validateOutputStateWithTemplate(1,
+            DeedState { status: STATUS_ACTIVE, key: key, ownerType: ownerType_, owner: owner_, name: storedNameOf(name_) },
+            deedPrefix, deedSuffix, DEED_HASH);
+        require(tx.outputs[2].value == GAP_VALUE);
+        validateOutputState(2, State { lo: key, hi: hi, root: root, count: count, next: next + 1 });
+    }
+
+    // Registers a name against an aged commit. The deed is output 0 and an optional card output 1.
+    // Then come the lower gap, the upper gap and the fee to the devfund.
+    entry register(
+        byte[] name_,
+        byte ownerType_,
+        byte[32] owner_,
+        byte[32] salt,
+        byte[] funderSpk,
+        byte[32] cardHash,
+        int commitIdx,
+        byte[] deedPrefix,
+        byte[] deedSuffix
+    ) {
+        require(this.activeInputIndex == 0);
+        require(tx.daa >= OPEN_DAA);
+        require(root != ZERO32);
+        require(next == count);
+
+        requireNamePolicy(name_);
+        requireMintableOwner(ownerType_, owner_);
+        byte[32] key = blake3(name_);
+        requireInside(key);
+
+        byte[32] self = OpInputCovenantId(0);
+        require(commitIdx == 1);
+        CommitState c = readInputStateWithTemplate(commitIdx, COMMIT_PREFIX_LEN, COMMIT_SUFFIX_LEN, COMMIT_HASH);
+        require(c.commitment == blake3(byte[](DOMAIN) + name_ + byte[](ownerType_) + byte[](owner_) + funderSpk + byte[](cardHash) + byte[](salt)));
+        require(c.funder == blake3(funderSpk));
+        require(c.registry == self);
+        require(tx.inputs[commitIdx].value >= COMMIT_STAKE);
+        // Consensus applies the low 32 bits of a sequence as a relative lock, unless bit 63 is set.
+        byte[] seq = byte[](OpTxInputSeq(commitIdx));
+        require(unsigned(seq[SEQ_HIGH_BYTE]) < SEQ_DISABLE_BIT);
+        require(OpBin2Num(seq.slice(0, SEQ_LOCK_LEN) + byte[](0x00)) >= T_COMMIT);
+
+        int lower = 1;
+        if (cardHash != ZERO32) {
+            lower = 2;
+            require(funderSpk == ownerSpkOf(ownerType_, owner_));
+            require(blake3(tx.outputs[1].scriptPubKey + OpNum2Bin(tx.outputs[1].value, 8)) == cardHash);
+        }
+
+        require(OpCovInputCount(self) == 1);
+        require(OpCovOutputCount(self) == 3);
+        require(OpCovOutputIdx(self, 0) == 0);
+        require(OpCovOutputIdx(self, 1) == lower);
+        require(OpCovOutputIdx(self, 2) == lower + 1);
+
+        require(tx.outputs[0].value == BOND);
+        // The builtin checks the deed template arguments against DEED_HASH.
+        validateOutputStateWithTemplate(0,
+            DeedState { status: STATUS_ACTIVE, key: key, ownerType: ownerType_, owner: owner_, name: storedNameOf(name_) },
+            deedPrefix, deedSuffix, DEED_HASH);
+        require(tx.outputs[lower].value == GAP_VALUE);
+        validateOutputState(lower, State { lo: lo, hi: key, root: root, count: count, next: next });
+        require(tx.outputs[lower + 1].value == GAP_VALUE);
+        validateOutputState(lower + 1, State { lo: key, hi: hi, root: root, count: count, next: next });
+        require(tx.outputs[lower + 2].scriptPubKey == DEVFUND_SPK);
+        require(tx.outputs[lower + 2].value >= feeFor(name_.length));
+    }
+
+    // Removes the deed at hi and widens this gap over the upper gap. The deed's own entry gives
+    // consent, so `merge` does not restrict where the freed value goes. Neither gap can be the
+    // frontier.
+    entry merge() {
+        require(this.activeInputIndex == 0);
+        require(next == count);
+        byte[32] self = OpInputCovenantId(0);
+        requireMergeShape(self);
+
+        // The builtin checks seat 1's script against DEED_HASH.
+        DeedState deedIn = readInputStateWithTemplate(DEED_SEAT, DEED_PREFIX_LEN, DEED_SUFFIX_LEN, DEED_HASH);
+        require(deedIn.key == hi);
+
+        // Equal bounds make the three inputs adjacent.
+        State { lo: byte[32] upperLo, hi: byte[32] upperHi, root: byte[32] upperRoot, count: int upperCount, next: int upperNext } = readInputState(UPPER_GAP_SEAT);
+        require(upperLo == hi);
+        require(upperNext == upperCount);
+
+        require(tx.outputs[0].value == GAP_VALUE);
+        validateOutputState(0, State { lo: lo, hi: upperHi, root: root, count: count, next: next });
+    }
+
+    // The upper gap's side of a merge. Seat 0 can only be a gap running `merge`, which checks the
+    // whole transition.
+    entry absorbed() {
+        require(this.activeInputIndex == UPPER_GAP_SEAT);
+        require(next == count);
+        byte[32] self = OpInputCovenantId(UPPER_GAP_SEAT);
+        requireMergeShape(self);
+    }
+}

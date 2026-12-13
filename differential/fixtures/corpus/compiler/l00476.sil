@@ -1,0 +1,6 @@
+        contract ArrayConstructor(int[] values) {
+            entry main() {
+                require(values.length == 1);
+            }
+        }
+    

@@ -1,0 +1,21 @@
+        contract Sum() {
+            int constant MAX_ARRAY_SIZE = 5;
+            function sumArray(int[] arr) : (int) {
+                require(arr.length <= MAX_ARRAY_SIZE);
+                int sum = 0;
+                for (i, 0, arr.length, MAX_ARRAY_SIZE) {
+                    sum = sum + arr[i];
+                }
+                return(sum);
+            }
+
+            entry main() {
+                int[] x;
+                x = x.append(1);
+                x = x.append(2);
+                x = x.append(3);
+                (int total) = sumArray(x);
+                require(total == 6);
+            }
+        }
+    

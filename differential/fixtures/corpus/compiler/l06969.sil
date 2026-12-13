@@ -1,0 +1,7 @@
+        contract Test() {
+            entry main(byte[] redeem_script, byte[] expected) {
+                byte[] spk = byte[](new ScriptPubKeyP2SHFromRedeemScript(redeem_script));
+                require(spk == expected);
+            }
+        }
+    

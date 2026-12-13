@@ -1,0 +1,7 @@
+        contract Test() {
+            entry test() {
+                int[5] nums = int[_]{1, 2, 3, 4, 5};
+                require(nums.length == 5);
+            }
+        }
+    

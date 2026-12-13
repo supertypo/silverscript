@@ -1,0 +1,13 @@
+        contract C() {
+            struct S {
+                int a;
+                byte[5] b;
+            }
+
+            entry main() {
+                S s = S {a: 7, b: byte[_](0x0102030405)};
+                S {a: string x, b: byte[5] y} = s;
+                require(y == byte[_](0x0102030405));
+            }
+        }
+    

@@ -1,0 +1,5 @@
+        contract ConstantType() {
+            int constant VALUE = true;
+            entry main() { require(true); }
+        }
+    

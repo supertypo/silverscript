@@ -1,0 +1,1 @@
+contract C() { entry main() { require(this.ageDaa >= 9223372036854775807 + 1); } }

@@ -1,0 +1,14 @@
+        contract C(int initX, byte[2] initY) {
+            int x = initX;
+            byte[2] y = initY;
+
+            function check(State remote) {
+                require(remote.x > 7);
+                require(remote.y == byte[_](0x3412));
+            }
+
+            entry main() {
+                check(readInputState(1));
+            }
+        }
+    

@@ -1,0 +1,9 @@
+        pragma silverscript ^0.1.0;
+        contract C(int A) {
+            int constant A = 2;
+            entry f() {
+                byte[A] b = byte[A](0x11223344);
+                require(b.length == 4);
+            }
+        }
+    

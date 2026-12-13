@@ -1,0 +1,20 @@
+        contract CallAssignRepeat() {
+            function g(int x) : (int) {
+                require(x > 0);
+                return(x - 17);
+            }
+
+            function f(int x) : (int) {
+                require(x > 17);
+                (int base) = g(x);
+                int shifted = base + 2;
+                return(shifted * 2);
+            }
+
+            entry main(int x) {
+                (int y) = f(x);
+                require(y > 1);
+                require(y < 10);
+            }
+        }
+    

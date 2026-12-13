@@ -1,0 +1,11 @@
+        contract Arrays() {
+            entry main() {
+                byte[] a = byte[](0x0102);
+                byte[] b = byte[](0x0304);
+                byte[4] c = byte[4](a + b);
+
+                require(c.length == 4);
+                require(c == byte[_](0x01020304));
+            }
+        }
+    

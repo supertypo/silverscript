@@ -1,0 +1,5 @@
+        contract Initializer() {
+            byte[] state = byte[]{0x01} + tx.inputs[0].sigScript;
+            entry main() {}
+        }
+    

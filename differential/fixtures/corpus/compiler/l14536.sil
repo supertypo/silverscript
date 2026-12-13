@@ -1,0 +1,7 @@
+        contract Test() {
+            entry test() {
+                int widened = int(byte(42));
+                require(widened == widened);
+            }
+        }
+    

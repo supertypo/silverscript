@@ -1,0 +1,6 @@
+        contract Blake3Hash() {
+            entry main(byte[] key) {
+                require(blake3WithKey(byte[]("data"), byte[32](key)).length == 32);
+            }
+        }
+    

@@ -1,0 +1,25 @@
+[package]
+name = "silverscript-differential"
+description = "Differential tests of the workspace SilverScript compiler against silverscript-lang 1.0.2"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish = false
+
+[dependencies]
+silverscript-lang.workspace = true
+silverscript-abi.workspace = true
+silverscript-lang-base = { package = "silverscript-lang", version = "=1.0.2" }
+silverscript-abi-base = { package = "silverscript-abi", version = "=1.0.2" }
+kaspa-consensus-core.workspace = true
+kaspa-txscript.workspace = true
+kaspa-txscript-errors.workspace = true
+blake2b_simd.workspace = true
+blake3.workspace = true
+rand.workspace = true
+secp256k1.workspace = true
+serde.workspace = true
+serde_json.workspace = true

@@ -1,0 +1,6 @@
+        contract EntryReturn() {
+            entry main() : int {
+                require(true);
+            }
+        }
+    

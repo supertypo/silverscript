@@ -1,0 +1,13 @@
+        contract Test() {
+            int constant COUNT = 2;
+            bool enabled = true;
+
+            entry bytes(byte[3] x) {
+                require(enabled);
+            }
+
+            entry ints(int[COUNT] x) {
+                require(enabled);
+            }
+        }
+    

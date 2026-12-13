@@ -1,0 +1,9 @@
+        contract PrefixMedium() {
+            entry main(byte[] expected_data_prefix) {
+                require(expected_data_prefix == this.bytecodeSizeDataPrefix);
+                for (i, 0, 100, 100) {
+                    require(true);
+                }
+            }
+        }
+    

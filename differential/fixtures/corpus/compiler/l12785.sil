@@ -1,0 +1,8 @@
+                contract Test() {
+                    entry main() {
+                        byte[8] input_sequence = OpTxInputSeq(0);
+                        require(byte[](input_sequence).length == 8);
+                        require(byte[](input_sequence) == byte[]("sequence"));
+                    }
+                }
+            

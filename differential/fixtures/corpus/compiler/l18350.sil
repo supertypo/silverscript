@@ -1,0 +1,7 @@
+        contract OversizedElement() {
+            entry main(byte[200000] data) {
+                byte[] expanded = data + data + data + data + data + data;
+                require(expanded.length == 1200000);
+            }
+        }
+    

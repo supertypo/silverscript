@@ -1,0 +1,10 @@
+contract ForLoop() {
+    int constant MAX_ITERATIONS = 4;
+    int constant MIN_OUT = 1000;
+
+    entry check(int start, int end) {
+        for(i, start, end, MAX_ITERATIONS) {
+            require(tx.outputs[i].value >= MIN_OUT + i);
+        }
+    }
+}

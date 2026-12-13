@@ -1,0 +1,11 @@
+        contract DiscardedHelperReturn() {
+            function hashes() : (byte[32], byte[32]) {
+                return(sha256(byte[]("first")), sha256(byte[]("second")));
+            }
+
+            entry main() {
+                hashes();
+                require(true);
+            }
+        }
+    

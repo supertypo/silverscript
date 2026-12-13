@@ -1,0 +1,7 @@
+        contract Test() {
+            entry test(byte[2] data) {
+                int number = int(data);
+                require(number == 42);
+            }
+        }
+    

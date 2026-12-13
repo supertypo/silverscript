@@ -1,0 +1,17 @@
+contract Pretty(sig s, pubkey pk) {
+    int constant LIMIT = 3;
+
+    byte[2] seed = byte[2](0x1234);
+
+    entry main(int x): (int, int) {
+        int total = (x + LIMIT) * 2;
+        int[] values = int[]{1, 2, 3};
+        values = values.append(total);
+        if (x > 0 && x < LIMIT) {
+            require(checkSig(s, pk), "ok");
+        } else {
+            require(tx.outputs[0].value >= total);
+        }
+        return(total, values[0]);
+    }
+}

@@ -1,0 +1,6 @@
+        contract ZeroWidthConstructor(byte[0] value) {
+            entry main() {
+                require(true);
+            }
+        }
+    

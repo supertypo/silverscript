@@ -1,0 +1,8 @@
+        contract Arrays() {
+            entry main() {
+                int[] x = int[]{1};
+                int[1] y = int[_]{1};
+                require(x == int[](y));
+            }
+        }
+    

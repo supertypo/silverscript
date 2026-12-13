@@ -1,0 +1,22 @@
+        contract NestedArgs() {
+            function inner(int x) {
+                int y = x + 1;
+                require(y > 0);
+            }
+
+            function outer(int v) {
+                inner(v);
+                require(v >= 0);
+            }
+
+            function top(int z) {
+                outer(z);
+                require(z >= 0);
+            }
+
+            entry main(int a) {
+                top(a);
+                require(a >= 0);
+            }
+        }
+    

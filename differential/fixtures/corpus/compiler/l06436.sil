@@ -1,0 +1,12 @@
+        contract Arrays() {
+            entry main() {
+                int[] x;
+                x = x.append(1);
+                x = x.append(2);
+                x = x.append(3);
+                for (i, 0, 3, 3) {
+                    require(x[i] == i + 1);
+                }
+            }
+        }
+    

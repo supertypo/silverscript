@@ -1,0 +1,7 @@
+        contract Test() {
+            entry test() {
+                byte invalid = byte(256);
+                require(invalid == invalid);
+            }
+        }
+    

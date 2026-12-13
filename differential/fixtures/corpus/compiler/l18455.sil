@@ -1,0 +1,6 @@
+        contract DynamicArgument() {
+            entry main(byte[] payload) {
+                require(payload.length >= 0);
+            }
+        }
+    

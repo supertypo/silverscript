@@ -1,0 +1,8 @@
+        contract RuntimeFixedByteSequenceSplit() {
+            entry main(pubkey publicKey, sig signature, datasig dataSignature, int n) {
+                (byte[] pubkeyLeft, byte[] pubkeyRight) = publicKey.split(n);
+                (byte[] sigLeft, byte[] sigRight) = signature.split(n);
+                (byte[] datasigLeft, byte[] datasigRight) = dataSignature.split(n);
+            }
+        }
+    

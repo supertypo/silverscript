@@ -1,0 +1,15 @@
+        contract InlineParamAliasReuse() {
+            function f(int z) {
+                require(z > 1);
+            }
+
+            function g(int z) {
+                require(z < 10);
+            }
+
+            entry main(int y) {
+                f(y);
+                g(y);
+            }
+        }
+    

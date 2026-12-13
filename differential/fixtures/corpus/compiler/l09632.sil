@@ -1,0 +1,7 @@
+        contract C() {
+            entry main() {
+                byte local = 0x07;
+                require(local == local);
+            }
+        }
+    

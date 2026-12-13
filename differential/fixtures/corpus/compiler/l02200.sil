@@ -1,0 +1,8 @@
+        contract Arrays() {
+            entry main() {
+                int[_] x = int[_]{1, 2, 3};
+                int[_] y = x;
+                require(y.length == 3);
+            }
+        }
+    

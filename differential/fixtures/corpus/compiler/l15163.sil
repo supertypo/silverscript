@@ -1,0 +1,12 @@
+        contract TernaryCallShortCircuit() {
+            function fail(int value) : int {
+                require(false);
+                return value;
+            }
+
+            entry main(bool select_then, int then_value, int else_value, int expected) {
+                int value = select_then ? fail(then_value) : else_value;
+                require(value == expected);
+            }
+        }
+    

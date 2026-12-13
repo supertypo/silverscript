@@ -1,0 +1,10 @@
+        contract C(int N) {
+            struct Item {
+                byte[N] data;
+            }
+
+            entry main(Item[] items) {
+                require(items.length == 1);
+            }
+        }
+    

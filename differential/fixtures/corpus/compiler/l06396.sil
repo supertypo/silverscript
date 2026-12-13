@@ -1,0 +1,1 @@
+contract C() { entry main(bool[] values) { require(values != values); } }

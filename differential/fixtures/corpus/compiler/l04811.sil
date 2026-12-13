@@ -1,0 +1,11 @@
+        contract Calls() {
+            function ping(int a) {
+                require(a == 1);
+            }
+
+            entry main() {
+                ping(1);
+                require(true);
+            }
+        }
+    

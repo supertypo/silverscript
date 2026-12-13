@@ -1,0 +1,9 @@
+contract Matrix(int init_amount, byte[32] init_owner) {
+    int amount = init_amount;
+    byte[32] owner = init_owner;
+
+    #[covenant.singleton(mode = transition)]
+    function step(State prev_state, int delta) : (State) {
+        return(State { amount: prev_state.amount + delta, owner: prev_state.owner });
+    }
+}

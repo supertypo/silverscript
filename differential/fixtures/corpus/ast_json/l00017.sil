@@ -1,0 +1,6 @@
+        contract Test() {
+            entry main(int a, int b) {
+                require(a + b == 7);
+            }
+        }
+    

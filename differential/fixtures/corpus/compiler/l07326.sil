@@ -1,0 +1,18 @@
+        contract Test() {
+            int constant N = 3;
+
+            struct Inner {
+                int value;
+                byte[N] payload;
+            }
+
+            struct Outer {
+                Inner child;
+                bool[2] flags;
+            }
+
+            entry scalar(Outer value) { require(true); }
+            entry dynamic(Outer[] values) { require(values.length >= 0); }
+            entry fixed(Outer[2] values) { require(values.length == 2); }
+        }
+    

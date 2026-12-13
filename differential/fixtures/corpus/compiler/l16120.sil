@@ -1,0 +1,8 @@
+        pragma silverscript ^0.1.0;
+        contract C() {
+            entry f(byte[4] data) {
+                (byte[3] p, byte[1] q) = data.split(2);
+                require(p.length == 3);
+            }
+        }
+    

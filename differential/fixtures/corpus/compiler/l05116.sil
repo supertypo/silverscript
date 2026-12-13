@@ -1,0 +1,10 @@
+        contract Calls() {
+            function f() : (int, int, int) {
+                return(1, 2, 3);
+            }
+
+            entry main() {
+                require(f().3 == 3);
+            }
+        }
+    

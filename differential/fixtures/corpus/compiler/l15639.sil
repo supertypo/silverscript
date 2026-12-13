@@ -1,0 +1,9 @@
+        contract LocalAliasReuse() {
+            entry main(int x) {
+                int y = x * x;
+                require(y > 1);
+                int z = y;
+                require(z > 1);
+            }
+        }
+    

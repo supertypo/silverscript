@@ -1,0 +1,7 @@
+        contract Decls() {
+            #[covenant(binding = auth, from = 2, to = 4, mode = verification)]
+            function split() {
+                require(true);
+            }
+        }
+    

@@ -1,0 +1,6 @@
+        contract Hash() {
+            entry main() {
+                sha256(byte[]("ignored"));
+            }
+        }
+    

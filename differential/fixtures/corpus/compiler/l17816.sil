@@ -1,0 +1,1 @@
+contract RoundTrip(int seed) { int state = seed; entry spend() { require(state == 4); } }

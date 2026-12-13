@@ -1,0 +1,8 @@
+        contract Loops() {
+            function main() {
+                for(i, 0) {
+                    require(i >= 0);
+                }
+            }
+        }
+    

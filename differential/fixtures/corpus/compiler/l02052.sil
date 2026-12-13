@@ -1,0 +1,11 @@
+        contract Arrays() {
+            function makeArray(): int[3] {
+                return int[_]{1, 2, 3};
+            }
+
+            entry main() {
+                int[_] x = makeArray();
+                require(x.length == 3);
+            }
+        }
+    

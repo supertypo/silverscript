@@ -1,0 +1,14 @@
+        contract Arrays() {
+            entry main() {
+                bool[] a = bool[]{true, false};
+                bool[] b = bool[]{true, false};
+                bool[4] c = bool[4](a + b);
+
+                require(c.length == 4);
+                require(c[0]);
+                require(!c[1]);
+                require(c[2]);
+                require(!c[3]);
+            }
+        }
+    

@@ -1,0 +1,17 @@
+        contract Structs() {
+            struct S {
+                int a;
+                string b;
+            }
+
+            function f(S x) {
+                require(x.a == 0);
+                require(x.b.length == 5);
+            }
+
+            entry main() {
+                S y = S {a: 0, b: "hello"};
+                f(y);
+            }
+        }
+    

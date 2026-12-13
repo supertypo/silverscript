@@ -1,0 +1,7 @@
+        contract Stateless() {
+            #[covenant.singleton]
+            function continue_contract() {
+                require(true);
+            }
+        }
+    

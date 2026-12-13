@@ -1,0 +1,26 @@
+pragma silverscript ^0.1.0;
+
+// Reads a TemplateTarget's state through readInputStateWithTemplate.
+contract TemplateReader(int PREFIX_LEN, int SUFFIX_LEN, byte[32] TARGET_HASH, int initSeen) {
+    int seen = initSeen;
+
+    struct TargetState {
+        byte flag;
+        int count;
+        byte[32] key;
+        byte[2] tag;
+    }
+
+    entry read(int idx, byte wantFlag, int wantCount, byte[32] wantKey, byte[2] wantTag) {
+        TargetState t = readInputStateWithTemplate(idx, PREFIX_LEN, SUFFIX_LEN, TARGET_HASH);
+        require(t.flag == wantFlag);
+        require(t.count == wantCount);
+        require(t.key == wantKey);
+        require(t.tag == wantTag);
+    }
+
+    entry record(int idx) {
+        TargetState t = readInputStateWithTemplate(idx, PREFIX_LEN, SUFFIX_LEN, TARGET_HASH);
+        validateOutputState(0, State { seen: seen + t.count });
+    }
+}

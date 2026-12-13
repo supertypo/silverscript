@@ -1,0 +1,7 @@
+        contract Test() {
+            entry main(bool value) {
+                int converted = int(value);
+                require(converted == 1);
+            }
+        }
+    

@@ -1,0 +1,8 @@
+        contract C(bool initial) {
+            bool flag = initial;
+
+            entry main(bool next) {
+                validateOutputState(0, State {flag: next});
+            }
+        }
+    

@@ -1,0 +1,1 @@
+contract C() { entry main() { temporal[] values = int[]{1, 2}; } }

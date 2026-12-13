@@ -1,0 +1,9 @@
+        contract ConstantDependencies(int base) {
+            int constant NEXT = base + 1;
+            int constant RESULT = NEXT + 1;
+
+            entry main() {
+                require(RESULT == base + 2);
+            }
+        }
+    

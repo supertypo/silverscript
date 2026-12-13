@@ -1,0 +1,7 @@
+        contract ParameterShadowing() {
+            entry main(int x) {
+                int x = 1;
+                require(x == 1);
+            }
+        }
+    

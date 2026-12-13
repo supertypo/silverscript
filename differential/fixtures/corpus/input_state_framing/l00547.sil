@@ -1,0 +1,10 @@
+    contract WideMiddle(byte initA, byte[80] initBlob, byte initC) {
+        byte a = initA;
+        byte[80] blob = initBlob;
+        byte c = initC;
+
+        entry main(byte[80] expectedBlob) {
+            State remote = readInputState(1);
+            require(remote.blob == expectedBlob);
+        }
+    }

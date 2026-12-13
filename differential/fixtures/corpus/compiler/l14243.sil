@@ -1,0 +1,1 @@
+contract Test() { entry main(int value) { int converted = value as int; require(converted == value); } }

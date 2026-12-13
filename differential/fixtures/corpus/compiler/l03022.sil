@@ -1,0 +1,6 @@
+        contract C() {
+            entry main(sig[] sigs) {
+                require(sigs.length == 2);
+            }
+        }
+    

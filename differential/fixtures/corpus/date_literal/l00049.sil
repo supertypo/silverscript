@@ -1,0 +1,7 @@
+        pragma silverscript ^0.1.0;
+        contract Test() {
+            function test() {
+                temporal d = date("02-16-2021 05:30:00 PM");
+            }
+        }
+    

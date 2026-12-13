@@ -1,0 +1,6 @@
+        contract Test() {
+            entry main() {
+                require(templateHash(byte[]("a"), byte[]("bc")) != templateHash(byte[]("ab"), byte[]("c")));
+            }
+        }
+    

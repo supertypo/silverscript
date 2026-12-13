@@ -1,0 +1,11 @@
+        contract C() {
+            struct Item {
+                int number;
+                byte[2] tag;
+            }
+
+            entry main(Item[] items) {
+                require(true);
+            }
+        }
+    

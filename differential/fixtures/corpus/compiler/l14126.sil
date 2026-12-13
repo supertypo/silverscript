@@ -1,0 +1,7 @@
+        contract Test() {
+            int constant HASH_SIZE = 32;
+            entry test(byte[HASH_SIZE] hash) {
+                require(hash.length == HASH_SIZE);
+            }
+        }
+    

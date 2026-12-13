@@ -1,0 +1,6 @@
+        contract C() {
+            entry spend(byte[5] b) {
+                require(b.length == 5);
+            }
+        }
+    

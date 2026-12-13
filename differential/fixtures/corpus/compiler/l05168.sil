@@ -1,0 +1,24 @@
+        contract Calls() {
+            function f(int w) : (int) {
+                require(w > 2);
+                (int v) = g(3);
+                return(v + w);
+            }
+
+            entry main() {
+                (int out) = f(4);
+                require(out == 10);
+            }
+
+            function g(int y) : (int) {
+                require(y > 1);
+                (int z) = h(2);
+                return(z + y);
+            }
+
+            function h(int x) : (int) {
+                require(x > 0);
+                return(x + 1);
+            }
+        }
+    

@@ -1,0 +1,12 @@
+        contract C(pubkey initOwner) {
+            pubkey owner = initOwner;
+
+            entry noop() {
+                require(true);
+            }
+
+            entry main(State next) {
+                validateOutputState(0, next);
+            }
+        }
+    

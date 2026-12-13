@@ -1,0 +1,9 @@
+        contract Decls(int init_value) {
+            int value = init_value;
+
+            #[covenant.singleton(mode = verification, termination = allowed)]
+            function check(State prev_state, State[] new_states) {
+                require(true);
+            }
+        }
+    

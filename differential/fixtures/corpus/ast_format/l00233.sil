@@ -1,0 +1,11 @@
+contract ExactState() {
+    int amount = 7;
+
+    entry main(): (byte[]) {
+        State {amount: int current} = readInputState(this.activeInputIndex);
+        byte[] tail = this.activeScriptPubKey.slice(1, this.activeScriptPubKey.length);
+        validateOutputState(0, State {amount: current});
+        require(this.ageDaa >= 10, "age");
+        return(tail.split(1).1);
+    }
+}

@@ -1,0 +1,21 @@
+        contract C() {
+            struct S {
+                int a;
+                string b;
+            }
+
+            function make(int a) : (S) {
+                return(S {a: a, b: "12345"});
+            }
+
+            function check(S x) {
+                require(x.a == 0);
+                require(x.b.length == 5);
+            }
+
+            entry main() {
+                (S out) = make(0);
+                check(out);
+            }
+        }
+    

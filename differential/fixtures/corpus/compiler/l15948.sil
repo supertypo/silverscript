@@ -1,0 +1,13 @@
+        contract SplitNonByteArray() {
+            entry main() {
+                int[] values = int[]{10, 20, 30, 40};
+                (int[] left, int[] right) = values.split(1);
+                require(left.length == 1);
+                require(left[0] == 10);
+                require(right.length == 3);
+                require(right[0] == 20);
+                require(right[1] == 30);
+                require(right[2] == 40);
+            }
+        }
+    

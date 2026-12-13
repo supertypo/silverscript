@@ -1,0 +1,23 @@
+        contract StructMergeTypes() {
+            struct S {
+                int a;
+                int b;
+            }
+
+            function verify_pair(S value, int expected_a, int expected_b) {
+                require(value.a == expected_a);
+                require(value.b == expected_b);
+            }
+
+            entry main(int flag, int expected_a, int expected_b) {
+                S s = S {a: 2, b: 3};
+                if (flag > 0) {
+                    s = S {a: s.a + 1, b: s.b + 1};
+                } else {
+                    s = S {a: s.a + 2, b: s.b + 2};
+                }
+                S t = s;
+                verify_pair(t, expected_a, expected_b);
+            }
+        }
+    

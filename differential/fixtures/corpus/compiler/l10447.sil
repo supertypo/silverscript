@@ -1,0 +1,14 @@
+        contract Reader() {
+            struct RemoteState {
+                int x;
+            }
+
+            function check(RemoteState remote) {
+                require(remote.x > 0);
+            }
+
+            entry main(int prefixLen, int suffixLen, byte[32] expectedTemplateHash) {
+                check(readInputStateWithTemplate(1, prefixLen, suffixLen, expectedTemplateHash));
+            }
+        }
+    

@@ -1,0 +1,6 @@
+        contract DebugToggle() {
+            entry spend(int x) {
+                require(x == x);
+            }
+        }
+    

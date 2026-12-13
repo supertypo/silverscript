@@ -1,0 +1,10 @@
+        contract Arrays() {
+            entry main() {
+                byte[2][] a = byte[2][]{byte[_](0x0102)};
+                byte[2][] b = byte[2][]{byte[_](0x0304)};
+
+                require((a + b)[0] == byte[_](0x0102));
+                require(byte[]((a + b)[0]) == byte[](byte[_](0x0102)));
+            }
+        }
+    

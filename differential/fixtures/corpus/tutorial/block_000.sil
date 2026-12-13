@@ -1,0 +1,11 @@
+pragma silverscript ^0.1.0;
+
+contract MyContract(int param1, byte[32] param2) {
+    // Contract constants (optional)
+    int constant MAX_VALUE = 1000;
+    
+    // Functions
+    entry spend(sig s, pubkey pk) {
+        require(checkSig(s, pk));
+    }
+}

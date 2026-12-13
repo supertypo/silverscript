@@ -1,0 +1,8 @@
+        pragma silverscript ^0.10.0;
+        contract Foo(int a) {
+            function bar(int b) {
+                int x = a + b;
+                require(x > 0);
+            }
+        }
+    

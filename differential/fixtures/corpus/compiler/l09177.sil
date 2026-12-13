@@ -1,0 +1,13 @@
+            contract C(bool initBool) {
+                bool someBool = initBool;
+
+                entry noop() {
+                    require(true);
+                }
+
+                entry main() {
+                    State x = readInputState(this.activeInputIndex);
+                    require(x.someBool);
+                }
+            }
+        

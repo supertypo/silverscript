@@ -1,0 +1,12 @@
+pragma silverscript ^0.1.0;
+
+contract UnguardedReassign(byte initFlag, byte[32] initKey) {
+    byte flag = initFlag;
+    byte[32] key = initKey;
+
+    entry main() {
+        State r = readInputState(0);
+        r = readInputState(1);
+        require(r.flag == flag);
+    }
+}

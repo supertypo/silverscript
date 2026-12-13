@@ -1,0 +1,7 @@
+pragma silverscript ^0.1.0;
+
+contract Test(datasig s, byte[33] pk) {
+    entry cds(byte[] data) {
+        require(checkMsgSigEcdsa(s, sha256(data), pk));
+    }
+}

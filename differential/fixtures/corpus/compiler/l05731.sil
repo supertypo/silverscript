@@ -1,0 +1,88 @@
+        pragma silverscript ^0.1.0;
+
+        contract Repro(
+            byte[32] init_mux_template,
+            byte[288] init_route_templates,
+            byte[32] init_white_player,
+            byte[32] init_black_player,
+            byte[64] init_board,
+            int init_turn,
+            int init_status,
+            int init_move_timeout,
+            byte[4] init_castle_rights,
+            int init_en_passant_idx,
+            int init_pending_src_idx,
+            int init_pending_dst_idx,
+            int init_pending_promo,
+            int init_recent_castle,
+            int init_draw_state
+        ) {
+            byte[64] board = init_board;
+            int pending_src_idx = init_pending_src_idx;
+            int pending_dst_idx = init_pending_dst_idx;
+
+            entry apply() {
+                int from_idx = pending_src_idx;
+                int to_idx = pending_dst_idx;
+                byte[64] prev_board = board;
+                byte moving_piece = prev_board[from_idx];
+                byte arrived_piece = moving_piece;
+
+                int a = from_idx;
+                byte va = byte(0x00);
+                int b = to_idx;
+                byte vb = arrived_piece;
+                if (a > b) {
+                    a = to_idx;
+                    va = arrived_piece;
+                    b = from_idx;
+                    vb = byte(0x00);
+                }
+
+                int k_idx = 0;
+                byte vk = prev_board[0];
+                if (a == 0) {
+                    k_idx = 1;
+                    vk = prev_board[1];
+                    if (b == 1) {
+                        k_idx = 2;
+                        vk = prev_board[2];
+                    }
+                }
+
+                int x = a;
+                byte vx = va;
+                int y = b;
+                byte vy = vb;
+                int z = k_idx;
+                byte vz = vk;
+                if (k_idx < a) {
+                    x = k_idx;
+                    vx = vk;
+                    y = a;
+                    vy = va;
+                    z = b;
+                    vz = vb;
+                } else if (k_idx < b) {
+                    y = k_idx;
+                    vy = vk;
+                    z = b;
+                    vz = vb;
+                }
+
+                byte[] prev_dyn = byte[](prev_board);
+                byte[] prefix = prev_dyn.slice(0, x);
+                byte[] middle_xy = prev_dyn.slice(x + 1, y);
+                byte[] middle_yz = prev_dyn.slice(y + 1, z);
+                byte[] suffix = prev_dyn.slice(z + 1, 64);
+                byte[64] next_board = byte[64](
+                    prefix + byte[1](vx) + middle_xy + byte[1](vy) + middle_yz + byte[1](vz) + suffix
+                );
+
+                require(next_board[10] == 1);
+                require(next_board[20] == 2);
+                require(next_board[30] == 3);
+                require(next_board[40] == 0);
+            }
+        }
+    

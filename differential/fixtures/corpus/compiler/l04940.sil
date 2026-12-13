@@ -1,0 +1,29 @@
+        contract Recursion() {
+            function even(int n) : (int) {
+                int result = 0;
+                if (n == 0) {
+                    result = 1;
+                } else {
+                    (int out) = odd(n - 1);
+                    result = out;
+                }
+                return(result);
+            }
+
+            function odd(int n) : (int) {
+                int result = 0;
+                if (n == 0) {
+                    result = 0;
+                } else {
+                    (int out) = even(n - 1);
+                    result = out;
+                }
+                return(result);
+            }
+
+            entry main() {
+                (int out) = even(2);
+                require(out == 1);
+            }
+        }
+    

@@ -1,0 +1,19 @@
+pragma silverscript ^0.1.0;
+
+contract StructCounterLoop(int BOUND) {
+    struct S {
+        int a;
+        int b;
+    }
+
+    entry main() {
+        S s = S {a: 0, b: 0};
+        for (i, 0, BOUND, BOUND) {
+            if (true) {
+                s = S {a: s.a + 1, b: s.b + 1};
+            }
+        }
+        require(s.a >= 0);
+        require(s.b >= 0);
+    }
+}

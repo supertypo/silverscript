@@ -1,0 +1,7 @@
+contract RuntimeLoopFailure() {
+    entry check(int start, int end) {
+        for(i, start, end, 3) {
+            require(i >= start);
+        }
+    }
+}

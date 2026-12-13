@@ -1,0 +1,18 @@
+        contract Arrays() {
+            entry main(
+                byte[] bytes,
+                byte[2][] byteRows,
+                pubkey[] publicKeys,
+                pubkey[2][] publicKeyRows,
+                sig[] signatures,
+                datasig[] dataSignatures
+            ) {
+                require(bytes == bytes);
+                require(byteRows == byteRows);
+                require(publicKeys == publicKeys);
+                require(publicKeyRows == publicKeyRows);
+                require(signatures == signatures);
+                require(dataSignatures == dataSignatures);
+            }
+        }
+    

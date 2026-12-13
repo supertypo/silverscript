@@ -1,0 +1,1 @@
+contract C() { entry main(int[2][] values) { require(values == values); } }

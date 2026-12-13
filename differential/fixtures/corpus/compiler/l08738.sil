@@ -1,0 +1,10 @@
+        contract C(int initX) {
+            int x = initX;
+
+            entry main() {
+                State s = readInputState(this.activeInputIndex);
+                int y = s.x + 5;
+                require(y == 10);
+            }
+        }
+    

@@ -1,0 +1,8 @@
+        contract C(int N, byte[N] initial) {
+            byte[N] stored = initial;
+
+            entry main() {
+                require(stored.length == N);
+            }
+        }
+    

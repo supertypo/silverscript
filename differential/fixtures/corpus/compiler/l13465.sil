@@ -1,0 +1,7 @@
+        contract Test() {
+            entry main() : (int) {
+                int a = 2 + 3;
+                return(a * a + a);
+            }
+        }
+    

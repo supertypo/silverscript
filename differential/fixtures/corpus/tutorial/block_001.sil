@@ -1,0 +1,13 @@
+contract Locks(temporal unlockAt, int absoluteDaaScore, int relativeDaaAge) {
+    entry absoluteTime() {
+        require(tx.time >= unlockAt);
+    }
+
+    entry absoluteDaa() {
+        require(tx.daa >= absoluteDaaScore);
+    }
+
+    entry relative() {
+        require(this.ageDaa >= relativeDaaAge);
+    }
+}

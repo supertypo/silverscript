@@ -1,0 +1,12 @@
+        contract SplitDynamicIndex() {
+            entry main(int[] values, int n) {
+                (int[] left, int[] right) = values.split(n);
+                require(left.length == 2);
+                require(left[0] == 10);
+                require(left[1] == 20);
+                require(right.length == 2);
+                require(right[0] == 30);
+                require(right[1] == 40);
+            }
+        }
+    

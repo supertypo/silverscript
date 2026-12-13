@@ -1,0 +1,10 @@
+            contract RuntimeLoop() {
+                entry main(int start, int end) {
+                    int s = 0;
+                    for (i, start, end, 3) {
+                        i = i + 100;
+                        s = s + i;
+                    }
+                }
+            }
+        

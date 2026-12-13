@@ -1,0 +1,6 @@
+        contract Arrays() {
+            entry main() {
+                int[_] values = [1, 2, 3];
+            }
+        }
+    

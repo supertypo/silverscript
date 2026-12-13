@@ -1,0 +1,7 @@
+        contract TernaryAst() {
+            entry main(bool flag) {
+                int value = flag ? 7 : 11;
+                require(value > 0);
+            }
+        }
+    

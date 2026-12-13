@@ -1,0 +1,17 @@
+        contract C(byte[2] initData) {
+            byte[2] data = initData;
+
+            function step(State prev_state) : (State) {
+                byte[2] next_data = prev_state.data;
+                return(State {
+                    data: next_data
+                });
+            }
+
+            entry main() {
+                State prev = State {data: data};
+                (State next) = step(prev);
+                require(next.data == data);
+            }
+        }
+    

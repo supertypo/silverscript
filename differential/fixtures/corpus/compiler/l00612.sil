@@ -1,0 +1,8 @@
+        contract ResolveState(byte[2] initTag) {
+            int amount = initTag;
+
+            entry spend() {
+                require(true);
+            }
+        }
+    

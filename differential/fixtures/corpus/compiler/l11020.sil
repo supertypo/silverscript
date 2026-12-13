@@ -1,0 +1,8 @@
+        contract DataSig(datasig signature, pubkey publicKey) {
+            int constant N = 32;
+
+            entry main(byte[N] digest) {
+                require(checkMsgSig(signature, digest, publicKey));
+            }
+        }
+    

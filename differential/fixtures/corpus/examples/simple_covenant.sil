@@ -1,0 +1,7 @@
+pragma silverscript ^0.1.0;
+
+contract Test() {
+    entry covenant() {
+        require(tx.version == 2);
+    }
+}

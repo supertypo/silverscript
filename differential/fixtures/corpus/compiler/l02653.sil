@@ -1,0 +1,9 @@
+        contract Pair(int init_value) {
+            int value = init_value;
+
+            #[covenant(from = 2, to = 2)]
+            function rebalance(State[] prev_states, State[] new_states) {
+                require(new_states.length == 1);
+            }
+        }
+    

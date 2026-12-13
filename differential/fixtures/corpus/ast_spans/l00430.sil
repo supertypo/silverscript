@@ -1,0 +1,6 @@
+        contract SliceTest() {
+            function main(byte[] data) {
+                byte[] part = data.slice(1, 3);
+            }
+        }
+    

@@ -1,0 +1,7 @@
+        contract Decls(int max_outs) {
+            #[covenant(binding, from = 1, to = max_outs, mode = verification)]
+            function main() {
+                require(max_outs >= 0);
+            }
+        }
+    

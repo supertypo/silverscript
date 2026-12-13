@@ -1,0 +1,7 @@
+        contract Decls() {
+            #[covenant.singleton(to = 2)]
+            function split() {
+                require(true);
+            }
+        }
+    

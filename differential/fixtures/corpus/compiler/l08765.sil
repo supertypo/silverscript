@@ -1,0 +1,17 @@
+        contract C(int initAmount, byte[2] initCode, byte[32] initOwner) {
+            int amount = initAmount;
+            byte[2] code = initCode;
+            byte[32] owner = initOwner;
+
+            entry noop() {
+                require(true);
+            }
+
+            entry main() {
+                State s = readInputState(this.activeInputIndex);
+                require(s.amount == 5);
+                require(s.code == byte[_](0x3412));
+                require(s.owner == byte[_](0x0101010101010101010101010101010101010101010101010101010101010101));
+            }
+        }
+    

@@ -1,0 +1,11 @@
+        contract LoopShadowing() {
+            entry main() {
+                int x = 10;
+                for (i, 0, 2, 2) {
+                    int x = i + 1;
+                    require(x == i + 1);
+                }
+                require(x == 10);
+            }
+        }
+    

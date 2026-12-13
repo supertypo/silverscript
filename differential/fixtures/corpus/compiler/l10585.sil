@@ -1,0 +1,15 @@
+        contract C(int initA, int initC, int initD) {
+            struct S2 {
+                int c;
+                int d;
+            }
+
+            int a = initA;
+            S2 b = S2 {c: initC, d: initD};
+
+            entry main() {
+                State next = State {b: S2 {d: 8, c: 7}, a: 6};
+                validateOutputState(0, next);
+            }
+        }
+    

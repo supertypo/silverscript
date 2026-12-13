@@ -1,0 +1,9 @@
+        contract RuntimeLoopBounds() {
+            entry main(int start, int end) {
+                for (i, start, end, 1) {
+                    require(false);
+                }
+                require(true);
+            }
+        }
+    

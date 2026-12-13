@@ -1,0 +1,6 @@
+        contract Groth16() {
+            entry verify(byte[] verifying_key) {
+                g16.verify(verifying_key);
+            }
+        }
+    

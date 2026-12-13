@@ -1,0 +1,10 @@
+        contract Calls() {
+            function f(byte[4] b) {
+                require(b.length == 4);
+            }
+
+            entry main() {
+                f(byte[_](0x01020304));
+            }
+        }
+    

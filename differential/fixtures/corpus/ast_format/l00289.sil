@@ -1,0 +1,11 @@
+contract Attributes() {
+    #[covenant.delegate]
+    function delegate() {
+        require(true);
+    }
+
+    #[covenant.allow(rule = manual_entrypoint_in_leader_contract)]
+    entry recover() {
+        require(true);
+    }
+}

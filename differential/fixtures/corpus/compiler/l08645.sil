@@ -1,0 +1,9 @@
+        contract C(int initX) {
+            int x = initX;
+
+            entry main(State[] xs) {
+                State next = xs[0];
+                validateOutputState(0, next);
+            }
+        }
+    

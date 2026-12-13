@@ -1,0 +1,9 @@
+        contract InferredFixedByteSequenceSplit() {
+            entry main(pubkey publicKey) {
+                byte[] left = publicKey.split(4).0;
+                byte[] right = publicKey.split(4).1;
+                require(left.length == 4);
+                require(right.length == 28);
+            }
+        }
+    

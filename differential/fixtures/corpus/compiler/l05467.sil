@@ -1,0 +1,8 @@
+        contract Arrays() {
+            entry main(bool x) {
+                bool[] values = bool[]{};
+                bool[] result = values.append(x, false);
+                require(byte[2](result) == byte[_](0x0100));
+            }
+        }
+    

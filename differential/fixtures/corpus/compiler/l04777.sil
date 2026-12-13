@@ -1,0 +1,10 @@
+        contract Calls() {
+            function f(int[4] a) {
+                require(a.length == 4);
+            }
+
+            entry main() {
+                f(int[_]{1, 2, 3});
+            }
+        }
+    

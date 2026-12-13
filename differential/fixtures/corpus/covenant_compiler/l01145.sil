@@ -1,0 +1,10 @@
+        contract Decls() {
+            function weak(byte[] witness) { require(witness.length >= 0); }
+
+            #[covenant(binding = cov, from = 2, to = 2, delegate_policy = weak)]
+            function merge(int nonce) { require(nonce >= 0); }
+
+            #[covenant.delegate]
+            function strong(byte[] witness) { require(witness.length > 0); }
+        }
+    

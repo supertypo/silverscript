@@ -1,0 +1,11 @@
+pragma silverscript ^0.1.0;
+
+contract UnguardedDestructure(byte initFlag, byte[32] initKey) {
+    byte flag = initFlag;
+    byte[32] key = initKey;
+
+    entry main() {
+        State {flag: byte f, key: byte[32] k} = (readInputState(1));
+        require(f == flag);
+    }
+}

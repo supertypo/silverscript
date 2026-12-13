@@ -1,0 +1,6 @@
+            contract ParameterShadowing() {
+                entry main(int value) {
+                    int value = 1;
+                }
+            }
+        

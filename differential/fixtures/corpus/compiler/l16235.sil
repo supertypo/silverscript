@@ -1,0 +1,27 @@
+        contract StructEquality() {
+            struct Item {
+                int number;
+                byte tag;
+            }
+
+            entry main() {
+                Item left = Item {number: 7, tag: byte(1)};
+                Item same = Item {number: 7, tag: byte(1)};
+                Item different = Item {number: 8, tag: byte(2)};
+
+                // Identifier to identifier.
+                require(left == same);
+                require(left != different);
+
+                // Literal to literal.
+                require(Item {number: 7, tag: byte(1)} == Item {number: 7, tag: byte(1)});
+                require(Item {number: 7, tag: byte(1)} != Item {number: 8, tag: byte(2)});
+
+                // Identifier to literal, in both directions.
+                require(left == Item {number: 7, tag: byte(1)});
+                require(Item {number: 7, tag: byte(1)} == left);
+                require(left != Item {number: 8, tag: byte(2)});
+                require(Item {number: 8, tag: byte(2)} != left);
+            }
+        }
+    

@@ -1,0 +1,8 @@
+        contract ResolveState(int N, byte[N] initial) {
+            byte[N] stored = initial;
+
+            entry spend() {
+                require(true);
+            }
+        }
+    

@@ -1,0 +1,21 @@
+        contract C() {
+            struct S {
+                int a;
+                byte[2] b;
+            }
+
+            entry main(S[] source) {
+                S[] destination = S[]{S {a: 100, b: byte[_](0xaabb)}};
+                destination = source.append(S {a: 9, b: byte[_](0x0304)});
+
+                require(source.length == 1);
+                require(source[0].a == 7);
+                require(source[0].b == byte[_](0x0102));
+                require(destination.length == 2);
+                require(destination[0].a == 7);
+                require(destination[0].b == byte[_](0x0102));
+                require(destination[1].a == 9);
+                require(destination[1].b == byte[_](0x0304));
+            }
+        }
+    

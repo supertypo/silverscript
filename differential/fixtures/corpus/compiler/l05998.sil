@@ -1,0 +1,14 @@
+        contract SliceReconstruct() {
+            entry main() {
+                byte[] data = byte[](0x0102030405060708090a);
+                byte[] left = data.slice(0, 4);
+                byte[] right = data.slice(4, 10);
+                byte[] rebuilt = left + right;
+
+                require(left == byte[](byte[_](0x01020304)));
+                require(right == byte[](byte[_](0x05060708090a)));
+                require(rebuilt.length == data.length);
+                require(rebuilt == data);
+            }
+        }
+    

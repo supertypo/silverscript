@@ -1,0 +1,12 @@
+        contract C() {
+            struct S {
+                int a;
+                byte[2] b;
+            }
+
+            entry main(S[] source) {
+                require(source.append(S {a: 9, b: byte[_](0x0304)}).length == 2);
+                require(source.length == 1);
+            }
+        }
+    

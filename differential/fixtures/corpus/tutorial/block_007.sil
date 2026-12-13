@@ -1,0 +1,8 @@
+pragma silverscript ^0.1.0;
+
+contract P2PK(pubkey pk) {
+    entry spend(sig s) {
+        // Verify the signature
+        require(checkSig(s, pk));
+    }
+}

@@ -1,0 +1,13 @@
+        contract IfRepeat() {
+
+            entry main(int x) {
+                if (1 < 2) {
+                    int a = x + 1;
+                    require(a < 10);
+                    require(a > 1);
+                } else {
+                    require(false);
+                }
+            }
+        }
+    

@@ -1,0 +1,16 @@
+        contract SplitFixedSource() {
+            int constant N = 1;
+
+            entry main() {
+                int[4] values = int[4]{10, 20, 30, 40};
+                int[] left = values.split(N).0;
+                int[] right = values.split(N).1;
+                require(left.length == 1);
+                require(left[0] == 10);
+                require(right.length == 3);
+                require(right[0] == 20);
+                require(right[1] == 30);
+                require(right[2] == 40);
+            }
+        }
+    

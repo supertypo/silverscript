@@ -1,0 +1,11 @@
+        contract C() {
+            struct S {
+                int a;
+                byte[2] b;
+            }
+
+            entry main(S[2] values) {
+                require(values.length == 2);
+            }
+        }
+    

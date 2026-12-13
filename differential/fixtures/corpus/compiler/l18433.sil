@@ -1,0 +1,6 @@
+        contract OversizedFixedArgument() {
+            entry main(byte[250000] payload) {
+                require(true);
+            }
+        }
+    

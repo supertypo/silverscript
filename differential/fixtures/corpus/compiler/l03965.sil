@@ -1,0 +1,19 @@
+        contract C() {
+            struct Leaf {
+                int[2][3] matrix;
+                byte[4] code;
+            }
+            struct Middle {
+                Leaf leaf;
+                bool[4][2] flags;
+            }
+            struct Item {
+                Middle middle;
+                int[2] totals;
+            }
+
+            entry main(Item[] items) {
+                require(items.length == 1);
+            }
+        }
+    

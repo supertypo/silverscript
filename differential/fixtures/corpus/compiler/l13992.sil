@@ -1,0 +1,8 @@
+        contract Test() {
+            int constant SIZE = 4;
+            entry test() {
+                int[SIZE] nums = int[_]{1, 2, 3, 4};
+                require(nums.length == SIZE);
+            }
+        }
+    

@@ -1,0 +1,7 @@
+        contract Arrays() {
+            entry main(bool[2] flags, int[2] numbers) {
+                require(byte[2](flags) == byte[_](0x0100));
+                require(byte[16](numbers) == byte[_](0x01000000000000000000000000000000));
+            }
+        }
+    

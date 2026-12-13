@@ -1,0 +1,8 @@
+        contract Loops() {
+            entry main() {
+                for (i, 0, 1, 10000) {
+                    require(i == 0);
+                }
+            }
+        }
+    

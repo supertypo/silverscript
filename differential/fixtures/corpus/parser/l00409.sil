@@ -1,0 +1,8 @@
+        contract R0(byte[32] image_id, byte[32] control_id) {
+            entry main() {
+                require(r0.g16.verify(image_id, bytes("proof"), image_id));
+                require(r0.succinct.sha256.verify(bytes("claim"), bytes("control_index"), bytes("control_digests"), bytes("seal"), bytes("journal"), image_id, control_id));
+                require(r0.succinct.verify(bytes("claim"), bytes("control_index"), bytes("control_digests"), bytes("seal"), bytes("journal"), image_id, control_id));
+            }
+        }
+    

@@ -1,0 +1,9 @@
+        contract Arrays() {
+            int[2] values = int[2](int[]{1, 2});
+
+            entry main() {
+                require(values[0] == 1);
+                require(values[1] == 2);
+            }
+        }
+    

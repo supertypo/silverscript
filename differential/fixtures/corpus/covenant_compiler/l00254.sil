@@ -1,0 +1,10 @@
+        contract Decls() {
+            int value = 0;
+
+            #[covenant(binding = auth, from = 1, to = 2, mode = verification)]
+            function split(int prev_value, int[] new_values) {
+                require(prev_value >= 0);
+                require(new_values.length >= 0);
+            }
+        }
+    

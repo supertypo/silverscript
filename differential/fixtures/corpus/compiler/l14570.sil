@@ -1,0 +1,8 @@
+        contract Test() {
+            entry test() {
+                int i = 255;
+                byte b = 255;
+                require(unsigned(b) == i);
+            }
+        }
+    

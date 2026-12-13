@@ -1,0 +1,1 @@
+contract C() { entry main(byte[] value) { byte[] part = value.slice(0, 9223372036854775807 + 1); } }

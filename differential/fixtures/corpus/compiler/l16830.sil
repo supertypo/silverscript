@@ -1,0 +1,13 @@
+        contract C() {
+            struct Inner { int x; int y; }
+            struct Outer { Inner inner; int z; }
+
+            entry main() {
+                Outer value = Outer {inner: Inner {x: 1, y: 2}, z: 3};
+                value = Outer {inner: Inner {x: value.inner.y, y: value.z}, z: value.inner.x};
+                require(value.inner.x == 2);
+                require(value.inner.y == 3);
+                require(value.z == 1);
+            }
+        }
+    

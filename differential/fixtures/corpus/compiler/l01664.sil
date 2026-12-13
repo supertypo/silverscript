@@ -1,0 +1,16 @@
+        contract Builtins() {
+            entry main(pubkey pk, byte[] redeem_script) {
+                byte[20] subnet_id = OpTxSubnetId();
+                byte[32] outpoint_tx_id = OpOutpointTxId(0);
+                byte[8] input_sequence = OpTxInputSeq(0);
+                int lock_time = OpTxLockTime();
+                byte[32] sequence_commitment = OpChainblockSeqCommit(
+                    byte[_](0x000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f)
+                );
+                byte[36] p2pk = new ScriptPubKeyP2PK(pk);
+                byte[37] p2sh = new ScriptPubKeyP2SH(outpoint_tx_id);
+                byte[37] p2sh_from_redeem_script = new ScriptPubKeyP2SHFromRedeemScript(redeem_script);
+                require(true);
+            }
+        }
+    

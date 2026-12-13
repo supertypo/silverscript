@@ -1,0 +1,7 @@
+        contract SplitFixedMismatch() {
+            entry main() {
+                int[4] values = int[4]{10, 20, 30, 40};
+                (int[2] left, int[1] right) = values.split(2);
+            }
+        }
+    

@@ -1,0 +1,6 @@
+                contract Test() {
+                    entry main() {
+                        require(OpCovOutputIdx(byte[32]("AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"), 0) >= 0);
+                    }
+                }
+            

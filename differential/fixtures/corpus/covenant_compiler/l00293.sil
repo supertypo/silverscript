@@ -1,0 +1,9 @@
+        contract Decls() {
+            byte dummy = 0x00;
+
+            #[covenant.singleton]
+            function spend(State prev_state, State new_state, int amount) {
+                require(amount >= 0);
+            }
+        }
+    

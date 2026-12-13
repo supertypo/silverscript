@@ -1,0 +1,6 @@
+        contract Test() {
+            entry main() {
+                require(1 + 2 == 3);
+            }
+        }
+    

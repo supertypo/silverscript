@@ -1,0 +1,9 @@
+contract ReturnBasic() {
+    entry main(int b) : (int, int) {
+        int a = 5;
+        int x = a + 7;
+        int c = b * b;
+        require(c == 64);
+        return(x, b);
+    }
+}

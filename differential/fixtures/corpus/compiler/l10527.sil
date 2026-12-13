@@ -1,0 +1,14 @@
+        contract C(int initX, byte[2] initY) {
+            struct OtherState {
+                int z;
+            }
+
+            int x = initX;
+            byte[2] y = initY;
+
+            entry main() {
+                OtherState next = OtherState {z: 7};
+                validateOutputState(0, next);
+            }
+        }
+    
