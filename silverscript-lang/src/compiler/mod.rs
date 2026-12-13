@@ -41,7 +41,7 @@ pub use abi::{
 use compile::compile_contract_impl;
 pub use compile::compile_debug_expr;
 pub(crate) use compile::resolve_constant_references;
-pub(super) use compile::{eval_const_int, eval_optional_const_int};
+pub(super) use compile::{eval_const_int, eval_optional_const_int, fold_vm_int, is_foldable_operation};
 pub(crate) use debug_recording::DebugRecorder;
 use r#for::lower_for_loops;
 use read_input_state::lower_read_input_state_calls;

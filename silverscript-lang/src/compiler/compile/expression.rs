@@ -60,6 +60,9 @@ fn compile_expr_with_context<'i>(
     expr: &Expr<'i>,
     expected_type: Option<&TypeRef>,
 ) -> Result<(), CompilerError> {
+    if let Some(value) = fold_constant_operation(ctx.env, expr) {
+        return ctx.push_int(value);
+    }
     match &expr.kind {
         ExprKind::Int(value) | ExprKind::Temporal(value) => compile_int_expr(ctx, *value, expected_type),
         ExprKind::Bool(value) => compile_bool_expr(ctx, *value),
@@ -370,6 +373,33 @@ fn emit_p2sh_locking_script(ctx: &mut CompileExprContext<'_, '_, '_>) -> Result<
     ctx.emit_op(OpCat, -1)?;
     ctx.push_data(&[OpEqual])?;
     ctx.emit_op(OpCat, -1)
+}
+
+/// Folds an integer operation whose operands are all compile-time constants into the number the VM would compute.
+/// The folded value is pushed as a script number whatever the expected type, exactly as the opcode would leave it.
+fn fold_constant_operation(env: &ExprEnv<'_, '_>, expr: &Expr<'_>) -> Option<i64> {
+    if !is_foldable_operation(expr) {
+        return None;
+    }
+    fold_vm_int(expr, &mut |name| constant_int_leaf(env, name, &mut HashSet::new()))
+}
+
+/// A leaf folds only when it names an int-typed constant: never a value on the stack, in an alt home, or a
+/// rematerialized local.
+fn constant_int_leaf(env: &ExprEnv<'_, '_>, name: &str, visiting: &mut HashSet<String>) -> Option<i64> {
+    if env.stack_bindings.contains(name) || env.stack_bindings.is_alt_home(name) || env.stack_bindings.is_remat(name) {
+        return None;
+    }
+    if !env.types.get(name)?.is_int_like() {
+        return None;
+    }
+    let value = env.constants.get(name)?;
+    if !visiting.insert(name.to_string()) {
+        return None;
+    }
+    let folded = fold_vm_int(value, &mut |inner| constant_int_leaf(env, inner, visiting));
+    visiting.remove(name);
+    folded
 }
 
 fn compile_unary_expr<'i>(ctx: &mut CompileExprContext<'_, '_, 'i>, op: UnaryOp, expr: &Expr<'i>) -> Result<(), CompilerError> {

@@ -990,11 +990,11 @@ fn branch_heavy_if_else_logic_matches_rust_model_across_cases() {
         "branch_maze metrics: bytecode_len={bytecode_len} instruction_count={instruction_count} charged_op_count={charged_op_count}"
     );
     assert_eq!(
-        instruction_count, 287,
+        instruction_count, 286,
         "branch_maze metrics: bytecode_len={bytecode_len} instruction_count={instruction_count} charged_op_count={charged_op_count}"
     );
     assert_eq!(
-        charged_op_count, 216,
+        charged_op_count, 215,
         "branch_maze metrics: bytecode_len={bytecode_len} instruction_count={instruction_count} charged_op_count={charged_op_count}"
     );
     let cases = [(7, 2, 5, 4), (7, 2, -3, 4), (2, 7, 5, 4), (2, 7, 5, 3), (4, 4, 9, 2), (-3, 1, 6, -2), (10, -1, -4, 7), (0, 0, 0, 0)];
@@ -7188,11 +7188,7 @@ fn compiles_with_kcc1_dispatch_tag_for_single_entrypoint() {
     let compiled = compile_contract(source, &[], CompileOptions::default()).expect("compile succeeds");
 
     let body = script_builder()
-        .add_i64(1)
-        .unwrap()
-        .add_i64(2)
-        .unwrap()
-        .add_op(OpAdd)
+        .add_i64(3)
         .unwrap()
         .add_i64(3)
         .unwrap()
@@ -7636,11 +7632,7 @@ fn compiles_basic_arithmetic_and_verifies() {
     let dispatch_tag = dispatch_tag_for(&compiled, "main");
 
     let body = script_builder()
-        .add_i64(1)
-        .unwrap()
-        .add_i64(2)
-        .unwrap()
-        .add_op(OpAdd)
+        .add_i64(3)
         .unwrap()
         .add_i64(3)
         .unwrap()
@@ -13506,23 +13498,15 @@ fn return_reused_local_is_stored_once_and_reused() {
     let compiled = compile_contract(source, &[], CompileOptions { allow_entrypoint_return: true, ..CompileOptions::default() })
         .expect("compile succeeds");
 
+    // The initializer folds to one push, so rematerializing it at each read is cheaper than a stack slot.
     let expected = script_builder()
-        .add_i64(2)
+        .add_i64(5)
         .unwrap()
-        .add_i64(3)
-        .unwrap()
-        .add_op(OpAdd)
-        .unwrap()
-        .add_op(OpDup)
-        .unwrap()
-        .add_op(OpOver)
+        .add_i64(5)
         .unwrap()
         .add_op(OpMul)
         .unwrap()
-        // The final a read is the planned consume (Over -> Swap),
-        // so a leaves the model here and the return drain has one binding
-        // fewer to roll away.
-        .add_op(OpSwap)
+        .add_i64(5)
         .unwrap()
         .add_op(OpAdd)
         .unwrap()
