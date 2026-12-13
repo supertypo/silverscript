@@ -499,6 +499,22 @@ impl StackBindings {
             skipped.iter().all(|name| self.is_planned_consume(name) || self.is_fused_alt_home(name)),
             "drop skips must all be planned consumes or fused homes: {skipped:?}"
         );
+        let mut parked: Vec<String> = Vec::new();
+        for name in names {
+            if self.alt.borrow().iter().any(|slot| slot.name == *name) {
+                parked.push(name.clone());
+            }
+        }
+        // A FromAlt+Drop discards the alternate-stack top, whichever home that is, so the dying
+        // homes must be the topmost ones. Otherwise a live home's value would be discarded and
+        // its later fetch would return the dead one's.
+        {
+            let alt = self.alt.borrow();
+            let top = &alt[alt.len() - parked.len()..];
+            if !top.iter().all(|slot| parked.contains(&slot.name)) {
+                return Err(CompilerError::Unsupported(format!("alt homes {parked:?} die beneath a live home")));
+            }
+        }
         for name in self.binding_order() {
             if !names_to_remove.contains(&name) {
                 continue;
@@ -512,16 +528,8 @@ impl StackBindings {
             self.remove_binding(&name);
         }
 
-        let mut parked: Vec<String> = Vec::new();
-        for name in names {
-            if self.alt.borrow().iter().any(|slot| slot.name == *name) {
-                parked.push(name.clone());
-            }
-        }
         // Unparking emits pure discards (FromAlt+Drop) that address no
-        // main-stack depth, so they can follow the main drops in any order;
-        // the homes being dropped are necessarily alt-stack tops because the
-        // LIFO simulation forbids a home dying beneath a live one.
+        // main-stack depth, so they can follow the main drops in any order.
         for name in parked {
             let index = self.alt.borrow().iter().rposition(|slot| slot.name == name).expect("membership checked above");
             self.alt.borrow_mut().remove(index);
@@ -925,6 +933,24 @@ mod tests {
             }
         }
         sequences
+    }
+
+    #[test]
+    fn dropping_an_alt_home_beneath_a_live_one_is_refused() {
+        use crate::compiler::compile::home_allocation::{AltHomeSpec, HomeDecisions};
+        use std::rc::Rc;
+
+        let spec = |name: &str| AltHomeSpec { binding: name.to_string(), total_reads: 1, fuse_at: 0 };
+        let mut stack_bindings = bindings(&[]);
+        stack_bindings.set_homes(Some(Rc::new(HomeDecisions { alts: vec![spec("a"), spec("b")], remat: Vec::new() })));
+        let mut builder = ScriptBuilder::new();
+        stack_bindings.park_let_binding("a", &mut builder).expect("park a");
+        stack_bindings.park_let_binding("b", &mut builder).expect("park b");
+
+        assert!(stack_bindings.emit_drop_bindings(&names(&["a"]), &mut builder).is_err());
+        stack_bindings.emit_drop_bindings(&names(&["b"]), &mut builder).expect("b is the alternate-stack top");
+        stack_bindings.emit_drop_bindings(&names(&["a"]), &mut builder).expect("a is the alternate-stack top now");
+        assert_eq!(stack_bindings.alt_len(), 0);
     }
 
     #[test]
