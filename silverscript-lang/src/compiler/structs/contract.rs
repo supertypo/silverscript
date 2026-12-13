@@ -56,7 +56,7 @@ pub(crate) fn flatten_constructor_args_env<'i>(
     let scope = LoweringScope::default();
     let functions = HashMap::new();
     let constants = HashMap::new();
-    let lowerer = StructLowerer::new(structs, &functions, &[], &constants, 0);
+    let lowerer = StructLowerer::new(structs, &functions, &constants);
     let mut env = HashMap::new();
     for (param, arg) in params.iter().zip(constructor_args.iter()) {
         for (name, _, expr) in lower_named_expr(param.name.as_str(), &param.type_ref, arg, &scope, &lowerer)? {
@@ -73,7 +73,7 @@ pub(crate) fn lower_structs_contract<'i>(
 ) -> Result<ContractAst<'i>, CompilerError> {
     let functions_map =
         contract.functions.iter().cloned().map(|function| (function.name.clone(), function)).collect::<HashMap<_, _>>();
-    let lowerer = StructLowerer::new(structs, &functions_map, &contract.fields, contract_constants, 0);
+    let lowerer = StructLowerer::new(structs, &functions_map, contract_constants);
     let mut scope = LoweringScope::default();
     let mut lowered_params = Vec::new();
     for param in &contract.params {

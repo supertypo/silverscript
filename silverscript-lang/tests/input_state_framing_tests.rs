@@ -285,6 +285,39 @@ fn run_plain_reader(region: &[u8], expected: (u8, [u8; 32])) -> Result<(), kaspa
     execute_input(tx, entries, 0)
 }
 
+fn canonical_region(flag: u8, key_byte: u8) -> Vec<u8> {
+    let mut region = vec![0x01, flag, 0x20];
+    region.extend_from_slice(&[key_byte; 32]);
+    region
+}
+
+/// A foreign state that differs from the reader's own, so only a binding to the
+/// foreign input's scriptPubKey accepts it.
+#[test]
+fn plain_read_accepts_a_foreign_state_unlike_its_own() {
+    let result = run_plain_reader(&canonical_region(0x33, 0x44), (0x33, [0x44; 32]));
+    assert!(result.is_ok(), "an honest foreign state must be readable: {}", result.unwrap_err());
+}
+
+/// These forms would lower to reads with no framing pins and no scriptPubKey binding.
+#[test]
+fn unguarded_read_forms_are_refused() {
+    for body in [
+        "State {flag: byte f, key: byte[32] k} = (readInputState(1)); require(f == flag);",
+        "State r = readInputState(0); r = readInputState(1); require(r.flag == flag);",
+    ] {
+        let source = format!(
+            "contract Peer(byte initFlag, byte[32] initKey) {{ byte flag = initFlag; byte[32] key = initKey; entry main() {{ {body} }} }}"
+        );
+        let result = compile_contract(
+            &source,
+            &[ArtifactValue::Byte(HONEST_FLAG), byte_array_value(&[HONEST_KEY_BYTE; 32])],
+            CompileOptions::default(),
+        );
+        assert!(result.is_err(), "{body} must not compile");
+    }
+}
+
 // ---------------------------------------------------------------------------
 // readInputStateWithTemplate
 // ---------------------------------------------------------------------------

@@ -1284,7 +1284,9 @@ Input-side note:
 - `readInputState(...)` and `readInputStateWithTemplate(...)` are input-state decoders. They read bytes from another input's sigscript and decode them as state.
 - `readInputState(...)` is appropriate when the surrounding covenant domain guarantees a single allowed contract/layout for the foreign input.
 - `readInputStateWithTemplate(...)` is appropriate when multiple templates may share a covenant domain; it additionally validates the foreign input's template hash and checks that the claimed redeem-script bytes match the foreign input's P2SH `scriptPubKey`.
-- Without those surrounding guarantees, plain `readInputState(...)` would also need extra correlation checks between the foreign input and the inspected part of its sigscript.
+- Both decoders check that the foreign state is pushed in its canonical framing, so a re-pushed field cannot shift the offsets they read.
+- Plain `readInputState(...)` also checks that the last `this.activeBytecode.length` bytes of the foreign sigscript are the redeem script that the input's P2SH `scriptPubKey` commits to. It proves that the input runs a script of the reader's length, not which contract that script is. The surrounding covenant domain must still guarantee the contract.
+- That binding pushes and hashes the foreign redeem script, which costs about three script units per byte of it. Commit a compute budget that covers it.
 - Both decoders read each field at an offset fixed at compile time, and the compiler emits a check — one comparison per field — that the region is framed the way the state encoder writes it, with the canonical push header for each field's width. Without it, since the script engine accepts non-minimal push encodings, a foreign input could widen one field's header and narrow another's, leave the region's total length unchanged, and move every later field read onto bytes it chose. The check makes the offsets meaningful; it does not by itself tie the region to the right script, which is still what the guarantees above are for.
 
 ### Covenant Examples
