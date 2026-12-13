@@ -6,6 +6,7 @@ use super::last_read::LastReadDecisions;
 use super::layout_planning::LayoutEventLog;
 use super::*;
 use crate::compiler::builtin_types::{BuiltinReturn, builtin_return};
+use crate::compiler::stack_bindings::ScriptBuilderStackBindingExt;
 
 #[allow(clippy::too_many_arguments)]
 pub(super) fn compile_entrypoint_function<'i>(
@@ -138,14 +139,16 @@ pub(super) fn compile_entrypoint_function<'i>(
         // Still-parked homes die here (FromAlt+Drop); fused homes are
         // already unparked. Deaths of main-model bindings tape as events so
         // the planner prices the return path.
-        stack_bindings.emit_alt_home_cleanups(&mut builder)?;
-        for _ in 0..stack_bindings.len() {
+        // Every remaining value is discarded from the top, two at a time; each death is still priced as one
+        // OpDrop, so pairing never changes an allocation decision.
+        let parked = stack_bindings.emit_unpark_all(&mut builder)?;
+        let bindings = stack_bindings.len();
+        for _ in 0..bindings {
             let name = stack_bindings.binding_order()[0].clone();
-            let start = builder.script().len();
-            builder.add_op(OpDrop)?;
-            stack_bindings.record_death(&name, 0, (builder.script().len() - start) as u64);
+            stack_bindings.record_death(&name, 0, 1);
             stack_bindings.remove_binding(&name);
         }
+        builder.drop_top(parked + bindings)?;
         builder.add_op(OpTrue)?;
     } else {
         let env = ExprEnv {

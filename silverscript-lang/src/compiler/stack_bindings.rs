@@ -10,13 +10,25 @@ use indexmap::IndexSet;
 use kaspa_txscript::opcodes::codes::*;
 use kaspa_txscript::script_builder::ScriptBuilder;
 
-trait ScriptBuilderStackBindingExt {
+pub(in crate::compiler) trait ScriptBuilderStackBindingExt {
+    fn drop_top(&mut self, count: usize) -> Result<(), CompilerError>;
     fn drop_from_depth(&mut self, depth: i64) -> Result<(), CompilerError>;
     fn pick_from_depth(&mut self, depth: i64) -> Result<(), CompilerError>;
     fn roll_from_depth(&mut self, depth: i64) -> Result<(), CompilerError>;
 }
 
 impl ScriptBuilderStackBindingExt for ScriptBuilder {
+    /// Drops the top `count` stack items, two at a time.
+    fn drop_top(&mut self, count: usize) -> Result<(), CompilerError> {
+        for _ in 0..count / 2 {
+            self.add_op(Op2Drop)?;
+        }
+        if count % 2 == 1 {
+            self.add_op(OpDrop)?;
+        }
+        Ok(())
+    }
+
     fn drop_from_depth(&mut self, depth: i64) -> Result<(), CompilerError> {
         // read: [a, ..., c] = [bottom ... top]
         match depth {
@@ -345,11 +357,18 @@ impl StackBindings {
     /// cleanup). Homes whose death was fused into their last fetch are
     /// already unparked and emit nothing.
     pub(in crate::compiler) fn emit_alt_home_cleanups(&self, builder: &mut ScriptBuilder) -> Result<(), CompilerError> {
+        let parked = self.emit_unpark_all(builder)?;
+        builder.drop_top(parked)
+    }
+
+    /// Moves every still-parked home onto the main stack top, for the caller to drop, and returns how many moved.
+    pub(in crate::compiler) fn emit_unpark_all(&self, builder: &mut ScriptBuilder) -> Result<usize, CompilerError> {
+        let mut parked = 0;
         while self.alt.borrow_mut().pop().is_some() {
             builder.add_op(OpFromAltStack)?;
-            builder.add_op(OpDrop)?;
+            parked += 1;
         }
-        Ok(())
+        Ok(parked)
     }
 
     /// Alt-home position from the alternate stack top, for debugger
@@ -521,12 +540,31 @@ impl StackBindings {
                 return Err(CompilerError::Unsupported(format!("alt homes {parked:?} die beneath a live home")));
             }
         }
+        // A dying binding on the stack top leaves the model at once but is dropped only when the next emission
+        // needs it gone, so two top drops in a row become one Op2Drop. Each death is still priced as one OpDrop,
+        // so pairing never changes an allocation decision.
+        let mut pending_top: Option<String> = None;
         for name in self.binding_order() {
             if !names_to_remove.contains(&name) {
                 continue;
             }
 
             let depth = self.depth(&name).expect("binding should exist before dropping");
+            if depth == 0 {
+                self.remove_binding(&name);
+                if let Some(top) = pending_top.take() {
+                    builder.add_op(Op2Drop)?;
+                    self.record_death(&top, 0, 1);
+                    self.record_death(&name, 0, 1);
+                } else {
+                    pending_top = Some(name);
+                }
+                continue;
+            }
+            if let Some(top) = pending_top.take() {
+                builder.add_op(OpDrop)?;
+                self.record_death(&top, 0, 1);
+            }
             let start = builder.script().len();
             builder.drop_from_depth(depth)?;
             self.record_death(&name, depth, (builder.script().len() - start) as u64);
@@ -534,16 +572,17 @@ impl StackBindings {
             self.remove_binding(&name);
         }
 
-        // Unparking emits pure discards (FromAlt+Drop) that address no
-        // main-stack depth, so they can follow the main drops in any order.
-        for name in parked {
-            let index = self.alt.borrow().iter().rposition(|slot| slot.name == name).expect("membership checked above");
+        // Unparking moves each dying home onto the main stack top, where it
+        // is dropped together with any pending top binding.
+        for name in &parked {
+            let index = self.alt.borrow().iter().rposition(|slot| slot.name == *name).expect("membership checked above");
             self.alt.borrow_mut().remove(index);
             builder.add_op(OpFromAltStack)?;
-            builder.add_op(OpDrop)?;
         }
-
-        Ok(())
+        if let Some(top) = &pending_top {
+            self.record_death(top, 0, 1);
+        }
+        builder.drop_top(parked.len() + usize::from(pending_top.is_some()))
     }
 
     /// Rewrites the physical stack after rebinding an existing binding and
@@ -978,6 +1017,88 @@ mod tests {
         assert_eq!(stack_bindings.depth("b"), Some(0));
         assert_eq!(stack_bindings.depth("a"), Some(1));
         assert_eq!(stack_bindings.depth("c"), Some(2));
+    }
+
+    #[test]
+    fn drop_bindings_pairs_consecutive_top_drops() {
+        let mut stack_bindings = bindings(&[("a", 0), ("b", 1), ("c", 2), ("d", 3), ("e", 4)]);
+        let mut builder = ScriptBuilder::new();
+
+        stack_bindings.emit_drop_bindings(&names(&["a", "b", "d", "e"]), &mut builder).expect("drop selected bindings");
+
+        let ops = builder.drain();
+        assert_eq!(ops, vec![Op2Drop, OpNip, OpNip]);
+        assert_eq!(stack_bindings.binding_order(), names(&["c"]));
+        assert_eq!(execute_local_opcode_sequence_top_to_bottom(&[1, 2, 3, 4, 5], &ops), vec![3]);
+    }
+
+    #[test]
+    fn drop_bindings_drops_a_lone_top_before_a_deeper_drop() {
+        let mut stack_bindings = bindings(&[("a", 0), ("b", 1), ("c", 2), ("d", 3)]);
+        let mut builder = ScriptBuilder::new();
+
+        stack_bindings.emit_drop_bindings(&names(&["a", "c", "d"]), &mut builder).expect("drop selected bindings");
+
+        let ops = builder.drain();
+        assert_eq!(ops, vec![OpDrop, OpNip, OpNip]);
+        assert_eq!(execute_local_opcode_sequence_top_to_bottom(&[1, 2, 3, 4], &ops), vec![2]);
+    }
+
+    #[test]
+    fn dying_alt_homes_are_unparked_and_dropped_with_the_top_binding() {
+        use crate::compiler::compile::home_allocation::{AltHomeSpec, HomeDecisions};
+        use std::rc::Rc;
+
+        let spec = |name: &str| AltHomeSpec { binding: name.to_string(), total_reads: 1, fuse_at: 0 };
+        let mut stack_bindings = bindings(&[]);
+        stack_bindings.set_homes(Some(Rc::new(HomeDecisions { alts: vec![spec("a"), spec("b")], remat: Vec::new() })));
+        let mut builder = ScriptBuilder::new();
+        builder.add_i64(7).unwrap().add_i64(1).unwrap();
+        stack_bindings.park_let_binding("a", &mut builder).expect("park a");
+        builder.add_i64(2).unwrap();
+        stack_bindings.park_let_binding("b", &mut builder).expect("park b");
+        builder.add_i64(3).unwrap();
+        stack_bindings.push_binding("c");
+        let start = builder.script().len();
+
+        stack_bindings.emit_drop_bindings(&names(&["c", "a", "b"]), &mut builder).expect("drop all three");
+
+        assert_eq!(&builder.script()[start..], &[OpFromAltStack, OpFromAltStack, Op2Drop, OpDrop]);
+        assert_eq!(stack_bindings.alt_len(), 0);
+        assert_eq!(stack_bindings.len(), 0);
+        let reused_values = SigHashReusedValuesUnsync::new();
+        let sig_cache = Cache::new(128);
+        let stacks = TxScriptEngine::<PopulatedTransaction, SigHashReusedValuesUnsync>::from_script(
+            &builder.drain(),
+            &reused_values,
+            &sig_cache,
+            EngineFlags::default(),
+        )
+        .execute_and_return_stacks()
+        .expect("script executes");
+        assert_eq!(stacks.dstack.iter().map(|entry| deserialize_i64(entry).unwrap()).collect::<Vec<_>>(), vec![7]);
+        assert!(stacks.astack.is_empty());
+    }
+
+    #[test]
+    fn alt_home_cleanups_pair_their_drops() {
+        use crate::compiler::compile::home_allocation::{AltHomeSpec, HomeDecisions};
+        use std::rc::Rc;
+
+        let spec = |name: &str| AltHomeSpec { binding: name.to_string(), total_reads: 1, fuse_at: 0 };
+        let mut stack_bindings = bindings(&[]);
+        stack_bindings.set_homes(Some(Rc::new(HomeDecisions { alts: vec![spec("a"), spec("b"), spec("c")], remat: Vec::new() })));
+        let mut builder = ScriptBuilder::new();
+        for name in ["a", "b", "c"] {
+            builder.add_i64(1).unwrap();
+            stack_bindings.park_let_binding(name, &mut builder).expect("park");
+        }
+        let start = builder.script().len();
+
+        stack_bindings.emit_alt_home_cleanups(&mut builder).expect("cleanups");
+
+        assert_eq!(&builder.script()[start..], &[OpFromAltStack, OpFromAltStack, OpFromAltStack, Op2Drop, OpDrop]);
+        assert_eq!(stack_bindings.alt_len(), 0);
     }
 
     #[test]
