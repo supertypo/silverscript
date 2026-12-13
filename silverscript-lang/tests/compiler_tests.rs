@@ -986,15 +986,15 @@ fn branch_heavy_if_else_logic_matches_rust_model_across_cases() {
     // Snapshot these metrics exactly so compiler codegen changes must consciously
     // acknowledge their size impact on a branch-heavy stress case.
     assert_eq!(
-        bytecode_len, 291,
+        bytecode_len, 289,
         "branch_maze metrics: bytecode_len={bytecode_len} instruction_count={instruction_count} charged_op_count={charged_op_count}"
     );
     assert_eq!(
-        instruction_count, 286,
+        instruction_count, 284,
         "branch_maze metrics: bytecode_len={bytecode_len} instruction_count={instruction_count} charged_op_count={charged_op_count}"
     );
     assert_eq!(
-        charged_op_count, 215,
+        charged_op_count, 213,
         "branch_maze metrics: bytecode_len={bytecode_len} instruction_count={instruction_count} charged_op_count={charged_op_count}"
     );
     let cases = [(7, 2, 5, 4), (7, 2, -3, 4), (2, 7, 5, 4), (2, 7, 5, 3), (4, 4, 9, 2), (-3, 1, 6, -2), (10, -1, -4, 7), (0, 0, 0, 0)];
@@ -7724,9 +7724,9 @@ fn compiles_contract_fields_as_script_prolog() {
         .unwrap()
         .drain();
     let body = script_builder()
-        // The x read is x's planned final read: consume-on-last-read takes it
-        // (Over -> Swap) and x's drain Drop vanishes with the binding.
-        .add_op(OpSwap)
+        // Consuming the x read would save no byte, because x's drain shares
+        // one Op2Drop with y's, so it stays an Over.
+        .add_op(OpOver)
         .unwrap()
         .add_i64(5)
         .unwrap()
@@ -7734,7 +7734,7 @@ fn compiles_contract_fields_as_script_prolog() {
         .unwrap()
         .add_op(OpVerify)
         .unwrap()
-        .add_op(OpDrop)
+        .add_op(Op2Drop)
         .unwrap()
         .add_op(OpTrue)
         .unwrap()
@@ -7821,27 +7821,25 @@ fn compiles_validate_output_state_to_expected_script() {
         .unwrap()
 
         // ---- Preserve the non-identifier State literal in stack locals ----
-        // Copy x past y, then evaluate x + 1. Home allocation parks this
-        // single-use value on the altstack (ToAltStack at the def,
-        // FromAltStack fused with its one use below). The x read is the
-        // planned final read, so it consumes with a Swap.
+        // Copy x past y, then evaluate x + 1. An alt home for this
+        // single-use value would cost a byte more than the Rot below, so the
+        // allocator keeps it on the stack. The x read is the planned final
+        // read, so it consumes with a Swap.
         .add_op(OpSwap)
         .unwrap()
         .add_i64(1)
         .unwrap()
         .add_op(OpAdd)
         .unwrap()
-        .add_op(OpToAltStack)
-        .unwrap()
         // Store the new y field alongside the new x field.
         .add_data_with_push_opcode(&[0x34, 0x12])
         .unwrap()
 
         // ---- Build fixed-size new_state.x chunk: <0x08><8-byte payload> ----
-        // Push the PUSHDATA8 prefix, then fetch the parked x + 1 value.
+        // Push the PUSHDATA8 prefix, then bring x + 1 up from below it.
         .add_data(&[0x08])
         .unwrap()
-        .add_op(OpFromAltStack)
+        .add_op(OpRot)
         .unwrap()
 
         // ---- Convert x+1 to fixed-size int field chunk: <0x08><8-byte payload> ----
@@ -9925,11 +9923,8 @@ fn compiles_read_input_state_to_expected_script() {
         .add_op(OpVerify)
         .unwrap()
 
-        // drop original y field from active-input state prolog
-        .add_op(OpDrop)
-        .unwrap()
-        // drop original x field from active-input state prolog
-        .add_op(OpDrop)
+        // drop original x and y fields from active-input state prolog
+        .add_op(Op2Drop)
         .unwrap()
         // success
         .add_op(OpTrue)
@@ -9949,7 +9944,7 @@ fn compiles_read_input_state_to_expected_script() {
     assert_eq!(equal_verify_count, 3, "one push header pinned per state field, plus the scriptPubKey binding");
     assert_eq!(asm.matches("OpEqual").count() - equal_verify_count, 2, "should compare y bytewise in addition to dispatch");
     assert!(
-        bytecode(&compiled).ends_with(&[OpDrop, OpDrop, OpTrue, OpElse, OpReturn, OpEndIf]),
+        bytecode(&compiled).ends_with(&[Op2Drop, OpDrop, OpTrue, OpElse, OpReturn, OpEndIf]),
         "expected stack cleanup for active state before the dispatch epilogue"
     );
 }
@@ -12040,9 +12035,7 @@ fn canonicalizes_bool_comparison_operands_for_equality_and_inequality() {
             .unwrap()
             .add_op(OpVerify)
             .unwrap()
-            .add_op(OpDrop)
-            .unwrap()
-            .add_op(OpDrop)
+            .add_op(Op2Drop)
             .unwrap()
             .add_op(OpTrue)
             .unwrap()
@@ -18957,10 +18950,9 @@ fn commutative_binop_flips_depth_1_right_operand() {
         .unwrap()
         .add_i64(3)
         .unwrap()
-        // The flipped y read is y's planned final read, so consume-on-last-read
-        // consumes it with a Swap instead of an Over, and y's drain Drop
-        // vanishes with the binding.
-        .add_op(OpSwap)
+        // Consuming the flipped y read would save no byte, because y's
+        // drain shares one Op2Drop with x's, so it stays an Over.
+        .add_op(OpOver)
         .unwrap()
         .add_i64(1)
         .unwrap()
@@ -18972,7 +18964,7 @@ fn commutative_binop_flips_depth_1_right_operand() {
         .unwrap()
         .add_op(OpVerify)
         .unwrap()
-        .add_op(OpDrop)
+        .add_op(Op2Drop)
         .unwrap()
         .add_op(OpTrue)
         .unwrap()
@@ -19022,9 +19014,9 @@ fn comparison_flip_uses_mirrored_opcode() {
         .unwrap()
         .add_op(OpVerify)
         .unwrap()
-        // The second flipped y read is the planned final read: consume-on-last-read
-        // consumes it (Over -> Swap) and drops y's drain cleanup.
-        .add_op(OpSwap)
+        // Consuming the second flipped y read would save no byte, because
+        // y's drain shares one Op2Drop with x's, so it stays an Over.
+        .add_op(OpOver)
         .unwrap()
         .add_i64(1)
         .unwrap()
@@ -19034,7 +19026,7 @@ fn comparison_flip_uses_mirrored_opcode() {
         .unwrap()
         .add_op(OpVerify)
         .unwrap()
-        .add_op(OpDrop)
+        .add_op(Op2Drop)
         .unwrap()
         .add_op(OpTrue)
         .unwrap()
@@ -19138,9 +19130,7 @@ fn pair_dup_collapse_uses_op2dup() {
         .unwrap()
         .add_op(OpVerify)
         .unwrap()
-        .add_op(OpDrop)
-        .unwrap()
-        .add_op(OpDrop)
+        .add_op(Op2Drop)
         .unwrap()
         .add_op(OpTrue)
         .unwrap()
@@ -19227,7 +19217,7 @@ fn usage_weighted_layout_promotes_hot_binding_to_dup_reads() {
         .unwrap()
         .add_op(OpAdd)
         .unwrap()
-        .add_op(OpSwap)
+        .add_op(OpOver)
         .unwrap()
         .add_op(OpAdd)
         .unwrap()
@@ -19237,11 +19227,9 @@ fn usage_weighted_layout_promotes_hot_binding_to_dup_reads() {
         .unwrap()
         .add_op(OpVerify)
         .unwrap()
-        .add_op(OpDrop)
+        .add_op(Op2Drop)
         .unwrap()
-        .add_op(OpDrop)
-        .unwrap()
-        .add_op(OpDrop)
+        .add_op(Op2Drop)
         .unwrap()
         .add_op(OpTrue)
         .unwrap()
@@ -19281,19 +19269,15 @@ fn layout_gate_declines_when_reorder_outweighs_savings() {
         // First read: no transient above the entry layout, hot at depth 3.
         body.add_i64(3).unwrap().add_op(OpPick).unwrap();
         // Every further read: the first operand copy (or the accumulated
-        // sum) is already in flight, so hot sits at physical depth 4. The
-        // last read is hot's planned final read: it consumes with
-        // a roll (same width as the pick at this depth) and hot's drain
-        // drop vanishes with the binding.
-        for read in 1..reads {
-            let op = if read == reads - 1 { OpRoll } else { OpPick };
-            body.add_i64(4).unwrap().add_op(op).unwrap();
+        // sum) is already in flight, so hot sits at physical depth 4.
+        // Consuming the last read would save no byte, because the four
+        // field drains pair into two Op2Drops, so it stays a pick.
+        for _ in 1..reads {
+            body.add_i64(4).unwrap().add_op(OpPick).unwrap();
             body.add_op(OpAdd).unwrap();
         }
         body.add_i64(sum).unwrap().add_op(OpNumEqual).unwrap().add_op(OpVerify).unwrap();
-        for _ in 0..3 {
-            body.add_op(OpDrop).unwrap();
-        }
+        body.add_op(Op2Drop).unwrap().add_op(Op2Drop).unwrap();
         body.add_op(OpTrue).unwrap();
         let body = body.drain();
 
