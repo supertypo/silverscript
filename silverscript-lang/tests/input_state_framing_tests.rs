@@ -118,10 +118,7 @@ fn hex(bytes: &[u8]) -> String {
 }
 
 fn push_bytecode(bytecode: &[u8]) -> Vec<u8> {
-    ScriptBuilder::with_flags(EngineFlags::default())
-        .add_data_with_push_opcode(bytecode)
-        .expect("push bytecode")
-        .drain()
+    ScriptBuilder::with_flags(EngineFlags::default()).add_data_with_push_opcode(bytecode).expect("push bytecode").drain()
 }
 
 fn test_input(index: u32, signature_script: Vec<u8>) -> TransactionInput {
