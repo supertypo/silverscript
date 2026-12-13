@@ -9,8 +9,17 @@ fn byte_array_type(dimension: ArrayDim) -> TypeRef {
     TypeRef { base: TypeBase::Byte, array_dims: vec![dimension] }
 }
 
-fn input_sigscript_base_expr<'i>(input_idx: &Expr<'i>, bytecode_size_expr: Expr<'i>) -> Expr<'i> {
-    binary_expr(BinaryOp::Sub, Expr::call("OpTxInputScriptSigLen", vec![input_idx.clone()]), bytecode_size_expr)
+/// The start of the window a state read measures from: the foreign input's sigscript length minus
+/// the size of the script being read, so the window is that script's last `bytecode_size` bytes.
+///
+/// Callers rely on the other end of that window being the sigscript length itself, which follows
+/// from this definition. Changing what the base means breaks that, silently.
+pub(super) fn input_sigscript_base_expr<'i>(input_idx: &Expr<'i>, bytecode_size_expr: Expr<'i>) -> Expr<'i> {
+    binary_expr(BinaryOp::Sub, input_sigscript_len_expr(input_idx), bytecode_size_expr)
+}
+
+fn input_sigscript_len_expr<'i>(input_idx: &Expr<'i>) -> Expr<'i> {
+    Expr::call("OpTxInputScriptSigLen", vec![input_idx.clone()])
 }
 
 fn input_sigscript_substr_expr<'i>(input_idx: &Expr<'i>, start: Expr<'i>, end: Expr<'i>) -> Expr<'i> {
@@ -43,7 +52,7 @@ pub(in crate::compiler) fn read_input_state_field_expr_symbolic<'i>(
         &field.type_ref,
         Expr::int(state_start_offset as i64),
         field_chunk_offset,
-        bytecode_size_expr,
+        input_sigscript_base_expr(input_idx, bytecode_size_expr),
         contract_constants,
         "readInputState",
     )
@@ -130,19 +139,16 @@ fn emit_state_framing_guard(
     input_idx: &Expr<'_>,
     state_start_offset_expr: &Expr<'_>,
     layout_field_types: &[TypeRef],
-    bytecode_size_expr: &Expr<'_>,
+    sigscript_base_expr: &Expr<'_>,
     env: &ExprEnv<'_, '_>,
     emitter: &mut ScriptEmitter<'_>,
 ) -> Result<(), CompilerError> {
     let int_type = scalar_type(TypeBase::Int);
     let region_len = encoded_state_len_for_layout_field_types(layout_field_types, env.contract_constants)?;
 
-    // region_start = input_sigscript_len(idx) - bytecode_size + state_start_offset
+    // region_start = sigscript_base + state_start_offset
     compile_expr(input_idx, Some(&int_type), env, emitter)?;
-    emitter.emit_op(OpDup, 1)?;
-    emitter.emit_op(OpTxInputScriptSigLen, 0)?;
-    compile_expr(bytecode_size_expr, Some(&int_type), env, emitter)?;
-    emitter.emit_op(OpSub, -1)?;
+    compile_expr(sigscript_base_expr, Some(&int_type), env, emitter)?;
     compile_expr(state_start_offset_expr, Some(&int_type), env, emitter)?;
     emitter.emit_op(OpAdd, -1)?;
 
@@ -188,15 +194,17 @@ fn emit_state_framing_guard(
 /// decoder needed it.
 pub(super) fn compile_input_script_binding(
     input_idx: &Expr<'_>,
-    bytecode_size_expr: &Expr<'_>,
+    sigscript_base_expr: &Expr<'_>,
     stack_bindings: &StackBindings,
     types: &TypeMap,
     builder: &mut ScriptBuilder,
     bytecode_size: Option<i64>,
     contract_constants: &HashMap<String, Expr<'_>>,
 ) -> Result<(), CompilerError> {
-    let base = input_sigscript_base_expr(input_idx, bytecode_size_expr.clone());
-    let end = binary_expr(BinaryOp::Add, base.clone(), bytecode_size_expr.clone());
+    let base = sigscript_base_expr.clone();
+    // The window ends where the sigscript does. `base` is the length minus the size, so
+    // `base + size` is that length again; taking it directly drops a whole size derivation.
+    let end = input_sigscript_len_expr(input_idx);
     let redeem = input_sigscript_substr_expr(input_idx, base, end);
     let expected_spk = Expr::new(
         ExprKind::New { name: "ScriptPubKeyP2SHFromRedeemScript".to_string(), args: vec![redeem], name_span: span::Span::default() },
@@ -220,7 +228,7 @@ pub(super) fn compile_state_framing_guard(
     input_idx: &Expr<'_>,
     state_start_offset_expr: &Expr<'_>,
     layout_field_types: &[TypeRef],
-    bytecode_size_expr: &Expr<'_>,
+    sigscript_base_expr: &Expr<'_>,
     stack_bindings: &StackBindings,
     types: &TypeMap,
     builder: &mut ScriptBuilder,
@@ -229,15 +237,23 @@ pub(super) fn compile_state_framing_guard(
 ) -> Result<(), CompilerError> {
     let env = ExprEnv { constants: contract_constants, stack_bindings, types, bytecode_size, contract_constants };
     let mut emitter = ScriptEmitter::new(builder, 0);
-    emit_state_framing_guard(input_idx, state_start_offset_expr, layout_field_types, bytecode_size_expr, &env, &mut emitter)
+    emit_state_framing_guard(input_idx, state_start_offset_expr, layout_field_types, sigscript_base_expr, &env, &mut emitter)
 }
 
+/// One field's read, at its constant offset from `sigscript_base_expr`.
+///
+/// The base, `input_sigscript_len(idx) - bytecode_size`, is a parameter rather than something this
+/// builds. It is the same value for every field of a call site and it is not constant-foldable,
+/// because the sigscript length is an introspection. A caller that reads a whole state therefore
+/// derives it once into a stack local and passes a reference to it here, so a field read costs one
+/// stack pick instead of a fresh introspection, subtraction and constant push. `start` and `end`
+/// each reference it, so an inlined base would be emitted twice per field.
 pub(super) fn read_input_state_field_expr<'i>(
     input_idx: &Expr<'i>,
     field_type: &TypeRef,
     state_start_offset_expr: Expr<'i>,
     field_chunk_offset: usize,
-    bytecode_size_expr: Expr<'i>,
+    sigscript_base_expr: Expr<'i>,
     contract_constants: &HashMap<String, Expr<'i>>,
     builtin_name: &str,
 ) -> Result<Expr<'i>, CompilerError> {
@@ -248,7 +264,7 @@ pub(super) fn read_input_state_field_expr<'i>(
     let field_prefix_len = data_prefix(field_payload_len)?.len();
     let field_data_offset = checked_add(field_chunk_offset, field_prefix_len)?;
     let field_payload_offset = binary_expr(BinaryOp::Add, state_start_offset_expr, Expr::int(field_data_offset as i64));
-    let start = binary_expr(BinaryOp::Add, input_sigscript_base_expr(input_idx, bytecode_size_expr), field_payload_offset);
+    let start = binary_expr(BinaryOp::Add, sigscript_base_expr, field_payload_offset);
     let end = binary_expr(BinaryOp::Add, start.clone(), Expr::int(field_payload_len as i64));
     let substr = input_sigscript_substr_expr(input_idx, start, end);
 
@@ -306,6 +322,7 @@ pub(super) fn compile_read_input_state_with_template_validation(
     types: &TypeMap,
     builder: &mut ScriptBuilder,
     layout_field_types: &[TypeRef],
+    sigscript_base_expr: &Expr<'_>,
     current_bytecode_size: Option<i64>,
     contract_constants: &HashMap<String, Expr<'_>>,
 ) -> Result<(), CompilerError> {
@@ -320,11 +337,11 @@ pub(super) fn compile_read_input_state_with_template_validation(
         return Err(CompilerError::Unsupported("readInputStateWithTemplate requires a struct type".to_string()));
     }
 
-    let bytecode_size_expr =
-        templated_input_bytecode_size_expr(template_prefix_len, template_suffix_len, layout_field_types, contract_constants)?;
-    let bytecode_base_expr = input_sigscript_base_expr(input_idx, bytecode_size_expr.clone());
+    let bytecode_base_expr = sigscript_base_expr.clone();
     let prefix_end_expr = binary_expr(BinaryOp::Add, bytecode_base_expr.clone(), template_prefix_len.clone());
-    let bytecode_end_expr = binary_expr(BinaryOp::Add, bytecode_base_expr.clone(), bytecode_size_expr.clone());
+    // As in compile_input_script_binding: base is the sigscript length minus the size, so the
+    // redeem script ends at that length.
+    let bytecode_end_expr = input_sigscript_len_expr(input_idx);
     let state_len = encoded_state_len_for_layout_field_types(layout_field_types, contract_constants)?;
     let suffix_start_expr = binary_expr(BinaryOp::Add, prefix_end_expr.clone(), Expr::int(state_len as i64));
     let suffix_end_expr = binary_expr(BinaryOp::Add, suffix_start_expr.clone(), template_suffix_len.clone());
@@ -366,7 +383,7 @@ pub(super) fn compile_read_input_state_with_template_validation(
     emitter.emit_op(OpEqualVerify, -2)?;
 
     // The state region starts `template_prefix_len` bytes into the redeem script.
-    emit_state_framing_guard(input_idx, template_prefix_len, layout_field_types, &bytecode_size_expr, &env, &mut emitter)?;
+    emit_state_framing_guard(input_idx, template_prefix_len, layout_field_types, sigscript_base_expr, &env, &mut emitter)?;
 
     Ok(())
 }
