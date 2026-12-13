@@ -22,37 +22,12 @@ pub(super) fn lower_struct_expr<'i>(
     lowerer: &StructLowerer<'_, 'i>,
 ) -> Result<Vec<Expr<'i>>, CompilerError> {
     let structs = lowerer.structs;
-    let contract_fields = lowerer.contract_fields;
-    let contract_constants = lowerer.contract_constants;
-    let state_end = lowerer.state_end;
     let expected_struct_name = struct_name(expected_type, structs)
         .ok_or_else(|| CompilerError::Unsupported(format!("expected struct type '{}'", expected_type.type_name())))?;
     match &expr.kind {
-        ExprKind::Call { name, args, .. } if name == "readInputState" => {
-            if expected_struct_name != STATE_TYPE_NAME {
-                return Err(CompilerError::Unsupported(format!("readInputState returns {}", STATE_TYPE_NAME)));
-            }
-            if args.len() != 1 {
-                return Err(CompilerError::Unsupported("readInputState(input_idx) expects 1 argument".to_string()));
-            }
-            if contract_fields.is_empty() {
-                return Err(CompilerError::Unsupported("readInputState requires contract fields".to_string()));
-            }
-            let mut field_chunk_offset = 0usize;
-            let mut lowered = Vec::with_capacity(contract_fields.len());
-            for field in contract_fields {
-                lowered.push(read_input_state_field_expr_symbolic(
-                    &args[0],
-                    field,
-                    contract_fields,
-                    state_end,
-                    field_chunk_offset,
-                    contract_constants,
-                )?);
-                field_chunk_offset += super::compile::encoded_type_chunk_size(&field.type_ref, contract_constants)?;
-            }
-            Ok(lowered)
-        }
+        ExprKind::Call { name, .. } if name == "readInputState" => Err(CompilerError::Unsupported(
+            "readInputState must be assigned to a struct variable or destructured directly".to_string(),
+        )),
         ExprKind::Call { name, .. } if name == "readInputStateWithTemplate" => Err(CompilerError::Unsupported(
             "readInputStateWithTemplate must be assigned to a struct variable or destructured directly".to_string(),
         )),

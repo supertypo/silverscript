@@ -22,19 +22,15 @@ impl LoweringScope {
 pub(super) struct StructLowerer<'a, 'i> {
     pub structs: &'a StructRegistry,
     pub functions: &'a HashMap<String, FunctionAst<'i>>,
-    pub contract_fields: &'a [ContractFieldAst<'i>],
     pub contract_constants: &'a HashMap<String, Expr<'i>>,
-    pub state_end: usize,
 }
 
 impl<'a, 'i> StructLowerer<'a, 'i> {
     pub fn new(
         structs: &'a StructRegistry,
         functions: &'a HashMap<String, FunctionAst<'i>>,
-        contract_fields: &'a [ContractFieldAst<'i>],
         contract_constants: &'a HashMap<String, Expr<'i>>,
-        state_end: usize,
     ) -> Self {
-        Self { structs, functions, contract_fields, contract_constants, state_end }
+        Self { structs, functions, contract_constants }
     }
 }
