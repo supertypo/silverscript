@@ -9,7 +9,6 @@ pub mod baseline;
 pub mod compilers;
 pub mod corpus;
 pub mod exec;
-pub mod values;
 pub mod guard;
 pub mod harness;
 pub mod keys;
@@ -20,6 +19,7 @@ pub mod report;
 pub mod scenario;
 pub mod script;
 pub mod seeds;
+pub mod values;
 
 use std::sync::Mutex;
 use std::sync::atomic::{AtomicUsize, Ordering};

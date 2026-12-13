@@ -2,6 +2,8 @@
 //!
 //! The executed contract is always the alias `self`. Every seed must be accepted by both compilers.
 
+mod dotk;
+
 use crate::arg::Arg;
 use crate::scenario::{COV_A, InputSpec, Lock, OutputSpec, Scenario, Unlock};
 
@@ -25,6 +27,11 @@ pub fn seeds(id: &str) -> Vec<Scenario> {
     match id {
         "harness/plain_reader" => plain_reader(id),
         "harness/template_reader" => template_reader(id),
+        "dotk/v2_dotk_deed" => dotk::deed(id),
+        "dotk/v2_dotk_commit" => dotk::commit(id),
+        "dotk/v2_dotk_gap" => dotk::gap(id),
+        "dotk/dotk_deed" => dotk::deed_v1(id),
+        "dotk/dotk_gap" => dotk::gap_v1(id),
         _ => Vec::new(),
     }
 }

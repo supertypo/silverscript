@@ -67,9 +67,7 @@ pub fn classify(scn: &Scenario, worlds: [&World; 2], cases: [&Concrete; 2]) -> R
         }
         let hypotheses: Vec<&str> = aliases
             .iter()
-            .filter(|alias| {
-                (0..2).any(|s| worlds[s].contract(alias).is_ok_and(|compiled| dishonest(cases[s], j, compiled)))
-            })
+            .filter(|alias| (0..2).any(|s| worlds[s].contract(alias).is_ok_and(|compiled| dishonest(cases[s], j, compiled))))
             .map(String::as_str)
             .collect();
         if !hypotheses.is_empty() {
@@ -115,5 +113,8 @@ pub fn classify(scn: &Scenario, worlds: [&World; 2], cases: [&Concrete; 2]) -> R
             return Ok(());
         }
     }
-    Err(format!("no honest rewrite of the foreign inputs {:?} makes both sides accept", choices.iter().map(|c| c.0).collect::<Vec<_>>()))
+    Err(format!(
+        "no honest rewrite of the foreign inputs {:?} makes both sides accept",
+        choices.iter().map(|c| c.0).collect::<Vec<_>>()
+    ))
 }

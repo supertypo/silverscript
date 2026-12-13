@@ -156,6 +156,37 @@ fn complete_arg(scn: &Scenario, world: &World, concrete: &Concrete, a: &[u8], b:
     None
 }
 
+/// A state field of a contract input whose payload is one operand becomes the other operand.
+fn complete_state(scn: &Scenario, world: &World, a: &[u8], b: &[u8]) -> Option<Scenario> {
+    for (k, input) in scn.inputs.iter().enumerate() {
+        let Lock::Instance { contract, state } = &input.lock else { continue };
+        let compiled = world.contract(contract).ok()?;
+        let values = world.state(contract, state).ok()?;
+        let encoded = compiled.encode_state(&values).ok()?;
+        let chunks = script::pushes(&encoded)?;
+        let fields = &compiled.contract().runtime_state.fields;
+        if chunks.len() != fields.len() {
+            continue;
+        }
+        for (field, chunk) in fields.iter().zip(&chunks) {
+            let wanted = if chunk.data == a {
+                b
+            } else if chunk.data == b {
+                a
+            } else {
+                continue;
+            };
+            let Some(value) = typed(&field.ty, wanted) else { continue };
+            let mut next = scn.clone();
+            if let Lock::Instance { state, .. } = &mut next.inputs[k].lock {
+                state.insert(field.name.clone(), value);
+            }
+            return Some(next);
+        }
+    }
+    None
+}
+
 fn complete_value(scn: &Scenario, concrete: &Concrete, a: &[u8], b: &[u8]) -> Option<Scenario> {
     let (x, y) = (decode_number(a)?, decode_number(b)?);
     let pick = |value: u64| {
@@ -191,11 +222,8 @@ fn complete_lock_time(scn: &Scenario, run: &Run) -> Option<Scenario> {
     if !message.starts_with("UnsatisfiedLockTime") {
         return None;
     }
-    let numbers: Vec<u64> = message
-        .split(|c: char| !c.is_ascii_digit())
-        .filter(|s| !s.is_empty())
-        .filter_map(|s| s.parse().ok())
-        .collect();
+    let numbers: Vec<u64> =
+        message.split(|c: char| !c.is_ascii_digit()).filter(|s| !s.is_empty()).filter_map(|s| s.parse().ok()).collect();
     let mut next = scn.clone();
     if message.contains("mismatched locktime types") {
         next.lock_time = *numbers.get(1)?;
@@ -222,5 +250,6 @@ pub fn complete(scn: &Scenario, world: &World, concrete: &Concrete, run: &Run) -
     let (a, b) = failed_equality(&run.trace)?;
     complete_output_spk(scn, world, concrete, run, &a, &b)
         .or_else(|| complete_arg(scn, world, concrete, &a, &b))
+        .or_else(|| complete_state(scn, world, &a, &b))
         .or_else(|| complete_value(scn, concrete, &a, &b))
 }

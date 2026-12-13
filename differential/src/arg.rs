@@ -102,9 +102,7 @@ impl Arg {
             Arg::Byte(v) => ArtifactValue::Byte(*v),
             Arg::Bytes(v) => ArtifactValue::Bytes(v.clone()),
             Arg::Text(v) => ArtifactValue::Text(v.clone()),
-            Arg::Array(items) => {
-                ArtifactValue::Array(items.iter().map(|item| item.resolve(world, signer)).collect::<Result<_, _>>()?)
-            }
+            Arg::Array(items) => ArtifactValue::Array(items.iter().map(|item| item.resolve(world, signer)).collect::<Result<_, _>>()?),
             Arg::Object(fields) => ArtifactValue::Object(
                 fields.iter().map(|(k, v)| Ok((k.clone(), v.resolve(world, signer)?))).collect::<Result<_, String>>()?,
             ),

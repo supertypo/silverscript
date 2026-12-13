@@ -3,8 +3,8 @@ use rand::rngs::StdRng;
 use rand::seq::SliceRandom;
 
 use crate::arg::Arg;
-use crate::values;
 use crate::scenario::{COV_A, COV_B, Lock, OutputSpec, PushKind, PushMutation, Scenario, Tamper, Unlock, World};
+use crate::values;
 
 pub const RESIZE_LENGTHS: &[usize] = &[0, 1, 32, 75, 76, 255, 256, 520, 521, 4_096, 65_535, 65_536, 200_000];
 
@@ -112,30 +112,28 @@ pub fn mutate(scn: &mut Scenario, world: &World, rng: &mut StdRng) -> Option<Str
             }
             Some(format!("swap inputs {i} {j}"))
         }
-        9 if n_out >= 1 => {
-            match rng.gen_range(0..4) {
-                0 if n_out >= 2 => {
-                    let (i, j) = (rng.gen_range(0..n_out), rng.gen_range(0..n_out));
-                    scn.outputs.swap(i, j);
-                    Some(format!("swap outputs {i} {j}"))
-                }
-                1 => {
-                    let k = rng.gen_range(0..n_out);
-                    scn.outputs.remove(k);
-                    Some(format!("drop output {k}"))
-                }
-                2 => {
-                    let k = rng.gen_range(0..n_out);
-                    let copy = scn.outputs[k].clone();
-                    scn.outputs.insert(k, copy);
-                    Some(format!("duplicate output {k}"))
-                }
-                _ => {
-                    scn.outputs.push(OutputSpec::new(Lock::OpTrue, 1_000));
-                    Some("append output".to_string())
-                }
+        9 if n_out >= 1 => match rng.gen_range(0..4) {
+            0 if n_out >= 2 => {
+                let (i, j) = (rng.gen_range(0..n_out), rng.gen_range(0..n_out));
+                scn.outputs.swap(i, j);
+                Some(format!("swap outputs {i} {j}"))
             }
-        }
+            1 => {
+                let k = rng.gen_range(0..n_out);
+                scn.outputs.remove(k);
+                Some(format!("drop output {k}"))
+            }
+            2 => {
+                let k = rng.gen_range(0..n_out);
+                let copy = scn.outputs[k].clone();
+                scn.outputs.insert(k, copy);
+                Some(format!("duplicate output {k}"))
+            }
+            _ => {
+                scn.outputs.push(OutputSpec::new(Lock::OpTrue, 1_000));
+                Some("append output".to_string())
+            }
+        },
         10 => {
             let k = rng.gen_range(0..n_in);
             scn.inputs[k].sequence = *[0u64, 1, 10, 1 << 22, u64::MAX, rng.r#gen()].choose(rng).expect("non-empty");

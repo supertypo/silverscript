@@ -108,7 +108,10 @@ pub fn markdown(reports: &[ContractReport]) -> String {
     }
 
     let _ = writeln!(out, "\n## Coverage per entry\n");
-    let _ = writeln!(out, "| contract | entry | accept | reject | resource | sanctioned | mismatch | unbuildable |\n|---|---|---:|---:|---:|---:|---:|---:|");
+    let _ = writeln!(
+        out,
+        "| contract | entry | accept | reject | resource | sanctioned | mismatch | unbuildable |\n|---|---|---:|---:|---:|---:|---:|---:|"
+    );
     for r in reports {
         for (entry, e) in &r.entries {
             let c = &e.counts;
@@ -131,7 +134,11 @@ pub fn markdown(reports: &[ContractReport]) -> String {
     if !mismatches.is_empty() {
         let _ = writeln!(out, "\n## Mismatches\n");
         for m in mismatches {
-            let _ = writeln!(out, "### {} {} {}\n\n{}\n\nold: {}\nnew: {}\n\n```\n{}\n```\n", m.contract, m.entry, m.scenario, m.detail, m.old, m.new, m.repro);
+            let _ = writeln!(
+                out,
+                "### {} {} {}\n\n{}\n\nold: {}\nnew: {}\n\n```\n{}\n```\n",
+                m.contract, m.entry, m.scenario, m.detail, m.old, m.new, m.repro
+            );
         }
     }
     out

@@ -44,15 +44,18 @@ pub fn compile(side: Side, source: &str, ctor: &[ArtifactValue], allow_return: b
         match side {
             Side::Old => {
                 let args: Vec<silverscript_abi_base::ArtifactValue> = convert(&ctor.to_vec())?;
-                let options =
-                    silverscript_lang_base::compiler::CompileOptions { allow_entrypoint_return: allow_return, record_debug_infos: false };
+                let options = silverscript_lang_base::compiler::CompileOptions {
+                    allow_entrypoint_return: allow_return,
+                    record_debug_infos: false,
+                };
                 let base = silverscript_lang_base::compiler::compile_to_sil_abi_artifact_with_options(source, &args, options)
                     .map_err(|err| err.to_string())?;
                 let abi: SilAbiArtifact = convert(&base)?;
                 Compiled::new(side, abi, Some(base))
             }
             Side::New => {
-                let options = silverscript_lang::compiler::CompileOptions { allow_entrypoint_return: allow_return, record_debug_infos: false };
+                let options =
+                    silverscript_lang::compiler::CompileOptions { allow_entrypoint_return: allow_return, record_debug_infos: false };
                 let abi = silverscript_lang::compiler::compile_to_sil_abi_artifact_with_options(source, ctor, options)
                     .map_err(|err| err.to_string())?;
                 Compiled::new(side, abi, None)
@@ -107,7 +110,9 @@ impl Compiled {
                 let args: Vec<silverscript_abi_base::ArtifactValue> = convert(&args.to_vec())?;
                 silverscript_abi_base::encode_contract_entry_sig_script(base, &self.name, entry, &args).map_err(|err| err.to_string())
             }
-            None => silverscript_abi::encode_contract_entry_sig_script(&self.abi, &self.name, entry, args).map_err(|err| err.to_string()),
+            None => {
+                silverscript_abi::encode_contract_entry_sig_script(&self.abi, &self.name, entry, args).map_err(|err| err.to_string())
+            }
         }))
         .unwrap_or_else(|payload| Err(format!("encoder panicked: {}", panic_message(payload))))
     }
@@ -128,8 +133,7 @@ impl Compiled {
         match &self.base {
             Some(base) => {
                 let state = &base.contracts[&self.name].runtime_state;
-                let values =
-                    silverscript_abi_base::decode_runtime_state_script(base, state, region).map_err(|err| err.to_string())?;
+                let values = silverscript_abi_base::decode_runtime_state_script(base, state, region).map_err(|err| err.to_string())?;
                 convert(&values)
             }
             None => silverscript_abi::decode_runtime_state_script(&self.abi, &self.contract().runtime_state, region)

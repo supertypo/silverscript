@@ -19,6 +19,11 @@ fn default_value(ty: &TypeRef, contract: &ContractAst<'_>, constants: &BTreeMap<
             _ => 2,
         };
         if ty.base == TypeBase::Byte && ty.array_dims.len() == 1 {
+            // A 32-byte parameter is most often a key hash, so the hash of harness key 0 lets
+            // pay-to-key-hash spends be found.
+            if len == 32 {
+                return Arg::Blake2b(vec![Arg::Pubkey(0)]);
+            }
             return Arg::Bytes(vec![0x11; len]);
         }
         let element = ty.array_element_type().expect("array element");
@@ -75,7 +80,7 @@ pub fn default_entry(id: &str) -> ManifestEntry {
     };
     let constants = constant_sizes(&contract);
     let ctor: Vec<Arg> = contract.params.iter().map(|p| default_value(&p.type_ref, &contract, &constants, 0)).collect();
-    let values: Option<Vec<_>> = ctor.iter().map(|arg| arg_value(arg)).collect();
+    let values: Option<Vec<_>> = ctor.iter().map(arg_value).collect();
     let allow_return = values.is_some_and(|values| {
         compile(Side::Old, &source, &values, false).is_err() && compile(Side::Old, &source, &values, true).is_ok()
     });
@@ -91,6 +96,7 @@ fn arg_value(arg: &Arg) -> Option<silverscript_abi::ArtifactValue> {
         Arg::Bytes(v) => V::Bytes(v.clone()),
         Arg::Text(v) => V::Text(v.clone()),
         Arg::Pubkey(n) => V::Bytes(crate::keys::xonly(*n).to_vec()),
+        Arg::Blake2b(_) => V::Bytes(vec![0; 32]),
         Arg::Array(items) => V::Array(items.iter().map(arg_value).collect::<Option<_>>()?),
         Arg::Object(fields) => V::Object(fields.iter().map(|(k, v)| Some((k.clone(), arg_value(v)?))).collect::<Option<_>>()?),
         _ => return None,

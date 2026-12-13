@@ -65,7 +65,10 @@ pub enum Unlock {
     Empty,
     /// Only the push of the redeem script.
     Redeem,
-    Call { entry: String, args: Vec<Arg> },
+    Call {
+        entry: String,
+        args: Vec<Arg>,
+    },
 }
 
 /// Changes a foreign input's script after it is built, for the framing guard's sake.
@@ -232,7 +235,14 @@ pub struct CompileCache {
 }
 
 impl CompileCache {
-    pub fn get(&mut self, side: Side, id: &str, source: &str, ctor: &[ArtifactValue], allow_return: bool) -> Result<Arc<Compiled>, String> {
+    pub fn get(
+        &mut self,
+        side: Side,
+        id: &str,
+        source: &str,
+        ctor: &[ArtifactValue],
+        allow_return: bool,
+    ) -> Result<Arc<Compiled>, String> {
         let key = (side, id.to_string(), serde_json::to_string(ctor).expect("serialisable"), allow_return);
         self.entries.entry(key).or_insert_with(|| compile(side, source, ctor, allow_return).map(Arc::new)).clone()
     }
@@ -280,7 +290,10 @@ impl World {
                 world.contracts.insert(alias.clone(), compiled);
             }
             if rest.len() == before {
-                return Err(format!("unresolvable constructor dependencies among {:?}", rest.iter().map(|i| &i.0).collect::<Vec<_>>()));
+                return Err(format!(
+                    "unresolvable constructor dependencies among {:?}",
+                    rest.iter().map(|i| &i.0).collect::<Vec<_>>()
+                ));
             }
             pending = rest;
         }

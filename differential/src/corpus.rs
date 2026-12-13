@@ -47,11 +47,7 @@ pub fn source_ids() -> Vec<String> {
         for file in fs::read_dir(&group).expect("group dir") {
             let file = file.expect("dir entry").path();
             if file.extension().is_some_and(|ext| ext == "sil") {
-                let id = format!(
-                    "{}/{}",
-                    group.file_name().unwrap().to_string_lossy(),
-                    file.file_stem().unwrap().to_string_lossy()
-                );
+                let id = format!("{}/{}", group.file_name().unwrap().to_string_lossy(), file.file_stem().unwrap().to_string_lossy());
                 ids.push(id);
             }
         }

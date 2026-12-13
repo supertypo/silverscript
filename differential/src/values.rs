@@ -53,7 +53,7 @@ fn random_bytes(rng: &mut StdRng, len: usize) -> Vec<u8> {
 pub fn plausible(ty: &TypeArtifact, abi: &SilAbiArtifact, variant: usize) -> Arg {
     match ty {
         TypeArtifact::Int | TypeArtifact::Temporal => Arg::Int([0, 1, 2, 10, 1000][variant % 5]),
-        TypeArtifact::Bool => Arg::Bool(variant % 2 == 0),
+        TypeArtifact::Bool => Arg::Bool(variant.is_multiple_of(2)),
         TypeArtifact::Byte => Arg::Byte([0, 1, 2][variant % 3]),
         TypeArtifact::Bytes => Arg::Bytes(vec![0x01; [1, 32, 0][variant % 3]]),
         TypeArtifact::Text => Arg::Text(["a", "", "hello"][variant % 3].to_string()),
@@ -61,9 +61,7 @@ pub fn plausible(ty: &TypeArtifact, abi: &SilAbiArtifact, variant: usize) -> Arg
         TypeArtifact::Sig => Arg::Sig((variant % 3) as u8),
         TypeArtifact::Datasig => Arg::Bytes(vec![0; 64]),
         TypeArtifact::FixedBytes { len } => Arg::Bytes(vec![[0u8, 1, 0xff][variant % 3]; *len]),
-        TypeArtifact::FixedArray { item, len } => {
-            Arg::Array((0..*len).map(|i| plausible(item, abi, variant + i)).collect())
-        }
+        TypeArtifact::FixedArray { item, len } => Arg::Array((0..*len).map(|i| plausible(item, abi, variant + i)).collect()),
         TypeArtifact::DynamicArray { item } => {
             Arg::Array((0..[1, 0, 2][variant % 3]).map(|i| plausible(item, abi, variant + i)).collect())
         }

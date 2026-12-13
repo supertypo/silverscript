@@ -4,18 +4,19 @@ use kaspa_consensus_core::tx::Transaction;
 use rand::rngs::StdRng;
 use rand::{Rng, SeedableRng};
 use serde::Serialize;
+use silverscript_abi::TypeArtifact;
 
 use crate::arg::Arg;
 use crate::baseline::Baseline;
 use crate::compilers::Side;
 use crate::corpus::Corpus;
 use crate::exec::{Run, Verdict, execute};
-use crate::values;
 use crate::guard;
 use crate::mutate;
 use crate::oracle;
 use crate::scenario::{COV_A, CompileCache, Concrete, InputSpec, Lock, OutputSpec, Scenario, Tamper, Unlock, World, concretize};
 use crate::seeds;
+use crate::values;
 
 #[derive(Clone, Debug)]
 pub struct Config {
@@ -33,7 +34,7 @@ impl Config {
     pub fn from_env() -> Self {
         let seed = std::env::var("DIFF_SEED").ok().and_then(|v| v.parse().ok()).unwrap_or(0x5eed);
         let scale: usize = std::env::var("DIFF_SCALE").ok().and_then(|v| v.parse().ok()).unwrap_or(1).max(1);
-        Config { seed, cases: 8 * scale, mutations: 24 * scale, search: 8 + 4 * scale.min(8) }
+        Config { seed, cases: 8 * scale, mutations: 24 * scale, search: 24 + 12 * scale.min(8) }
     }
 }
 
@@ -130,7 +131,8 @@ fn describe_tx(tx: &Transaction, utxos: &[kaspa_consensus_core::tx::UtxoEntry], 
         );
     }
     for (k, output) in tx.outputs.iter().enumerate() {
-        out += &format!("  out {k}: value {} cov {:?} spk {}\n", output.value, output.covenant, hex(output.script_public_key.script()));
+        out +=
+            &format!("  out {k}: value {} cov {:?} spk {}\n", output.value, output.covenant, hex(output.script_public_key.script()));
     }
     out
 }
@@ -147,7 +149,7 @@ pub struct Harness<'a> {
 }
 
 /// The shapes of the synthetic transaction an entry is tried against.
-pub const SHAPES: usize = 4;
+pub const SHAPES: usize = 6;
 
 pub fn auto_scenario(id: &str, entry: &str, args: Vec<Arg>, shape: usize) -> Scenario {
     let call = Unlock::Call { entry: entry.to_string(), args };
@@ -168,7 +170,20 @@ pub fn auto_scenario(id: &str, entry: &str, args: Vec<Arg>, shape: usize) -> Sce
             .output(OutputSpec::new(me(), 10_000).bound(1, COV_A))
             .output(OutputSpec::new(me(), 10_000).bound(1, COV_A))
             .subject(1),
-        _ => base.input(InputSpec::new(me(), call)).output(OutputSpec::new(Lock::OpTrue, 5_000)),
+        3 => base.input(InputSpec::new(me(), call)).output(OutputSpec::new(Lock::OpTrue, 5_000)),
+        4 => base
+            .input(InputSpec::new(me(), Unlock::Redeem).covenant(COV_A))
+            .input(InputSpec::new(me(), call).covenant(COV_A))
+            .output(OutputSpec::new(me(), 10_000).bound(0, COV_A))
+            .output(OutputSpec::new(me(), 10_000).bound(0, COV_A))
+            .subject(1),
+        _ => base
+            .input(InputSpec::new(me(), call).covenant(COV_A))
+            .input(InputSpec::new(me(), Unlock::Redeem).covenant(COV_A))
+            .input(InputSpec::new(me(), Unlock::Redeem).covenant(COV_A))
+            .output(OutputSpec::new(me(), 10_000).bound(0, COV_A))
+            .output(OutputSpec::new(me(), 10_000).bound(0, COV_A))
+            .output(OutputSpec::new(me(), 10_000).bound(0, COV_A)),
     }
 }
 
@@ -230,20 +245,18 @@ impl<'a> Harness<'a> {
             (Verdict::Resource(_), _) => Class::Resource,
             (Verdict::Reject(_), Verdict::Reject(_)) => Class::Reject,
             (Verdict::Reject(_), Verdict::Accept) => Class::Mismatch("new accepts what old rejects".into()),
-            (Verdict::Accept, Verdict::Reject(_)) => {
-                match guard::classify(scn, [&old_world, &new_world], [&old_case, &new_case]) {
-                    Ok(()) => Class::Sanctioned,
-                    Err(why) => Class::Mismatch(format!("new rejects what old accepts; not the framing guard: {why}")),
-                }
-            }
+            (Verdict::Accept, Verdict::Reject(_)) => match guard::classify(scn, [&old_world, &new_world], [&old_case, &new_case]) {
+                Ok(()) => Class::Sanctioned,
+                Err(why) => Class::Mismatch(format!("new rejects what old accepts; not the framing guard: {why}")),
+            },
             (Verdict::Invalid(_), _) | (_, Verdict::Invalid(_)) => Class::Unbuildable,
         };
         CaseResult { class, runs: Some((old, new)), concrete: Some((old_case, new_case)) }
     }
 
     /// Lets the old script complete covenant outputs it expects, a few rounds at most.
-    fn complete(&mut self, mut scn: Scenario) -> Scenario {
-        for _ in 0..8 {
+    fn complete(&mut self, mut scn: Scenario, rounds: usize) -> Scenario {
+        for _ in 0..rounds {
             let Ok(world) = World::build(Side::Old, self.corpus, &scn.contracts, &mut self.cache) else {
                 return scn;
             };
@@ -316,7 +329,7 @@ impl<'a> Harness<'a> {
 
     /// Every tamper of every foreign contract input of a seed, with the executed input's arguments
     /// then completed toward what the old script reads, so that forged reads can be accepted by it.
-    fn guard_sweep(&mut self, report: &mut ContractReport, entry: &str, seed: &Scenario, exempt: bool) {
+    fn guard_sweep(&mut self, report: &mut ContractReport, entry: &str, seed: &Scenario, exempt: bool, cost: usize) {
         let Ok(world) = World::build(Side::Old, self.corpus, &seed.contracts, &mut self.cache) else {
             return;
         };
@@ -334,11 +347,11 @@ impl<'a> Harness<'a> {
                     }
                 }
             }
-            for tamper in tampers {
+            for tamper in tampers.into_iter().take((32 / cost).max(6)) {
                 let mut scn = seed.clone();
                 scn.name = format!("{} | guard sweep: input {j} {tamper:?}", seed.name);
                 scn.inputs[j].tamper = Some(tamper);
-                let scn = self.complete(scn);
+                let scn = self.complete(scn, 3);
                 let result = self.run_case(&scn, exempt);
                 self.record(report, entry, &scn, &result);
             }
@@ -410,7 +423,12 @@ impl<'a> Harness<'a> {
             });
         }
         let abi = old_c.abi.clone();
-        let params: BTreeMap<String, Vec<silverscript_abi::TypeArtifact>> =
+        // Large scripts run slowly on the unoptimised engine, so they get proportionally fewer cases.
+        let cost = (report.old_bytes / 2_000).max(1);
+        let fields = old_c.contract().runtime_state.fields.clone();
+        let initial =
+            Arg::Object(old_c.initial_state().unwrap_or_default().iter().map(|(k, v)| (k.clone(), Arg::from_value(v))).collect());
+        let params: BTreeMap<String, Vec<TypeArtifact>> =
             entries.iter().map(|e| (e.clone(), old_c.entry_params(e).unwrap_or_default())).collect();
         drop(old_world);
         drop(new_world);
@@ -449,8 +467,34 @@ impl<'a> Harness<'a> {
             let have_seed = valid.get(entry_name).is_some_and(|v| !v.is_empty());
             if !have_seed {
                 for attempt in 0..self.config.search {
-                    let args = types.iter().map(|ty| values::plausible(ty, &abi, attempt / SHAPES)).collect();
-                    let scn = self.complete(auto_scenario(id, entry_name, args, attempt));
+                    let variant = attempt / SHAPES;
+                    let args = types.iter().map(|ty| values::plausible(ty, &abi, variant)).collect();
+                    let mut scn = auto_scenario(id, entry_name, args, attempt);
+                    // Covenant declarations take the next states as arguments; the shape's outputs
+                    // carry the constructor state, so pass that once per bound output.
+                    let bound = scn.outputs.iter().filter(|o| o.covenant.is_some()).count();
+                    if let Some(args) = scn.subject_args_mut() {
+                        for (arg, ty) in args.iter_mut().zip(types) {
+                            match ty {
+                                TypeArtifact::Struct { name } if name == "State" => *arg = initial.clone(),
+                                TypeArtifact::DynamicArray { item } if matches!(&**item, TypeArtifact::Struct { name } if name == "State") =>
+                                {
+                                    *arg = Arg::Array(vec![initial.clone(); if variant.is_multiple_of(2) { bound } else { 1 }]);
+                                }
+                                _ => {}
+                            }
+                        }
+                    }
+                    if variant > 0 {
+                        for (k, input) in scn.inputs.iter_mut().enumerate() {
+                            if let Lock::Instance { state, .. } = &mut input.lock {
+                                for field in &fields {
+                                    state.insert(field.name.clone(), values::plausible(&field.ty, &abi, variant + k));
+                                }
+                            }
+                        }
+                    }
+                    let scn = self.complete(scn, 3);
                     let result = self.run_case(&scn, exempt);
                     self.record(&mut report, entry_name, &scn, &result);
                     if result.class == Class::Accept {
@@ -462,7 +506,7 @@ impl<'a> Harness<'a> {
                     }
                 }
             }
-            for case in 0..self.config.cases {
+            for case in 0..(self.config.cases / cost).max(2) {
                 let args = types.iter().map(|ty| values::random(ty, &abi, &mut rng)).collect();
                 let mut scn = auto_scenario(id, entry_name, args, rng.gen_range(0..SHAPES));
                 scn.name = format!("random/{entry_name}/{case}");
@@ -471,13 +515,13 @@ impl<'a> Harness<'a> {
             }
             let seeds_for_entry = valid.get(entry_name).cloned().unwrap_or_default();
             for seed in &seeds_for_entry {
-                self.guard_sweep(&mut report, entry_name, seed, exempt);
+                self.guard_sweep(&mut report, entry_name, seed, exempt, cost);
             }
             for seed in &seeds_for_entry {
                 let Ok(old_world) = World::build(Side::Old, self.corpus, &seed.contracts, &mut self.cache) else {
                     continue;
                 };
-                for case in 0..self.config.mutations {
+                for case in 0..(self.config.mutations / cost).max(6) {
                     let mut scn = seed.clone();
                     let mut labels = Vec::new();
                     for _ in 0..rng.gen_range(1..=3) {
