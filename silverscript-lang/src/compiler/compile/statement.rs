@@ -704,7 +704,10 @@ fn compile_assign_statement<'i>(
 /// RHS, that occurrence is the leftmost value compiled (nothing is emitted
 /// before it), and no ternary is reachable anywhere in the RHS.
 fn rhs_consumes_in_place<'i>(rhs: &Expr<'i>, name: &str) -> bool {
-    count_identifier_occurrences(rhs, name) == 1 && !contains_ternary(rhs) && leftmost_compiled_read_is(rhs, name)
+    !is_compiler_internal_binding(name)
+        && count_identifier_occurrences(rhs, name) == 1
+        && !contains_ternary(rhs)
+        && leftmost_compiled_read_is(rhs, name)
 }
 
 /// Whether any ternary is reachable in the tree: a ternary compiles both
@@ -753,6 +756,12 @@ fn compile_console_statement() -> Result<Vec<String>, CompilerError> {
 }
 
 pub(super) const INPUT_STATE_BASE_PREFIX: &str = "__input_state_base_";
+
+/// Whether the compiler introduced `name` for a foreign state read. The read's guard depends on
+/// it, so slot allocation never homes, rematerializes or consumes it: it keeps a plain stack slot.
+pub(super) fn is_compiler_internal_binding(name: &str) -> bool {
+    name.starts_with(INPUT_STATE_BASE_PREFIX)
+}
 
 /// Binds the sigscript base that every field of one state read shares, and returns its name.
 ///

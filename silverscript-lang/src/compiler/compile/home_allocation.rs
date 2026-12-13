@@ -167,6 +167,9 @@ fn decide_homes<'i>(
 
     let mut candidates: Vec<Candidate> = Vec::new();
     for (name, binding) in &bindings {
+        if is_compiler_internal_binding(name) {
+            continue;
+        }
         let death = binding.death.as_ref();
         let Some((death_region, death_bytes)) = death else { continue };
         let Some(def_region) = binding.def_region.as_ref() else { continue };
@@ -600,6 +603,20 @@ mod tests {
         // An undrained altstack at tape end is infeasible.
         let leaked = [event("a", LayoutEventKind::Def, &[]), event("a", LayoutEventKind::ReadPick, &[])];
         assert!(!simulation_feasible(&leaked, &[candidate("a", 0)]));
+    }
+
+    #[test]
+    fn input_state_base_is_never_homed() {
+        let contract = parse_contract_ast("contract C() { entry spend() { require(true); } }").expect("parses");
+        let base = format!("{INPUT_STATE_BASE_PREFIX}0");
+        let mut tape = Vec::new();
+        for name in ["x", base.as_str()] {
+            tape.push(event(name, LayoutEventKind::Def, &[]));
+            tape.push(LayoutEvent { depth: 4, ..event(name, LayoutEventKind::ReadPick, &[]) });
+            tape.push(LayoutEvent { actual_bytes: 3, ..event(name, LayoutEventKind::Death, &[]) });
+        }
+        let decision = decide_homes(&tape, &contract.functions[0], &[], None, &HashMap::new());
+        assert_eq!(decision.homes.decisions.alts.iter().map(|alt| alt.binding.as_str()).collect::<Vec<_>>(), ["x"]);
     }
 
     #[test]

@@ -144,7 +144,7 @@ fn decide_last_read(tape: &[LayoutEvent], homes: Option<&FunctionHomes<'_>>, ent
     let mut candidates = Vec::new();
     for lifetime in tape_lifetimes(tape) {
         let name = lifetime.name.as_str();
-        if alt_names.contains(name) || remat_names.contains(name) {
+        if alt_names.contains(name) || remat_names.contains(name) || is_compiler_internal_binding(name) {
             continue;
         }
         // The final access in the lifetime window must be a plain pick: a
@@ -417,5 +417,27 @@ fn multiset_eq(actual: &[(String, LayoutEventKind)], expected: &[(String, Layout
 fn fault_corrupt_expectation(expectation: &mut Vec<(String, LayoutEventKind)>) {
     if expectation.pop().is_none() {
         expectation.push(("<fault>".to_string(), LayoutEventKind::ReadPick));
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn event(binding: &str, kind: LayoutEventKind, depth: i64) -> LayoutEvent {
+        LayoutEvent { binding: binding.to_string(), depth, actual_bytes: 2, kind, region: Vec::new() }
+    }
+
+    #[test]
+    fn input_state_base_is_never_consumed() {
+        let base = format!("{INPUT_STATE_BASE_PREFIX}0");
+        let mut tape = Vec::new();
+        for name in ["x", base.as_str()] {
+            tape.push(event(name, LayoutEventKind::Def, 0));
+            tape.push(event(name, LayoutEventKind::ReadPick, 4));
+            tape.push(event(name, LayoutEventKind::Death, 4));
+        }
+        let accepted = decide_last_read(&tape, None, &[]);
+        assert_eq!(accepted.iter().map(|candidate| candidate.spec.binding.as_str()).collect::<Vec<_>>(), ["x"]);
     }
 }
