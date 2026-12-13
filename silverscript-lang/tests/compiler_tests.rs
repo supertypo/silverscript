@@ -986,15 +986,15 @@ fn branch_heavy_if_else_logic_matches_rust_model_across_cases() {
     // Snapshot these metrics exactly so compiler codegen changes must consciously
     // acknowledge their size impact on a branch-heavy stress case.
     assert_eq!(
-        bytecode_len, 299,
+        bytecode_len, 291,
         "branch_maze metrics: bytecode_len={bytecode_len} instruction_count={instruction_count} charged_op_count={charged_op_count}"
     );
     assert_eq!(
-        instruction_count, 295,
+        instruction_count, 287,
         "branch_maze metrics: bytecode_len={bytecode_len} instruction_count={instruction_count} charged_op_count={charged_op_count}"
     );
     assert_eq!(
-        charged_op_count, 224,
+        charged_op_count, 216,
         "branch_maze metrics: bytecode_len={bytecode_len} instruction_count={instruction_count} charged_op_count={charged_op_count}"
     );
     let cases = [(7, 2, 5, 4), (7, 2, -3, 4), (2, 7, 5, 4), (2, 7, 5, 3), (4, 4, 9, 2), (-3, 1, 6, -2), (10, -1, -4, 7), (0, 0, 0, 0)];
@@ -1126,15 +1126,15 @@ fn sorting_network_over_fixed_array_matches_rust_model_across_cases() {
     let (instruction_count, charged_op_count) = bytecode_op_counts(&bytecode(&compiled));
     println!("sorting_network {bytecode_len} / {instruction_count} / {charged_op_count}");
     assert_eq!(
-        bytecode_len, 774,
+        bytecode_len, 746,
         "sorting_network metrics: bytecode_len={bytecode_len} instruction_count={instruction_count} charged_op_count={charged_op_count}"
     );
     assert_eq!(
-        instruction_count, 769,
+        instruction_count, 741,
         "sorting_network metrics: bytecode_len={bytecode_len} instruction_count={instruction_count} charged_op_count={charged_op_count}"
     );
     assert_eq!(
-        charged_op_count, 611,
+        charged_op_count, 583,
         "sorting_network metrics: bytecode_len={bytecode_len} instruction_count={instruction_count} charged_op_count={charged_op_count}"
     );
 
@@ -19225,10 +19225,6 @@ fn usage_weighted_layout_promotes_hot_binding_to_dup_reads() {
         .unwrap()
         .add_op(OpRoll)
         .unwrap()
-        .add_op(OpToAltStack)
-        .unwrap()
-        .add_op(OpFromAltStack)
-        .unwrap()
         .add_op(OpDup)
         .unwrap()
         .add_op(OpOver)
@@ -19247,7 +19243,7 @@ fn usage_weighted_layout_promotes_hot_binding_to_dup_reads() {
         .unwrap()
         .add_op(OpAdd)
         .unwrap()
-        .add_op(OpOver)
+        .add_op(OpSwap)
         .unwrap()
         .add_op(OpAdd)
         .unwrap()
@@ -19256,8 +19252,6 @@ fn usage_weighted_layout_promotes_hot_binding_to_dup_reads() {
         .add_op(OpNumEqual)
         .unwrap()
         .add_op(OpVerify)
-        .unwrap()
-        .add_op(OpDrop)
         .unwrap()
         .add_op(OpDrop)
         .unwrap()
@@ -19275,13 +19269,12 @@ fn usage_weighted_layout_promotes_hot_binding_to_dup_reads() {
     assert!(run_bytecode_with_dispatch_tag(bytecode(&compiled), dispatch_tag).is_ok(), "usage-weighted layout script should execute");
 }
 
-/// Layout gate bailout: with four hot reads the projected saving S=4 ties
-/// the reorder cost C=4, and with three reads S=3 < C=4. The strict S > C
-/// gate must decline both and keep the bytecode byte-identical to the
-/// pre-B0 compiler (every read still a 2-byte depth pick).
+/// Layout gate bailout: with two hot reads the projected saving S=2 ties
+/// the reorder cost C=2 (one `<3> OpRoll`). The strict S > C gate must
+/// decline and keep every read a 2-byte depth pick.
 #[test]
 fn layout_gate_declines_when_reorder_outweighs_savings() {
-    for (reads, sum) in [(4, 4), (3, 3)] {
+    for (reads, sum) in [(2, 2)] {
         let source = format!(
             r#"
             contract ColdLayout{reads}() {{

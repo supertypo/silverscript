@@ -8,6 +8,7 @@ use kaspa_txscript::{MAX_SCRIPT_ELEMENT_SIZE, MAX_SCRIPTS_SIZE};
 
 mod builtin;
 
+pub(super) use builtin::call_compiles_args_once_in_order;
 use builtin::compile_call_expr;
 
 pub(super) fn compile_void_builtin_call<'i>(

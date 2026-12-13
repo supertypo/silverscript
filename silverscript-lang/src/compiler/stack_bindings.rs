@@ -113,8 +113,10 @@ struct ReadCounter {
     /// Index of this name's first spec in `LastReadDecisions::consumes`
     /// (specs of one name are contiguous, ordered by def-ordinal).
     first_spec: usize,
-    /// How many of this name's lifetimes have been seeded so far.
+    /// How many of this name's specs have been applied so far.
     next_offset: usize,
+    /// How many lifetimes of this name have begun, which is the def-ordinal of the next one.
+    births: usize,
     reads_remaining: usize,
 }
 
@@ -203,8 +205,10 @@ impl StackBindings {
             while index < specs.len() {
                 let name = specs[index].binding.clone();
                 let first_spec = index;
-                let mut counter = ReadCounter { name: name.clone(), first_spec, next_offset: 0, reads_remaining: 0 };
-                if specs[index].entry {
+                // A binding already on the stack began its ordinal-0 lifetime before the plan attached.
+                let births = usize::from(self.stack.borrow().contains(&name));
+                let mut counter = ReadCounter { name: name.clone(), first_spec, next_offset: 0, births, reads_remaining: 0 };
+                if specs[index].entry && specs[index].def_ordinal == 0 && births == 1 {
                     // Entry bindings are inserted before the plan attaches;
                     // seed their (ordinal-0) lifetime here.
                     counter.reads_remaining = specs[index].total_reads;
@@ -438,8 +442,10 @@ impl StackBindings {
         let mut counters = self.read_counters.borrow_mut();
         let Some(counter) = counters.iter_mut().find(|counter| counter.name == name) else { return };
         let index = counter.first_spec + counter.next_offset;
+        let ordinal = counter.births;
+        counter.births += 1;
         match plan.consumes.get(index) {
-            Some(spec) if spec.binding == name => {
+            Some(spec) if spec.binding == name && spec.def_ordinal == ordinal => {
                 counter.reads_remaining = spec.total_reads;
                 counter.next_offset += 1;
             }
@@ -712,19 +718,22 @@ impl StackBindings {
         let move_prefix: Vec<String> = target_bindings.stack.borrow().iter().take(keep_start).cloned().collect();
         let mut remaining_stack = self.stack.borrow().clone();
 
-        for name in &move_prefix {
+        // The last item rolled up would go to the alt stack and come straight back, so it stays.
+        for (position, name) in move_prefix.iter().enumerate() {
             let index = remaining_stack.get_index_of(name).expect("binding existence was asserted above");
             let depth = index as i64;
 
             builder.roll_from_depth(depth)?;
-            builder.add_op(OpToAltStack)?;
+            if position + 1 < move_prefix.len() {
+                builder.add_op(OpToAltStack)?;
+            }
 
             remaining_stack.shift_remove_index(index);
         }
 
         debug_assert!(remaining_stack.iter().eq(target_bindings.stack.borrow()[move_prefix.len()..].iter()));
 
-        for _ in 0..move_prefix.len() {
+        for _ in 1..move_prefix.len() {
             builder.add_op(OpFromAltStack)?;
         }
         Ok(())

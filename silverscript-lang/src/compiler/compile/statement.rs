@@ -64,6 +64,8 @@ pub(super) fn compile_entrypoint_function<'i>(
     if let Some(target) = &apply_layout {
         stack_bindings.emit_stack_reordering(target, &mut builder)?;
         stack_bindings = target.clone();
+        // The target is a model from the planning pass, so it carries that pass's recorder.
+        stack_bindings.set_layout_recorder(recorder.clone());
     }
     // Alt-homed entry bindings, in park order (model order at
     // the gate), feed the debugger's param-slot mappings.
@@ -730,15 +732,11 @@ fn leftmost_compiled_read_is<'i>(expr: &Expr<'i>, name: &str) -> bool {
         ExprKind::Identifier(n) => return n == name,
         ExprKind::Binary { left, .. } => left,
         ExprKind::Unary { expr, .. } => return leftmost_compiled_read_is(expr, name),
-        ExprKind::Call { args, .. } => {
-            // Assumes calls emit arguments left-to-right, which some
-            // builtins violate (g16.verify interleaves pushes). Safe: the
-            // consume only fires at emitter depth 0 (compile_identifier_expr),
-            // so a pre-emitting builtin leaves it unmarked and the vanilla
-            // cleanup runs instead.
-            return args
-                .first()
-                .is_some_and(|arg| count_identifier_occurrences(arg, name) == 1 && leftmost_compiled_read_is(arg, name));
+        ExprKind::Call { name: callee, args, .. } => {
+            return super::expression::call_compiles_args_once_in_order(callee)
+                && args
+                    .first()
+                    .is_some_and(|arg| count_identifier_occurrences(arg, name) == 1 && leftmost_compiled_read_is(arg, name));
         }
         ExprKind::Array { values, .. } => {
             return values

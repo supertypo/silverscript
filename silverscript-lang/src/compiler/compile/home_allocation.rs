@@ -386,8 +386,8 @@ fn collect_let_initializers<'i>(statements: &[Statement<'i>], map: &mut HashMap<
     }
 }
 
-/// Remat eligibility: the lowered initializer is a literal-foldable
-/// expression with no binding reads and no this.bytecodeSize dependence (a
+/// Remat eligibility: the lowered initializer is a literal or constant that
+/// cannot fail at run time, with no binding reads and no this.bytecodeSize dependence (a
 /// size-dependent push width would move across fixpoint iterations).
 fn let_initializer_is_pushable<'i>(expr: &Expr<'i>, constants: &HashMap<String, Expr<'i>>) -> bool {
     !expr_uses_bytecode_size(expr) && expr_is_pushable(expr, constants, &mut HashSet::new())
@@ -410,10 +410,10 @@ fn expr_is_pushable<'i>(expr: &Expr<'i>, constants: &HashMap<String, Expr<'i>>, 
                     pushable
                 })
         }
-        ExprKind::Unary { expr, .. } => expr_is_pushable(expr, constants, visiting),
-        ExprKind::Binary { left, right, .. } => {
-            expr_is_pushable(left, constants, visiting) && expr_is_pushable(right, constants, visiting)
-        }
+        // A remat moves the initializer to each read, so one that can fail at run time would skip
+        // the failure on paths that never read it. Arithmetic is therefore never pushable.
+        ExprKind::Unary { op: UnaryOp::Neg, expr } => matches!(expr.kind, ExprKind::Int(value) if value != i64::MIN),
+        ExprKind::Unary { op: UnaryOp::Not, expr } => matches!(expr.kind, ExprKind::Bool(_)),
         ExprKind::Array { values, .. } => values.iter().all(|value| expr_is_pushable(value, constants, visiting)),
         _ => false,
     }
@@ -463,7 +463,7 @@ pub(super) fn plan_home_allocation<'i>(
 
         // Planning pass: vanilla emission with the layout target applied.
         let handle: LayoutRecorderHandle = Rc::default();
-        compile_entrypoint_function(
+        let (_, bytecode_without) = compile_entrypoint_function(
             function,
             &lowered_contract.params,
             &lowered_contract.fields,
@@ -512,7 +512,8 @@ pub(super) fn plan_home_allocation<'i>(
                     verify: Some(verify_handle.clone()),
                 },
             );
-            let compiled_ok = verify_result.is_ok();
+            // Homes ship only when the entry gets strictly shorter.
+            let compiled_ok = matches!(&verify_result, Ok((_, bytecode_with)) if bytecode_with.len() < bytecode_without.len());
             let kinds = tape_kinds(&verify_handle);
             let tapes_ok = kinds == candidate.expectation;
             if (!compiled_ok || !tapes_ok) && std::env::var("SILVERSCRIPT_DEBUG_HOME_STATS").is_ok() {
@@ -620,7 +621,7 @@ mod tests {
     }
 
     #[test]
-    fn pushable_initializers_exclude_reads_and_bytecode_size() {
+    fn pushable_initializers_exclude_reads_arithmetic_and_bytecode_size() {
         let mut constants = HashMap::new();
         constants.insert("SEVEN".to_string(), Expr::int(7));
         assert!(let_initializer_is_pushable(&Expr::int(7), &constants));
@@ -629,7 +630,9 @@ mod tests {
             ExprKind::Binary { op: BinaryOp::Add, left: Box::new(Expr::int(1)), right: Box::new(Expr::int(2)) },
             span::Span::default(),
         );
-        assert!(let_initializer_is_pushable(&sum, &constants));
+        assert!(!let_initializer_is_pushable(&sum, &constants), "arithmetic can fail at run time");
+        let negative = Expr::new(ExprKind::Unary { op: UnaryOp::Neg, expr: Box::new(Expr::int(7)) }, span::Span::default());
+        assert!(let_initializer_is_pushable(&negative, &constants));
         assert!(!let_initializer_is_pushable(&Expr::identifier("some_binding".to_string()), &constants));
         let size = Expr::new(ExprKind::Introspection(IntrospectionKind::ThisBytecodeSize), span::Span::default());
         assert!(!let_initializer_is_pushable(&size, &constants));
