@@ -11,6 +11,11 @@ pub(crate) use crate::checked_arithmetic::{checked_add, checked_div, checked_mul
 use crate::debug_info::{DebugInfo, DebugNamedValue};
 pub use crate::errors::{CompilerError, ErrorSpan};
 use crate::span;
+/// A switch that changes emitted bytecode, so it is read only in a build with `debug-switches`.
+pub(crate) fn debug_switch(name: &str) -> bool {
+    cfg!(feature = "debug-switches") && std::env::var(name).is_ok()
+}
+
 mod abi;
 mod array_append;
 mod builtin_types;

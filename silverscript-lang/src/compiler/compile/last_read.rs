@@ -255,7 +255,7 @@ pub(super) fn plan_last_read_consumption<'i>(
     let state_start = if state_push_bytecode.is_empty() { 0 } else { 1 };
     let state_end = checked_add(state_start, state_push_bytecode.len())?;
 
-    let fault = std::env::var("SILVERSCRIPT_DEBUG_FAULT_LAST_READ_PLAN_MISMATCH").is_ok();
+    let fault = crate::compiler::debug_switch("SILVERSCRIPT_DEBUG_FAULT_LAST_READ_PLAN_MISMATCH");
     let stats = std::env::var("SILVERSCRIPT_DEBUG_LAST_READ_STATS").is_ok();
 
     let mut dry_recorder = DebugRecorder::new(CompileOptions::default(), lowered_contract)?;

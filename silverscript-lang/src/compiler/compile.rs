@@ -118,7 +118,7 @@ pub(super) fn compile_contract_impl<'i>(
     // under SILVERSCRIPT_DEBUG_FORCE_HOMES for debug-info tests.
     let layout_order_plans =
         plan_entry_layouts(&lowered_contract, &lowered_constants, bytecode_size, &structs, &struct_array_param_groups)?;
-    let entry_layout_plans = if options.record_debug_infos && std::env::var("SILVERSCRIPT_DEBUG_FORCE_HOMES").is_err() {
+    let entry_layout_plans = if options.record_debug_infos && !crate::compiler::debug_switch("SILVERSCRIPT_DEBUG_FORCE_HOMES") {
         layout_order_plans
             .into_iter()
             .map(|(name, plan)| (name, EntryLayoutPlan { target: plan.target, homes: None, last_read: None }))
