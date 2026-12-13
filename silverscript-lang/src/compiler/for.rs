@@ -241,7 +241,7 @@ impl<'a, 'i> ForLowerer<'a, 'i> {
 }
 
 /// Replaces the loop index by its value inside every arithmetic subexpression that becomes fully constant, so
-/// expression compilation folds it into one push. The index can be neither assigned nor redeclared in the body, so
+/// expression compilation folds it into one push. A body that assigns or redeclares the index is left alone, so
 /// each replaced read has exactly this value; reads elsewhere stay reads of the index binding.
 fn substitute_loop_index_in_constant_operations<'i>(
     body: &mut [Statement<'i>],
