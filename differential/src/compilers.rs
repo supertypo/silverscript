@@ -29,6 +29,9 @@ pub struct Compiled {
     pub abi: SilAbiArtifact,
     pub name: String,
     base: Option<silverscript_abi_base::SilAbiArtifact>,
+    /// Whether this workspace's compiler emitted the framing guard: its lowered contract reads
+    /// input state. `false` on the old side.
+    guarded: bool,
 }
 
 fn panic_message(payload: Box<dyn std::any::Any + Send>) -> String {
@@ -54,11 +57,27 @@ pub fn compile(side: Side, source: &str, ctor: &[ArtifactValue], allow_return: b
                 Compiled::new(side, abi, Some(base))
             }
             Side::New => {
-                let options =
-                    silverscript_lang::compiler::CompileOptions { allow_entrypoint_return: allow_return, record_debug_infos: false };
-                let abi = silverscript_lang::compiler::compile_to_sil_abi_artifact_with_options(source, ctor, options)
+                use silverscript_lang::compiler as c;
+                let options = c::CompileOptions { allow_entrypoint_return: allow_return, record_debug_infos: false };
+                // The steps of `compile_to_sil_abi_artifact_with_options`, kept apart to see the lowered contract.
+                let contract = silverscript_lang::ast::parse_contract_ast(source).map_err(|err| err.to_string())?;
+                if ctor.len() != contract.params.len() {
+                    // The compiler's own error, word for word.
+                    return c::compile_to_sil_abi_artifact_with_options(source, ctor, options)
+                        .map_err(|err| err.to_string())
+                        .and_then(|abi| Compiled::new(side, abi, None));
+                }
+                let args = ctor
+                    .iter()
+                    .zip(&contract.params)
+                    .map(|(value, param)| c::artifact_value_to_expr(value, &param.type_ref, &contract))
+                    .collect::<Result<Vec<_>, _>>()
                     .map_err(|err| err.to_string())?;
-                Compiled::new(side, abi, None)
+                let compiled = c::compile_contract(source, &args, options).map_err(|err| err.to_string())?;
+                let abi = c::sil_abi_artifact_from_compiled(&compiled, &args).map_err(|err| err.to_string())?;
+                let mut out = Compiled::new(side, abi, None)?;
+                out.guarded = reads_input_state(&compiled.ast);
+                Ok(out)
             }
         }
     }));
@@ -71,7 +90,7 @@ impl Compiled {
             return Err(format!("expected one contract, found {}", abi.contracts.len()));
         }
         let name = abi.contracts.keys().next().expect("one contract").clone();
-        Ok(Self { side, abi, name, base })
+        Ok(Self { side, abi, name, base, guarded: false })
     }
 
     pub fn contract(&self) -> &SilContractArtifact {
@@ -162,9 +181,21 @@ impl Compiled {
             .unwrap_or_default()
     }
 
-    /// Whether the script introspects another input's signature script, as every foreign state
-    /// read does, including the ones covenant declarations lower to.
+    /// Whether the script introspects another input's signature script. Every input state read
+    /// does, and so does a templated output state check, which the guard does not touch.
     pub fn reads_foreign_state(&self) -> bool {
         crate::script::opcodes(self.bytecode()).contains(&kaspa_txscript::opcodes::codes::OpTxInputScriptSigSubstr)
     }
+
+    /// Whether the framing guard is in this script, so that it may cost more than under 1.0.2.
+    pub fn guarded(&self) -> bool {
+        self.guarded
+    }
+}
+
+/// Whether a lowered contract reads input state, the one construct the framing guard is emitted for.
+/// Covenant declarations are lowered by then, so the reads they generate count.
+fn reads_input_state(ast: &silverscript_lang::ast::ContractAst<'_>) -> bool {
+    let json = serde_json::to_string(ast).expect("serialisable contract");
+    json.contains("\"name\":\"readInputState\"") || json.contains("\"name\":\"readInputStateWithTemplate\"")
 }

@@ -428,7 +428,7 @@ impl<'a> Harness<'a> {
         };
         report.compile = "ok".into();
         let (old_c, new_c) = (old_world.contract("self").unwrap(), new_world.contract("self").unwrap());
-        let exempt = old_c.reads_foreign_state();
+        let exempt = new_c.guarded();
         report.reads_foreign_state = exempt;
         report.old_bytes = old_c.bytecode().len();
         report.new_bytes = new_c.bytecode().len();

@@ -9,15 +9,6 @@
         }
       }
     },
-    "ast_format/l00254": {
-      "bytes": 235,
-      "seeds": {
-        "auto/__covenant_entrypoint_auth_spend/shape0": {
-          "units": 1638,
-          "peak_stack": 19
-        }
-      }
-    },
     "chess/chess_settle": {
       "bytes": 2356,
       "seeds": {}
@@ -31,19 +22,6 @@
         }
       }
     },
-    "compiler/l01748": {
-      "bytes": 132,
-      "seeds": {}
-    },
-    "compiler/l02629": {
-      "bytes": 103,
-      "seeds": {
-        "auto/__covenant_entrypoint_auth_step/shape0": {
-          "units": 864,
-          "peak_stack": 12
-        }
-      }
-    },
     "compiler/l02653": {
       "bytes": 525,
       "seeds": {
@@ -54,52 +32,6 @@
         "auto/__leader_rebalance/shape0": {
           "units": 7631,
           "peak_stack": 22
-        }
-      }
-    },
-    "compiler/l03105": {
-      "bytes": 242,
-      "seeds": {
-        "auto/__covenant_entrypoint_auth_step/shape0": {
-          "units": 2093,
-          "peak_stack": 25
-        }
-      }
-    },
-    "compiler/l03127": {
-      "bytes": 1824,
-      "seeds": {
-        "auto/__covenant_entrypoint_auth_auth_transition/shape0": {
-          "units": 11400,
-          "peak_stack": 17
-        },
-        "auto/__covenant_entrypoint_auth_auth_verification_multi/shape0": {
-          "units": 11549,
-          "peak_stack": 25
-        },
-        "auto/__covenant_entrypoint_auth_auth_verification_single/shape0": {
-          "units": 11640,
-          "peak_stack": 25
-        },
-        "auto/__covenant_entrypoint_auth_fanout_verification/shape0": {
-          "units": 11596,
-          "peak_stack": 23
-        },
-        "auto/__covenant_entrypoint_auth_inferred_auth/shape0": {
-          "units": 11580,
-          "peak_stack": 23
-        },
-        "auto/__covenant_entrypoint_auth_inferred_transition/shape0": {
-          "units": 11408,
-          "peak_stack": 17
-        },
-        "auto/__covenant_entrypoint_auth_singleton_terminate/shape0": {
-          "units": 11618,
-          "peak_stack": 25
-        },
-        "auto/__covenant_entrypoint_auth_singleton_transition/shape0": {
-          "units": 11412,
-          "peak_stack": 17
         }
       }
     },
@@ -121,78 +53,6 @@
         "auto/__leader_inferred_cov/shape0": {
           "units": 27397,
           "peak_stack": 28
-        }
-      }
-    },
-    "compiler/l03250": {
-      "bytes": 102,
-      "seeds": {
-        "auto/__covenant_entrypoint_auth_bump/shape0": {
-          "units": 854,
-          "peak_stack": 13
-        }
-      }
-    },
-    "compiler/l03337": {
-      "bytes": 154,
-      "seeds": {
-        "auto/__covenant_entrypoint_auth_step/shape0": {
-          "units": 1372,
-          "peak_stack": 17
-        }
-      }
-    },
-    "compiler/l07772": {
-      "bytes": 90,
-      "seeds": {
-        "auto/main/shape0": {
-          "units": 779,
-          "peak_stack": 9
-        }
-      }
-    },
-    "compiler/l07964": {
-      "bytes": 90,
-      "seeds": {
-        "auto/main/shape0": {
-          "units": 779,
-          "peak_stack": 9
-        }
-      }
-    },
-    "compiler/l07996": {
-      "bytes": 74,
-      "seeds": {
-        "auto/main/shape0": {
-          "units": 648,
-          "peak_stack": 8
-        }
-      }
-    },
-    "compiler/l08032": {
-      "bytes": 90,
-      "seeds": {
-        "auto/main/shape0": {
-          "units": 779,
-          "peak_stack": 9
-        }
-      }
-    },
-    "compiler/l08645": {
-      "bytes": 88,
-      "seeds": {
-        "auto/main/shape0": {
-          "units": 774,
-          "peak_stack": 8
-        }
-      }
-    },
-    "compiler/l08673": {
-      "bytes": 92,
-      "seeds": {
-        "auto/main/shape0": {
-          "units": 814,
-          "peak_stack": 10
         }
       }
     },
@@ -431,54 +291,6 @@
         }
       }
     },
-    "compiler/l09413": {
-      "bytes": 94,
-      "seeds": {
-        "auto/main/shape0": {
-          "units": 784,
-          "peak_stack": 7
-        },
-        "auto/noop/shape0": {
-          "units": 226,
-          "peak_stack": 4
-        }
-      }
-    },
-    "compiler/l09444": {
-      "bytes": 163,
-      "seeds": {
-        "auto/main/shape0": {
-          "units": 1388,
-          "peak_stack": 11
-        },
-        "auto/noop/shape0": {
-          "units": 364,
-          "peak_stack": 6
-        }
-      }
-    },
-    "compiler/l09486": {
-      "bytes": 178,
-      "seeds": {
-        "auto/main/shape0": {
-          "units": 1627,
-          "peak_stack": 13
-        }
-      }
-    },
-    "compiler/l09528": {
-      "bytes": 116,
-      "seeds": {
-        "auto/main/shape0": {
-          "units": 996,
-          "peak_stack": 7
-        },
-        "auto/noop/shape0": {
-          "units": 270,
-          "peak_stack": 4
-        }
-      }
-    },
     "compiler/l09758": {
       "bytes": 125,
       "seeds": {
@@ -518,61 +330,12 @@
       "bytes": 162,
       "seeds": {}
     },
-    "compiler/l10550": {
-      "bytes": 114,
-      "seeds": {
-        "auto/main/shape0": {
-          "units": 978,
-          "peak_stack": 11
-        }
-      }
-    },
-    "compiler/l10585": {
-      "bytes": 114,
-      "seeds": {
-        "auto/main/shape0": {
-          "units": 978,
-          "peak_stack": 11
-        }
-      }
-    },
-    "compiler/l12192": {
-      "bytes": 23,
-      "seeds": {}
-    },
     "compiler/l15075": {
       "bytes": 119,
       "seeds": {
         "auto/main/shape6": {
           "units": 280,
           "peak_stack": 6
-        }
-      }
-    },
-    "compiler/l17182": {
-      "bytes": 94,
-      "seeds": {
-        "auto/route/shape0": {
-          "units": 813,
-          "peak_stack": 9
-        }
-      }
-    },
-    "covenant_compiler/l00037": {
-      "bytes": 235,
-      "seeds": {
-        "auto/__covenant_entrypoint_auth_spend/shape0": {
-          "units": 1638,
-          "peak_stack": 19
-        }
-      }
-    },
-    "covenant_compiler/l00060": {
-      "bytes": 235,
-      "seeds": {
-        "auto/__covenant_entrypoint_auth_spend/shape0": {
-          "units": 1638,
-          "peak_stack": 19
         }
       }
     },
@@ -612,87 +375,6 @@
         "auto/__leader_transition_ok/shape0": {
           "units": 7161,
           "peak_stack": 22
-        }
-      }
-    },
-    "covenant_compiler/l00293": {
-      "bytes": 103,
-      "seeds": {
-        "auto/__covenant_entrypoint_auth_spend/shape0": {
-          "units": 826,
-          "peak_stack": 14
-        }
-      }
-    },
-    "covenant_compiler/l00312": {
-      "bytes": 235,
-      "seeds": {
-        "auto/__covenant_entrypoint_auth_split/shape0": {
-          "units": 1638,
-          "peak_stack": 19
-        }
-      }
-    },
-    "covenant_compiler/l00395": {
-      "bytes": 235,
-      "seeds": {
-        "auto/__covenant_entrypoint_auth_check/shape0": {
-          "units": 1638,
-          "peak_stack": 19
-        }
-      }
-    },
-    "covenant_compiler/l00412": {
-      "bytes": 102,
-      "seeds": {
-        "auto/__covenant_entrypoint_auth_roll/shape0": {
-          "units": 854,
-          "peak_stack": 13
-        }
-      }
-    },
-    "covenant_compiler/l00474": {
-      "bytes": 102,
-      "seeds": {
-        "auto/__covenant_entrypoint_auth_roll/shape0": {
-          "units": 854,
-          "peak_stack": 13
-        }
-      }
-    },
-    "covenant_compiler/l00491": {
-      "bytes": 102,
-      "seeds": {
-        "auto/__covenant_entrypoint_auth_roll/shape0": {
-          "units": 854,
-          "peak_stack": 13
-        }
-      }
-    },
-    "covenant_compiler/l00545": {
-      "bytes": 153,
-      "seeds": {
-        "auto/__covenant_entrypoint_auth_roll/shape0": {
-          "units": 1221,
-          "peak_stack": 18
-        }
-      }
-    },
-    "covenant_compiler/l00600": {
-      "bytes": 154,
-      "seeds": {
-        "auto/__covenant_entrypoint_auth_check/shape0": {
-          "units": 1219,
-          "peak_stack": 17
-        }
-      }
-    },
-    "covenant_compiler/l00649": {
-      "bytes": 388,
-      "seeds": {
-        "auto/__covenant_entrypoint_auth_spend/shape0": {
-          "units": 2626,
-          "peak_stack": 19
         }
       }
     },
@@ -756,43 +438,6 @@
         }
       }
     },
-    "covenant_declaration_ast/l00119": {
-      "bytes": 1824,
-      "seeds": {
-        "auto/__covenant_entrypoint_auth_auth_transition/shape0": {
-          "units": 11400,
-          "peak_stack": 17
-        },
-        "auto/__covenant_entrypoint_auth_auth_verification_multi/shape0": {
-          "units": 11549,
-          "peak_stack": 25
-        },
-        "auto/__covenant_entrypoint_auth_auth_verification_single/shape0": {
-          "units": 11640,
-          "peak_stack": 25
-        },
-        "auto/__covenant_entrypoint_auth_fanout_verification/shape0": {
-          "units": 11596,
-          "peak_stack": 23
-        },
-        "auto/__covenant_entrypoint_auth_inferred_auth/shape0": {
-          "units": 11580,
-          "peak_stack": 23
-        },
-        "auto/__covenant_entrypoint_auth_inferred_transition/shape0": {
-          "units": 11408,
-          "peak_stack": 17
-        },
-        "auto/__covenant_entrypoint_auth_singleton_terminate/shape0": {
-          "units": 11618,
-          "peak_stack": 25
-        },
-        "auto/__covenant_entrypoint_auth_singleton_transition/shape0": {
-          "units": 11412,
-          "peak_stack": 17
-        }
-      }
-    },
     "covenant_declaration_ast/l00216": {
       "bytes": 2089,
       "seeds": {
@@ -811,78 +456,6 @@
         "auto/__leader_inferred_cov/shape0": {
           "units": 27397,
           "peak_stack": 28
-        }
-      }
-    },
-    "covenant_declaration_ast/lowers_auth_groups_single": {
-      "bytes": 258,
-      "seeds": {
-        "auto/__covenant_entrypoint_auth_split/shape0": {
-          "units": 1915,
-          "peak_stack": 21
-        }
-      }
-    },
-    "covenant_declaration_ast/lowers_auth_groups_single_lowered": {
-      "bytes": 258,
-      "seeds": {
-        "auto/split/shape0": {
-          "units": 1915,
-          "peak_stack": 21
-        }
-      }
-    },
-    "covenant_declaration_ast/lowers_auth_transition_two_field_state": {
-      "bytes": 154,
-      "seeds": {
-        "auto/__covenant_entrypoint_auth_step/shape0": {
-          "units": 1372,
-          "peak_stack": 17
-        }
-      }
-    },
-    "covenant_declaration_ast/lowers_auth_transition_two_field_state_lowered": {
-      "bytes": 154,
-      "seeds": {
-        "auto/step/shape0": {
-          "units": 1372,
-          "peak_stack": 17
-        }
-      }
-    },
-    "covenant_declaration_ast/lowers_auth_verification_groups_multiple_two_field_state": {
-      "bytes": 356,
-      "seeds": {
-        "auto/__covenant_entrypoint_auth_step/shape0": {
-          "units": 2741,
-          "peak_stack": 25
-        }
-      }
-    },
-    "covenant_declaration_ast/lowers_auth_verification_groups_multiple_two_field_state_lowered": {
-      "bytes": 356,
-      "seeds": {
-        "auto/step/shape0": {
-          "units": 2741,
-          "peak_stack": 25
-        }
-      }
-    },
-    "covenant_declaration_ast/lowers_auth_verification_groups_single_two_field_state": {
-      "bytes": 367,
-      "seeds": {
-        "auto/__covenant_entrypoint_auth_step/shape0": {
-          "units": 2894,
-          "peak_stack": 25
-        }
-      }
-    },
-    "covenant_declaration_ast/lowers_auth_verification_groups_single_two_field_state_lowered": {
-      "bytes": 367,
-      "seeds": {
-        "auto/step/shape0": {
-          "units": 2894,
-          "peak_stack": 25
         }
       }
     },
@@ -1042,24 +615,6 @@
         }
       }
     },
-    "covenant_declaration_ast/lowers_dummy_state_auth_verification": {
-      "bytes": 235,
-      "seeds": {
-        "auto/__covenant_entrypoint_auth_check/shape0": {
-          "units": 1638,
-          "peak_stack": 19
-        }
-      }
-    },
-    "covenant_declaration_ast/lowers_dummy_state_auth_verification_lowered": {
-      "bytes": 235,
-      "seeds": {
-        "auto/check/shape0": {
-          "units": 1638,
-          "peak_stack": 19
-        }
-      }
-    },
     "covenant_declaration_ast/lowers_dummy_state_cov_verification": {
       "bytes": 518,
       "seeds": {
@@ -1086,33 +641,6 @@
         }
       }
     },
-    "covenant_declaration_ast/lowers_fanout_sugar_verification_two_field_state": {
-      "bytes": 352,
-      "seeds": {
-        "auto/__covenant_entrypoint_auth_step/shape0": {
-          "units": 2736,
-          "peak_stack": 23
-        }
-      }
-    },
-    "covenant_declaration_ast/lowers_fanout_sugar_verification_two_field_state_lowered": {
-      "bytes": 352,
-      "seeds": {
-        "auto/step/shape0": {
-          "units": 2736,
-          "peak_stack": 23
-        }
-      }
-    },
-    "covenant_declaration_ast/lowers_inferred_auth_verification_two_field_state": {
-      "bytes": 352,
-      "seeds": {
-        "auto/__covenant_entrypoint_auth_step/shape0": {
-          "units": 2736,
-          "peak_stack": 23
-        }
-      }
-    },
     "covenant_declaration_ast/lowers_inferred_cov_verification_two_field_state": {
       "bytes": 753,
       "seeds": {
@@ -1136,177 +664,6 @@
         "auto/leader_step/shape0": {
           "units": 11357,
           "peak_stack": 28
-        }
-      }
-    },
-    "covenant_declaration_ast/lowers_inferred_singleton_transition_two_field_state": {
-      "bytes": 154,
-      "seeds": {
-        "auto/__covenant_entrypoint_auth_step/shape0": {
-          "units": 1372,
-          "peak_stack": 17
-        }
-      }
-    },
-    "covenant_declaration_ast/lowers_inferred_singleton_transition_two_field_state_lowered": {
-      "bytes": 154,
-      "seeds": {
-        "auto/step/shape0": {
-          "units": 1372,
-          "peak_stack": 17
-        }
-      }
-    },
-    "covenant_declaration_ast/lowers_singleton_sugar_transition_termination_allowed_two_field_state": {
-      "bytes": 242,
-      "seeds": {
-        "auto/__covenant_entrypoint_auth_step/shape0": {
-          "units": 2093,
-          "peak_stack": 25
-        }
-      }
-    },
-    "covenant_declaration_ast/lowers_singleton_sugar_transition_termination_allowed_two_field_state_lowered": {
-      "bytes": 242,
-      "seeds": {
-        "auto/step/shape0": {
-          "units": 2093,
-          "peak_stack": 25
-        }
-      }
-    },
-    "covenant_declaration_ast/lowers_singleton_sugar_transition_two_field_state": {
-      "bytes": 154,
-      "seeds": {
-        "auto/__covenant_entrypoint_auth_step/shape0": {
-          "units": 1372,
-          "peak_stack": 17
-        }
-      }
-    },
-    "covenant_declaration_ast/lowers_singleton_sugar_verification_termination_allowed_to_state_array_validation": {
-      "bytes": 161,
-      "seeds": {
-        "auto/__covenant_entrypoint_auth_step/shape0": {
-          "units": 1272,
-          "peak_stack": 17
-        }
-      }
-    },
-    "covenant_declaration_ast/lowers_singleton_sugar_verification_termination_allowed_to_state_array_validation_lowered": {
-      "bytes": 161,
-      "seeds": {
-        "auto/step/shape0": {
-          "units": 1272,
-          "peak_stack": 17
-        }
-      }
-    },
-    "covenant_declaration_ast/lowers_singleton_sugar_verification_to_single_state_validation": {
-      "bytes": 105,
-      "seeds": {
-        "auto/__covenant_entrypoint_auth_step/shape6": {
-          "units": 877,
-          "peak_stack": 12
-        }
-      }
-    },
-    "covenant_declaration_ast/lowers_singleton_sugar_verification_to_single_state_validation_lowered": {
-      "bytes": 105,
-      "seeds": {
-        "auto/step/shape6": {
-          "units": 877,
-          "peak_stack": 12
-        }
-      }
-    },
-    "covenant_declaration_ast/lowers_singleton_transition_uses_returned_state_in_validation": {
-      "bytes": 102,
-      "seeds": {
-        "auto/__covenant_entrypoint_auth_bump/shape0": {
-          "units": 854,
-          "peak_stack": 13
-        }
-      }
-    },
-    "covenant_declaration_ast/lowers_singleton_transition_uses_returned_state_in_validation_lowered": {
-      "bytes": 102,
-      "seeds": {
-        "auto/bump/shape0": {
-          "units": 854,
-          "peak_stack": 13
-        }
-      }
-    },
-    "covenant_declaration_ast/lowers_singleton_transition_with_termination_allowed_to_array_cardinality_checks": {
-      "bytes": 153,
-      "seeds": {
-        "auto/__covenant_entrypoint_auth_bump_or_terminate/shape0": {
-          "units": 1221,
-          "peak_stack": 18
-        }
-      }
-    },
-    "covenant_declaration_ast/lowers_singleton_transition_with_termination_allowed_to_array_cardinality_checks_lowered": {
-      "bytes": 153,
-      "seeds": {
-        "auto/bump_or_terminate/shape0": {
-          "units": 1221,
-          "peak_stack": 18
-        }
-      }
-    },
-    "covenant_declaration_ast/lowers_termination_allowed_in_transition_non_singleton_mode": {
-      "bytes": 232,
-      "seeds": {
-        "auto/__covenant_entrypoint_auth_fanout/shape0": {
-          "units": 1697,
-          "peak_stack": 18
-        }
-      }
-    },
-    "covenant_declaration_ast/lowers_termination_allowed_in_transition_non_singleton_mode_lowered": {
-      "bytes": 232,
-      "seeds": {
-        "auto/fanout/shape0": {
-          "units": 1697,
-          "peak_stack": 18
-        }
-      }
-    },
-    "covenant_declaration_ast/lowers_transition_array_return_to_exact_output_count_match": {
-      "bytes": 232,
-      "seeds": {
-        "auto/__covenant_entrypoint_auth_fanout/shape0": {
-          "units": 1697,
-          "peak_stack": 18
-        }
-      }
-    },
-    "covenant_declaration_ast/lowers_transition_array_return_to_exact_output_count_match_lowered": {
-      "bytes": 232,
-      "seeds": {
-        "auto/fanout/shape0": {
-          "units": 1697,
-          "peak_stack": 18
-        }
-      }
-    },
-    "covenant_declaration_security/l00023": {
-      "bytes": 112,
-      "seeds": {
-        "auto/__covenant_entrypoint_auth_step/shape0": {
-          "units": 920,
-          "peak_stack": 12
-        }
-      }
-    },
-    "covenant_declaration_security/l00036": {
-      "bytes": 183,
-      "seeds": {
-        "auto/__covenant_entrypoint_auth_step/shape0": {
-          "units": 1482,
-          "peak_stack": 19
         }
       }
     },
@@ -1362,45 +719,6 @@
         }
       }
     },
-    "covenant_declaration_security/l00135": {
-      "bytes": 111,
-      "seeds": {
-        "auto/__covenant_entrypoint_auth_step/shape6": {
-          "units": 914,
-          "peak_stack": 12
-        }
-      }
-    },
-    "covenant_declaration_security/l00147": {
-      "bytes": 235,
-      "seeds": {
-        "auto/__covenant_entrypoint_auth_step/shape0": {
-          "units": 1716,
-          "peak_stack": 17
-        }
-      }
-    },
-    "dotk/dotk_deed": {
-      "bytes": 3196,
-      "seeds": {
-        "seed/activate": {
-          "units": 20770,
-          "peak_stack": 26
-        },
-        "seed/evict": {
-          "units": 6722,
-          "peak_stack": 9
-        },
-        "seed/release": {
-          "units": 107351,
-          "peak_stack": 18
-        },
-        "seed/transfer": {
-          "units": 120970,
-          "peak_stack": 25
-        }
-      }
-    },
     "dotk/dotk_gap": {
       "bytes": 6280,
       "seeds": {
@@ -1415,23 +733,6 @@
         "seed/split": {
           "units": 102019,
           "peak_stack": 30
-        }
-      }
-    },
-    "dotk/v2_dotk_deed": {
-      "bytes": 934,
-      "seeds": {
-        "seed/release": {
-          "units": 102823,
-          "peak_stack": 18
-        },
-        "seed/transfer": {
-          "units": 107394,
-          "peak_stack": 25
-        },
-        "seed/transfer-to-script-hash": {
-          "units": 107394,
-          "peak_stack": 25
         }
       }
     },
