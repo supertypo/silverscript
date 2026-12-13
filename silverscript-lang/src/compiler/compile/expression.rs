@@ -273,7 +273,21 @@ fn compile_identifier_expr<'i>(
     }
 
     if let Some(resolved_expr) = ctx.env.constants.get(name) {
-        compile_expr_with_context(ctx, resolved_expr, expected_type)?;
+        // A rematerialized let must push the value its definition would have pushed, so its
+        // initializer compiles with the let's declared type rather than the reader's: a `byte`
+        // initialized from `0` is 0x00, but an untyped `0` is the empty array.
+        let declared_type = if ctx.env.stack_bindings.is_remat(name) {
+            Some(
+                ctx.env
+                    .types
+                    .get(name)
+                    .cloned()
+                    .ok_or_else(|| CompilerError::Unsupported(format!("rematerialized binding '{name}' has no declared type")))?,
+            )
+        } else {
+            None
+        };
+        compile_expr_with_context(ctx, resolved_expr, declared_type.as_ref().or(expected_type))?;
         ctx.visiting.remove(name);
         return Ok(());
     }
