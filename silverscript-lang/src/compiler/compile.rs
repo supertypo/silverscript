@@ -39,7 +39,7 @@ use home_allocation::*;
 use last_read::*;
 use layout_planning::*;
 use state::*;
-pub(super) use state::{encoded_state_len_for_layout_field_types, encoded_type_chunk_size, read_input_state_field_expr_symbolic};
+pub(super) use state::{encoded_state_len_for_layout_field_types, encoded_type_chunk_size};
 use statement::*;
 
 fn script_builder() -> ScriptBuilder {

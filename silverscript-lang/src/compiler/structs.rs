@@ -1,6 +1,5 @@
 use std::collections::{HashMap, HashSet};
 
-use super::compile::read_input_state_field_expr_symbolic;
 use super::*;
 use crate::ast::{
     ArrayDim, ConstantAst, ContractAst, ContractFieldAst, Expr, ExprKind, FunctionAst, ParamAst, STATE_TYPE_NAME, Statement,

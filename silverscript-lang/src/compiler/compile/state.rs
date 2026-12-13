@@ -37,27 +37,6 @@ fn input_script_pubkey_expr<'i>(input_idx: &Expr<'i>) -> Expr<'i> {
     )
 }
 
-pub(in crate::compiler) fn read_input_state_field_expr_symbolic<'i>(
-    input_idx: &Expr<'i>,
-    field: &ContractFieldAst<'i>,
-    contract_fields: &[ContractFieldAst<'i>],
-    state_end: usize,
-    field_chunk_offset: usize,
-    contract_constants: &HashMap<String, Expr<'i>>,
-) -> Result<Expr<'i>, CompilerError> {
-    let state_start_offset = state_start_offset(state_end, contract_fields, contract_constants)?;
-    let bytecode_size_expr = Expr::new(ExprKind::Introspection(IntrospectionKind::ThisBytecodeSize), span::Span::default());
-    read_input_state_field_expr(
-        input_idx,
-        &field.type_ref,
-        Expr::int(state_start_offset as i64),
-        field_chunk_offset,
-        input_sigscript_base_expr(input_idx, bytecode_size_expr),
-        contract_constants,
-        "readInputState",
-    )
-}
-
 fn fixed_state_payload_len<'i>(type_ref: &TypeRef, contract_constants: &HashMap<String, Expr<'i>>) -> Result<usize, CompilerError> {
     fixed_type_size(type_ref, contract_constants)?
         .ok_or_else(|| CompilerError::Unsupported(format!("readInputState does not support field type {}", type_ref.type_name())))
@@ -90,15 +69,6 @@ pub(in crate::compiler) fn encoded_state_len_for_layout_field_types<'i>(
         let field_size = encoded_type_chunk_size(type_ref, contract_constants)?;
         checked_add(acc, field_size)
     })
-}
-
-pub(super) fn state_start_offset<'i>(
-    state_end: usize,
-    contract_fields: &[ContractFieldAst<'i>],
-    contract_constants: &HashMap<String, Expr<'i>>,
-) -> Result<usize, CompilerError> {
-    let total_state_len = encoded_state_len(contract_fields, contract_constants)?;
-    checked_sub(state_end, total_state_len)
 }
 
 pub(super) fn templated_input_bytecode_size_expr<'i>(
