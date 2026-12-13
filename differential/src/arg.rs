@@ -93,6 +93,26 @@ impl Arg {
         }
     }
 
+    /// Whether the resolved bytes can differ between the sides: signatures, and anything taken
+    /// from a compiled contract.
+    pub fn is_side_dependent(&self) -> bool {
+        match self {
+            Arg::Sig(_)
+            | Arg::EcdsaSig(_)
+            | Arg::TemplateHash(_)
+            | Arg::TemplatePrefix(_)
+            | Arg::TemplateSuffix(_)
+            | Arg::PrefixLen(_)
+            | Arg::SuffixLen(_)
+            | Arg::Spk(_) => true,
+            Arg::Array(items) | Arg::Blake2b(items) | Arg::Blake3(items) | Arg::Concat(items) => {
+                items.iter().any(Arg::is_side_dependent)
+            }
+            Arg::Object(fields) => fields.values().any(Arg::is_side_dependent),
+            _ => false,
+        }
+    }
+
     /// Resolves against one side's compiled contracts. Without a signer, signatures are 65 zero bytes.
     pub fn resolve(&self, world: &World, signer: Option<&dyn Signer>) -> Result<ArtifactValue, String> {
         let contract = |alias: &str| world.contract(alias);

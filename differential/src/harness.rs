@@ -221,8 +221,8 @@ impl<'a> Harness<'a> {
                 return CaseResult { class, runs: None, concrete: None };
             }
         };
-        let signed = scn.inputs[scn.subject].unlock_args().is_some_and(|args| args.iter().any(Arg::contains_signature));
-        if !signed && let Some(detail) = argument_divergence(&old_case, &new_case) {
+        let side_dependent = scn.inputs[scn.subject].unlock_args().is_some_and(|args| args.iter().any(Arg::is_side_dependent));
+        if !side_dependent && let Some(detail) = argument_divergence(&old_case, &new_case) {
             return CaseResult { class: Class::Mismatch(detail), runs: None, concrete: Some((old_case, new_case)) };
         }
         let old = execute(&old_case, false);
@@ -245,6 +245,7 @@ impl<'a> Harness<'a> {
             (Verdict::Resource(_), _) => Class::Resource,
             (Verdict::Reject(_), Verdict::Reject(_)) => Class::Reject,
             (Verdict::Reject(_), Verdict::Accept) => Class::Mismatch("new accepts what old rejects".into()),
+            (Verdict::Accept, Verdict::Reject(_)) if self.self_sized(scn) && self.accepts_once_completed_by_new(scn) => Class::Accept,
             (Verdict::Accept, Verdict::Reject(_)) => match guard::classify(scn, [&old_world, &new_world], [&old_case, &new_case]) {
                 Ok(()) => Class::Sanctioned,
                 Err(why) => Class::Mismatch(format!("new rejects what old accepts; not the framing guard: {why}")),
@@ -254,10 +255,39 @@ impl<'a> Harness<'a> {
         CaseResult { class, runs: Some((old, new)), concrete: Some((old_case, new_case)) }
     }
 
+    /// A contract that reads its own size takes arguments that only one side's script satisfies.
+    fn self_sized(&self, scn: &Scenario) -> bool {
+        scn.contracts.iter().any(|(_, c)| self.corpus.get(&c.source).is_ok_and(|e| e.source.contains("this.bytecodeSize")))
+    }
+
+    /// Completes the scenario against the new script, which must then accept at no greater cost
+    /// than the old one did.
+    fn accepts_once_completed_by_new(&mut self, scn: &Scenario) -> bool {
+        let next = self.complete_on(Side::New, scn.clone(), 3);
+        if format!("{next:?}") == format!("{scn:?}") {
+            return false;
+        }
+        let Ok(world) = World::build(Side::New, self.corpus, &next.contracts, &mut self.cache) else {
+            return false;
+        };
+        let Ok(old_world) = World::build(Side::Old, self.corpus, &scn.contracts, &mut self.cache) else {
+            return false;
+        };
+        let (Ok(new_case), Ok(old_case)) = (concretize(&next, &world), concretize(scn, &old_world)) else {
+            return false;
+        };
+        let (new, old) = (execute(&new_case, false), execute(&old_case, false));
+        new.verdict.is_accept() && new.units <= old.units && new.peak_stack <= old.peak_stack
+    }
+
     /// Lets the old script complete covenant outputs it expects, a few rounds at most.
-    fn complete(&mut self, mut scn: Scenario, rounds: usize) -> Scenario {
+    fn complete(&mut self, scn: Scenario, rounds: usize) -> Scenario {
+        self.complete_on(Side::Old, scn, rounds)
+    }
+
+    fn complete_on(&mut self, side: Side, mut scn: Scenario, rounds: usize) -> Scenario {
         for _ in 0..rounds {
-            let Ok(world) = World::build(Side::Old, self.corpus, &scn.contracts, &mut self.cache) else {
+            let Ok(world) = World::build(side, self.corpus, &scn.contracts, &mut self.cache) else {
                 return scn;
             };
             let Ok(case) = concretize(&scn, &world) else {
@@ -550,7 +580,7 @@ fn is_guard_refusal(old: &World, new_err: &str) -> bool {
     new_err.ends_with(GUARD_REFUSAL) && old.contract("self").is_ok_and(|c| c.reads_foreign_state())
 }
 
-/// The two encodings of the same arguments must be byte-identical: both ABI crates are 1.0.2.
+/// The two encodings of side-independent arguments must be byte-identical: both ABI crates are 1.0.2.
 fn argument_divergence(old: &Concrete, new: &Concrete) -> Option<String> {
     let strip = |case: &Concrete| -> Vec<u8> {
         let script = &case.tx.inputs[case.subject].signature_script;
