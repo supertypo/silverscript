@@ -32,6 +32,8 @@ pub struct Compiled {
     /// Whether this workspace's compiler emitted the framing guard: its lowered contract reads
     /// input state. `false` on the old side.
     guarded: bool,
+    /// The constructor arguments it was compiled with.
+    pub ctor: Vec<ArtifactValue>,
 }
 
 fn panic_message(payload: Box<dyn std::any::Any + Send>) -> String {
@@ -43,14 +45,23 @@ fn panic_message(payload: Box<dyn std::any::Any + Send>) -> String {
 }
 
 pub fn compile(side: Side, source: &str, ctor: &[ArtifactValue], allow_return: bool) -> Result<Compiled, String> {
+    compile_with_debug(side, source, ctor, allow_return, false)
+}
+
+/// [`compile`], with debug recording on or off. Debug recording must not change the script.
+pub fn compile_with_debug(
+    side: Side,
+    source: &str,
+    ctor: &[ArtifactValue],
+    allow_return: bool,
+    record_debug_infos: bool,
+) -> Result<Compiled, String> {
     let outcome = catch_unwind(AssertUnwindSafe(|| -> Result<Compiled, String> {
         match side {
             Side::Old => {
                 let args: Vec<silverscript_abi_base::ArtifactValue> = convert(&ctor.to_vec())?;
-                let options = silverscript_lang_base::compiler::CompileOptions {
-                    allow_entrypoint_return: allow_return,
-                    record_debug_infos: false,
-                };
+                let options =
+                    silverscript_lang_base::compiler::CompileOptions { allow_entrypoint_return: allow_return, record_debug_infos };
                 let base = silverscript_lang_base::compiler::compile_to_sil_abi_artifact_with_options(source, &args, options)
                     .map_err(|err| err.to_string())?;
                 let abi: SilAbiArtifact = convert(&base)?;
@@ -58,7 +69,7 @@ pub fn compile(side: Side, source: &str, ctor: &[ArtifactValue], allow_return: b
             }
             Side::New => {
                 use silverscript_lang::compiler as c;
-                let options = c::CompileOptions { allow_entrypoint_return: allow_return, record_debug_infos: false };
+                let options = c::CompileOptions { allow_entrypoint_return: allow_return, record_debug_infos };
                 // The steps of `compile_to_sil_abi_artifact_with_options`, kept apart to see the lowered contract.
                 let contract = silverscript_lang::ast::parse_contract_ast(source).map_err(|err| err.to_string())?;
                 if ctor.len() != contract.params.len() {
@@ -81,7 +92,9 @@ pub fn compile(side: Side, source: &str, ctor: &[ArtifactValue], allow_return: b
             }
         }
     }));
-    outcome.unwrap_or_else(|payload| Err(format!("compiler panicked: {}", panic_message(payload))))
+    let mut compiled = outcome.unwrap_or_else(|payload| Err(format!("compiler panicked: {}", panic_message(payload))))?;
+    compiled.ctor = ctor.to_vec();
+    Ok(compiled)
 }
 
 impl Compiled {
@@ -90,7 +103,7 @@ impl Compiled {
             return Err(format!("expected one contract, found {}", abi.contracts.len()));
         }
         let name = abi.contracts.keys().next().expect("one contract").clone();
-        Ok(Self { side, abi, name, base, guarded: false })
+        Ok(Self { side, abi, name, base, guarded: false, ctor: Vec::new() })
     }
 
     pub fn contract(&self) -> &SilContractArtifact {
