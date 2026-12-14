@@ -15,7 +15,9 @@ branch, and `silverscript-fork` merges them in this order.
 4. `stack-slot-allocation`. The stack-slot allocation of upstream pull request #268, in four
    passes: consume-on-rebind, commutative operand scheduling, the entry layout reorder, and
    alt-stack homes with let rematerialization and consume-on-last-read. A replay verifies each
-   plan. The plain path emits the entry unless the plan makes it strictly shorter.
+   plan. The plain path emits the entry unless the plan makes it strictly shorter. Debug
+   recording keeps every pass, and the debugger shows a value that a pass consumed as
+   unavailable.
 5. `const-fold`. Integer arithmetic over literals and integer constants folds to one push,
    unrolled loop indices included. An operation that fails in the VM, such as an overflow or a
    division by zero, stays a run-time operation.
@@ -23,8 +25,10 @@ branch, and `silverscript-fork` merges them in this order.
 7. `byte-array-length-check`. A dynamic array parameter of one-byte elements skips the
    `size % 1 == 0` shape check, which always holds.
 
-The language, the ABI artifact and the debug maps are unchanged. The compiler emits different
-bytes, so a template compiled here has a different template hash than one compiled upstream.
+The language and the ABI artifact are unchanged. As in 1.0.2, debug recording never changes the
+script, so the debug maps describe the deployed bytes. The debug info gains optional fields: a
+binding id per stack slot and the stack layout of each step. The compiler emits different bytes,
+so a template compiled here has a different template hash than one compiled upstream.
 
 ## The contract with upstream
 
