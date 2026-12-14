@@ -127,6 +127,9 @@ pub struct DebugVariableUpdate<'i> {
     pub stack_binding: Option<DebugStackBinding>,
     #[serde(default)]
     pub structured_leaf_bindings: Option<Vec<DebugLeafBinding>>,
+    /// The value lives in no slot, as a rematerialized let does: a debugger shows it as unavailable.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub optimized_out: bool,
     /// Pre-resolved expression for debugger shadow evaluation.
     /// Identifiers may include inline synthetic placeholders (`__arg_*`).
     pub expr: Expr<'i>,

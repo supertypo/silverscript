@@ -746,7 +746,9 @@ impl<'a, 'i> DebugSession<'a, 'i> {
 
         let view = self.slot_view();
         for (name, (sequence, update)) in &mut latest_by_name {
-            if !self.update_is_unlocatable(update, &view) {
+            // With recorded layouts an earlier update of the same binding is located alike, and
+            // one of another binding shows a value the name no longer has.
+            if matches!(view, SlotView::Located { .. }) || !self.update_is_unlocatable(update, &view) {
                 continue;
             }
             if let Some(fallback) = self.find_latest_resolvable_update(name, *sequence, context, &view) {
@@ -882,6 +884,7 @@ impl<'a, 'i> DebugSession<'a, 'i> {
                 _ => None,
             };
             let source = match (&update.structured_leaf_bindings, update.stack_binding.as_ref()) {
+                _ if update.optimized_out => ScopeValueSource::Unavailable { message: VALUE_GONE.to_string() },
                 (Some(leaf_bindings), _) if has_runtime_structured_leaf_bindings => {
                     ScopeValueSource::StructuredBinding { base_name: name.clone(), leaf_bindings: leaf_bindings.clone() }
                 }
@@ -2638,6 +2641,7 @@ mod tests {
             name: "x".to_string(),
             type_name: "int".to_string(),
             stack_binding: None,
+            optimized_out: false,
             expr: Expr::new(
                 ExprKind::Binary { op: BinaryOp::Add, left: Box::new(Expr::identifier("a")), right: Box::new(Expr::identifier("b")) },
                 span::Span::default(),
@@ -2685,6 +2689,7 @@ mod tests {
                         name: "x".to_string(),
                         type_name: "int".to_string(),
                         stack_binding: None,
+                        optimized_out: false,
                         expr: Expr::identifier("a"),
                         structured_leaf_bindings: None,
                     }],
@@ -2744,6 +2749,7 @@ mod tests {
                     name: "x".to_string(),
                     type_name: "int".to_string(),
                     stack_binding: None,
+                    optimized_out: false,
                     expr: Expr::identifier("missing"),
                     structured_leaf_bindings: None,
                 }],
@@ -2783,6 +2789,7 @@ mod tests {
                         name: "__arg_f_0".to_string(),
                         type_name: "int".to_string(),
                         stack_binding: None,
+                        optimized_out: false,
                         expr: Expr::identifier("a"),
                         structured_leaf_bindings: None,
                     },
@@ -2790,6 +2797,7 @@ mod tests {
                         name: "x".to_string(),
                         type_name: "int".to_string(),
                         stack_binding: None,
+                        optimized_out: false,
                         expr: Expr::new(
                             ExprKind::Binary {
                                 op: BinaryOp::Add,
@@ -2889,6 +2897,7 @@ mod tests {
                         name: "__arg_outer_0".to_string(),
                         type_name: "int".to_string(),
                         stack_binding: None,
+                        optimized_out: false,
                         expr: Expr::identifier("a"),
                         structured_leaf_bindings: None,
                     },
@@ -2896,6 +2905,7 @@ mod tests {
                         name: "__arg_inner_0".to_string(),
                         type_name: "int".to_string(),
                         stack_binding: None,
+                        optimized_out: false,
                         expr: Expr::identifier("__arg_outer_0"),
                         structured_leaf_bindings: None,
                     },
@@ -2903,6 +2913,7 @@ mod tests {
                         name: "x".to_string(),
                         type_name: "int".to_string(),
                         stack_binding: None,
+                        optimized_out: false,
                         expr: Expr::new(
                             ExprKind::Binary {
                                 op: BinaryOp::Add,
@@ -2950,6 +2961,7 @@ mod tests {
                         name: "x".to_string(),
                         type_name: "int".to_string(),
                         stack_binding: Some(DebugStackBinding { from_top: 0, stack_height: None, on_alt: false, binding: None }),
+                        optimized_out: false,
                         expr: Expr::identifier("missing"),
                         structured_leaf_bindings: None,
                     }],
@@ -3002,6 +3014,7 @@ mod tests {
                         name: "x".to_string(),
                         type_name: "int".to_string(),
                         stack_binding: Some(DebugStackBinding { from_top: 0, stack_height: None, on_alt: false, binding: None }),
+                        optimized_out: false,
                         expr: Expr::identifier("missing"),
                         structured_leaf_bindings: None,
                     }],

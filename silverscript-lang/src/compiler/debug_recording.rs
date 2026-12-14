@@ -166,6 +166,7 @@ impl<'i> DebugRecorder<'i> {
             type_name,
             stack_binding: None,
             structured_leaf_bindings,
+            optimized_out: false,
             expr: rewritten_expr,
         });
     }
@@ -705,6 +706,7 @@ fn merge_debug_variable_updates<'i>(target: &mut Vec<DebugVariableUpdate<'i>>, u
             existing.type_name = update.type_name.clone();
             existing.expr = update.expr.clone();
             existing.stack_binding = update.stack_binding.clone();
+            existing.optimized_out = update.optimized_out;
             match (&mut existing.structured_leaf_bindings, update.structured_leaf_bindings) {
                 (Some(existing_leaves), Some(update_leaves)) => {
                     for leaf in update_leaves {
@@ -755,14 +757,17 @@ fn build_runtime_debug_update<'i>(
                 type_name: spec.leaf_type_name.clone(),
                 stack_binding: stack_binding.clone(),
             }]),
+            optimized_out: false,
             expr: Expr::identifier(spec.visible_base_name.clone()),
         });
     }
+    let optimized_out = stack_binding.is_none() && after_stack_bindings.is_remat(lowered_name);
     Some(DebugVariableUpdate {
         name: recorder.visible_name(lowered_name),
         type_name,
         stack_binding,
         structured_leaf_bindings: None,
+        optimized_out,
         expr: recorder.rewrite_debug_expr(expr),
     })
 }
@@ -826,6 +831,7 @@ fn build_structured_root_debug_update<'i>(
         type_name: first_spec.base_type_name.clone(),
         stack_binding: None,
         structured_leaf_bindings: Some(leaf_bindings),
+        optimized_out: false,
         expr: recorder.rewrite_debug_expr(expr),
     })
 }

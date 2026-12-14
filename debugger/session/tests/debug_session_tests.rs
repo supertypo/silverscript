@@ -721,7 +721,7 @@ fn debug_session_eval_inside_inline_callee_uses_visible_bindings() -> Result<(),
 contract InlineEval() {
     function add1(int x) : (int) {
         int y = x + 1;
-        require(y > 0);
+        require(y > x);
         return(y);
     }
 
@@ -846,11 +846,13 @@ contract AltHomes() {
         while session.current_span().ok_or("missing span")?.line != 9 {
             session.step_over()?.ok_or("expected to reach line 9")?;
         }
-        // `w` is parked on the alternate stack and `k` has no slot at all.
-        for (name, value) in [("w", "6"), ("p", "2"), ("q", "4"), ("k", "7"), ("a", "1")] {
+        // `w` is parked on the alternate stack. `k` has no slot at all, so it is unavailable.
+        for (name, value) in [("w", "6"), ("p", "2"), ("q", "4"), ("a", "1")] {
             let variable = session.variable_by_name(name)?;
             assert_eq!(format_value(&variable.type_name, &variable.value), value, "{name}");
         }
+        assert_unavailable(&session.variable_by_name("k")?);
+        assert!(session.evaluate_expression("k").is_err(), "a rematerialized let must not evaluate");
 
         session.step_over()?.ok_or("expected to reach line 10")?;
         // The require was the last read of `w`, `p` and `q`.
@@ -861,7 +863,7 @@ contract AltHomes() {
         while session.current_span().ok_or("missing span")?.line != 13 {
             session.step_over()?.ok_or("expected to reach line 13")?;
         }
-        for (name, value) in [("x", "6"), ("r", "2"), ("s", "3"), ("k", "7")] {
+        for (name, value) in [("x", "6"), ("r", "2"), ("s", "3")] {
             let variable = session.variable_by_name(name)?;
             assert_eq!(format_value(&variable.type_name, &variable.value), value, "{name}");
         }
