@@ -360,6 +360,11 @@ impl StackBindings {
         Some((alt.len() - 1 - index) as i64)
     }
 
+    /// Parked bindings, alternate-stack top first.
+    pub(crate) fn alt_order(&self) -> Vec<String> {
+        self.alt.borrow().iter().rev().map(|slot| slot.name.clone()).collect()
+    }
+
     /// Number of bindings parked on the alternate stack right now.
     pub(crate) fn alt_len(&self) -> usize {
         self.alt.borrow().len()

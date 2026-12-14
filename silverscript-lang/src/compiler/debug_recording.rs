@@ -5,7 +5,7 @@ use crate::ast::{
 };
 use crate::debug_info::{
     DebugFunctionRange, DebugInfo, DebugInfoRecorder, DebugLeafBinding, DebugNamedValue, DebugParamBinding, DebugParamMapping,
-    DebugStackBinding, DebugStep, DebugVariableUpdate, SourceSpan, StepKind,
+    DebugStackBinding, DebugStep, DebugStepLayout, DebugVariableUpdate, SourceSpan, StepKind,
 };
 
 use super::stack_bindings::StackBindings;
@@ -333,7 +333,7 @@ impl<'i> DebugRecorder<'i> {
         stmt: &Statement<'i>,
         bytecode_start: usize,
         _before_types: &TypeMap,
-        _before_stack_bindings: &StackBindings,
+        before_stack_bindings: &StackBindings,
     ) {
         let Some(active) = self.active.as_mut() else {
             return;
@@ -342,6 +342,7 @@ impl<'i> DebugRecorder<'i> {
         active.flush_pending_statement_slots_from_depth(depth.saturating_add(1));
 
         let span = SourceSpan::from(stmt.span());
+        let layout = stack_layout(before_stack_bindings);
         let (slot, is_new_slot) = if let Some(pending) = active.take_pending_statement_slot(depth) {
             if pending.span == span {
                 let mut continued = pending;
@@ -349,15 +350,15 @@ impl<'i> DebugRecorder<'i> {
                 (continued, false)
             } else {
                 active.flush_statement_slot(pending);
-                (active.start_statement_slot(stmt, bytecode_start), true)
+                (active.start_statement_slot(stmt, bytecode_start, layout.clone()), true)
             }
         } else {
-            (active.start_statement_slot(stmt, bytecode_start), true)
+            (active.start_statement_slot(stmt, bytecode_start, layout.clone()), true)
         };
 
         if is_new_slot && let Some(entrypoint) = active.active_entrypoint_mut() {
-            entrypoint.emit_inline_call_resumes(slot.statement_index, bytecode_start);
-            entrypoint.emit_inline_call_enters(slot.statement_index, bytecode_start);
+            entrypoint.emit_inline_call_resumes(slot.statement_index, bytecode_start, Some(&layout));
+            entrypoint.emit_inline_call_enters(slot.statement_index, bytecode_start, &layout);
         }
         active.statement_debug_state_stack.push(slot);
     }
@@ -377,14 +378,17 @@ impl<'i> DebugRecorder<'i> {
             collect_variable_updates(self, stmt, &HashMap::new(), &StackBindings::default(), after_types, after_stack_bindings);
         let current_console_args = collect_console_args(self, stmt);
 
-        let Some((bytecode_start, statement_index, already_recorded, accumulated_updates, accumulated_console_args)) =
+        let Some((bytecode_start, statement_index, already_recorded, accumulated_updates, accumulated_console_args, layout)) =
             self.active.as_ref().and_then(|active| active.statement_debug_state_stack.last()).map(|state| {
+                let mut layout = state.layout.clone();
+                layout.holds_to_end = !state.rebinds && layout_survives(&layout, &stack_layout(after_stack_bindings));
                 (
                     state.bytecode_start,
                     state.statement_index,
                     state.source_step_recorded,
                     state.variable_updates.clone(),
                     state.console_args.clone(),
+                    layout,
                 )
             })
         else {
@@ -419,6 +423,7 @@ impl<'i> DebugRecorder<'i> {
             frame_id,
             variable_updates,
             console_args,
+            layout: Some(layout),
         });
     }
 
@@ -440,6 +445,8 @@ impl<'i> DebugRecorder<'i> {
             state.console_args.extend(current_console_args);
             state.bytecode_end = bytecode_end;
             state.records_source_step |= should_record_source_step(stmt);
+            state.rebinds |= matches!(stmt, Statement::Assign { .. });
+            state.end_layout = stack_layout(after_stack_bindings);
         }
 
         let Some(active) = self.active.as_mut() else {
@@ -462,7 +469,7 @@ impl<'i> DebugRecorder<'i> {
             return;
         };
         if let Some(entrypoint) = active.entrypoints.get_mut(index) {
-            entrypoint.emit_inline_call_resumes(entrypoint.next_statement_index, bytecode_len);
+            entrypoint.emit_inline_call_resumes(entrypoint.next_statement_index, bytecode_len, None);
             entrypoint.bytecode_len = bytecode_len;
         }
         active.active_function_name = None;
@@ -765,13 +772,24 @@ fn build_runtime_debug_update<'i>(
 /// unshifted alt position instead of a main-stack depth.
 fn debug_stack_binding_for(after_stack_bindings: &StackBindings, name: &str) -> Option<DebugStackBinding> {
     if let Some(from_top) = after_stack_bindings.alt_position(name) {
-        return Some(DebugStackBinding { from_top, stack_height: None, on_alt: true });
+        return Some(DebugStackBinding { from_top, stack_height: None, on_alt: true, binding: Some(name.to_string()) });
     }
     after_stack_bindings.depth(name).map(|from_top| DebugStackBinding {
         from_top,
         stack_height: Some(after_stack_bindings.len()),
         on_alt: false,
+        binding: Some(name.to_string()),
     })
+}
+
+fn stack_layout(bindings: &StackBindings) -> DebugStepLayout {
+    DebugStepLayout { stack: bindings.binding_order(), alt: bindings.alt_order(), holds_to_end: false }
+}
+
+/// Whether every slot of `start` is still in place, counted from the stack
+/// bottom, in `end`.
+fn layout_survives(start: &DebugStepLayout, end: &DebugStepLayout) -> bool {
+    end.stack.ends_with(&start.stack) && end.alt.ends_with(&start.alt)
 }
 
 fn build_structured_root_debug_update<'i>(
@@ -846,7 +864,12 @@ impl<'i> ActiveDebugRecorder<'i> {
         self.entrypoints.get_mut(index)
     }
 
-    fn start_statement_slot(&mut self, stmt: &Statement<'i>, bytecode_start: usize) -> StatementDebugState<'i> {
+    fn start_statement_slot(
+        &mut self,
+        stmt: &Statement<'i>,
+        bytecode_start: usize,
+        layout: DebugStepLayout,
+    ) -> StatementDebugState<'i> {
         let span = SourceSpan::from(stmt.span());
         let mut source_path = self.statement_debug_state_stack.iter().map(|state| state.span).collect::<Vec<_>>();
         source_path.push(span);
@@ -868,6 +891,9 @@ impl<'i> ActiveDebugRecorder<'i> {
             source_step_recorded: false,
             variable_updates: Vec::new(),
             console_args: Vec::new(),
+            end_layout: layout.clone(),
+            layout,
+            rebinds: false,
         }
     }
 
@@ -903,6 +929,8 @@ impl<'i> ActiveDebugRecorder<'i> {
 
         if !state.source_step_recorded && state.records_source_step {
             let (call_depth, frame_id) = entrypoint.current_frame_context(state.statement_index);
+            let mut layout = state.layout.clone();
+            layout.holds_to_end = !state.rebinds && layout_survives(&state.layout, &state.end_layout);
             entrypoint.record_step(DebugStep {
                 bytecode_start: state.bytecode_start,
                 bytecode_end: state.bytecode_end,
@@ -913,10 +941,11 @@ impl<'i> ActiveDebugRecorder<'i> {
                 frame_id,
                 variable_updates: state.variable_updates.clone(),
                 console_args: state.console_args.clone(),
+                layout: Some(layout),
             });
         }
 
-        entrypoint.emit_inline_call_exits(entrypoint.next_statement_index, state.bytecode_end);
+        entrypoint.emit_inline_call_exits(entrypoint.next_statement_index, state.bytecode_end, &state.end_layout);
     }
 
     fn reset_iteration(&mut self) {
@@ -944,6 +973,12 @@ struct StatementDebugState<'i> {
     source_step_recorded: bool,
     variable_updates: Vec<DebugVariableUpdate<'i>>,
     console_args: Vec<Expr<'i>>,
+    /// Slots at `bytecode_start`.
+    layout: DebugStepLayout,
+    /// Slots at `bytecode_end`.
+    end_layout: DebugStepLayout,
+    /// Whether an assignment rebound a binding, which moves its slot.
+    rebinds: bool,
 }
 
 #[derive(Debug)]
@@ -1010,7 +1045,7 @@ impl<'i> StagedEntrypointDebug<'i> {
         self.steps.push(step);
     }
 
-    fn emit_inline_call_enters(&mut self, statement_index: usize, bytecode_start: usize) {
+    fn emit_inline_call_enters(&mut self, statement_index: usize, bytecode_start: usize, layout: &DebugStepLayout) {
         let mut plans =
             self.frame_plans.iter().filter(|plan| plan.start_statement_index == statement_index).cloned().collect::<Vec<_>>();
         plans.sort_by_key(|plan| plan.frame_depth);
@@ -1026,11 +1061,12 @@ impl<'i> StagedEntrypointDebug<'i> {
                 frame_id: plan.frame_id,
                 variable_updates: plan.param_updates,
                 console_args: Vec::new(),
+                layout: Some(layout.clone()),
             });
         }
     }
 
-    fn emit_inline_call_exits(&mut self, statement_end_index: usize, bytecode_end: usize) {
+    fn emit_inline_call_exits(&mut self, statement_end_index: usize, bytecode_end: usize, layout: &DebugStepLayout) {
         let mut plans =
             self.frame_plans.iter().filter(|plan| plan.body_end_statement_index == statement_end_index).cloned().collect::<Vec<_>>();
         plans.sort_by_key(|plan| std::cmp::Reverse(plan.frame_depth));
@@ -1065,11 +1101,12 @@ impl<'i> StagedEntrypointDebug<'i> {
                 frame_id: parent_frame_id,
                 variable_updates,
                 console_args: Vec::new(),
+                layout: Some(layout.clone()),
             });
         }
     }
 
-    fn emit_inline_call_resumes(&mut self, statement_index: usize, bytecode_start: usize) {
+    fn emit_inline_call_resumes(&mut self, statement_index: usize, bytecode_start: usize, layout: Option<&DebugStepLayout>) {
         let mut plans =
             self.frame_plans.iter().filter(|plan| plan.resume_statement_index == statement_index).cloned().collect::<Vec<_>>();
         plans.sort_by_key(|plan| std::cmp::Reverse(plan.frame_depth));
@@ -1093,6 +1130,7 @@ impl<'i> StagedEntrypointDebug<'i> {
                 frame_id,
                 variable_updates,
                 console_args: Vec::new(),
+                layout: layout.cloned(),
             });
         }
     }
@@ -1306,27 +1344,32 @@ fn build_param_mappings<'i>(
     // Two passes: slots are built with their pre-park static indices, then
     // every stack-homed slot is shifted down by the parks that initially sat
     // above it (a park removes its slot from the main stack permanently).
+    let lowered_name = |name: String| function.params.iter().any(|param| param.name == name).then_some(name);
     let mut params = Vec::with_capacity(params_source.len() + contract_fields.len());
     let mut parked_static_indices = Vec::new();
     for (param, spec) in params_source.iter().zip(param_specs) {
         let binding = match spec {
-            ParamBindingSpec::Scalar => match next_param_ordinal(Some(&param.name)) {
-                Some(ordinal) => {
-                    parked_static_indices.push(next_stack_index());
-                    DebugParamBinding::SingleValue { stack_index: ordinal as i64, on_alt: true }
+            ParamBindingSpec::Scalar => {
+                let binding = lowered_name(param.name.clone());
+                match next_param_ordinal(Some(&param.name)) {
+                    Some(ordinal) => {
+                        parked_static_indices.push(next_stack_index());
+                        DebugParamBinding::SingleValue { stack_index: ordinal as i64, on_alt: true, binding }
+                    }
+                    None => DebugParamBinding::SingleValue { stack_index: next_stack_index(), on_alt: false, binding },
                 }
-                None => DebugParamBinding::SingleValue { stack_index: next_stack_index(), on_alt: false },
-            },
+            }
             ParamBindingSpec::Structured(leaf_specs) => DebugParamBinding::StructuredValue {
                 leaf_bindings: leaf_specs
                     .into_iter()
                     .map(|(field_path, type_name)| {
+                        let binding = lowered_name(flattened_struct_name(&param.name, &field_path));
                         let stack_binding = match next_param_ordinal(None) {
                             Some(ordinal) => {
                                 parked_static_indices.push(next_stack_index());
-                                DebugStackBinding { from_top: ordinal as i64, stack_height: None, on_alt: true }
+                                DebugStackBinding { from_top: ordinal as i64, stack_height: None, on_alt: true, binding }
                             }
-                            None => DebugStackBinding { from_top: next_stack_index(), stack_height: None, on_alt: false },
+                            None => DebugStackBinding { from_top: next_stack_index(), stack_height: None, on_alt: false, binding },
                         };
                         DebugLeafBinding { field_path, type_name, stack_binding: Some(stack_binding) }
                     })
@@ -1343,12 +1386,13 @@ fn build_param_mappings<'i>(
 
     for (index, field) in contract_fields.iter().enumerate() {
         let static_index = (field_count - 1 - index) as i64;
+        let binding = Some(field.name.clone());
         let binding = match field_ordinal(&field.name) {
             Some(ordinal) => {
                 parked_static_indices.push(static_index);
-                DebugParamBinding::SingleValue { stack_index: ordinal as i64, on_alt: true }
+                DebugParamBinding::SingleValue { stack_index: ordinal as i64, on_alt: true, binding }
             }
-            None => DebugParamBinding::SingleValue { stack_index: static_index, on_alt: false },
+            None => DebugParamBinding::SingleValue { stack_index: static_index, on_alt: false, binding },
         };
         params.push(DebugParamMapping {
             name: field.name.clone(),
@@ -1361,7 +1405,7 @@ fn build_param_mappings<'i>(
     let parks_above = |static_index: i64| parked_static_indices.iter().filter(|parked| **parked < static_index).count() as i64;
     for param in &mut params {
         match &mut param.binding {
-            DebugParamBinding::SingleValue { stack_index, on_alt } if !*on_alt => {
+            DebugParamBinding::SingleValue { stack_index, on_alt, .. } if !*on_alt => {
                 *stack_index -= parks_above(*stack_index);
             }
             DebugParamBinding::StructuredValue { leaf_bindings } => {
