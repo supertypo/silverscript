@@ -296,32 +296,18 @@ fn remat_operand_of_pair_collapse_keeps_homes() {
     assert!(run_entry(&bytecode, source, &[ArtifactValue::from(-2)]).is_err(), "rematerialized collapse site must still reject");
 }
 
-/// Homes-aware debug-info generation, exercised through the
-/// SILVERSCRIPT_DEBUG_FORCE_HOMES test hook: with homes applied under debug
-/// recording, parked entry bindings (including struct-flattened leaves)
-/// record alt ordinals while unparked slots stay on the main stack. The
-/// scalar-between-structured shape pins the lowered-slot cursor: a
-/// direct-name park must still consume its positional slot so later leaves
-/// cannot read a shifted ordinal.
-#[cfg(feature = "debug-switches")]
+/// Homes-aware debug-info generation: parked entry bindings (including
+/// struct-flattened leaves) record alt ordinals while unparked slots stay on
+/// the main stack. The scalar-between-structured shape pins the lowered-slot
+/// cursor: a direct-name park must still consume its positional slot so later
+/// leaves cannot read a shifted ordinal.
 #[test]
-fn forced_homes_under_debug_record_correct_param_slot_mappings() {
+fn debug_records_correct_param_slot_mappings_for_parked_entry_bindings() {
     let _guard = ENV_LOCK.lock().unwrap();
-    // SAFETY: guarded by ENV_LOCK so no other compile in this binary
-    // observes the faulted environment; compiles elsewhere in the process
-    // use default options, which the switch does not affect.
-    unsafe {
-        std::env::set_var("SILVERSCRIPT_DEBUG_FORCE_HOMES", "1");
-    }
-    let result = forced_homes_mapping_assertions();
-    unsafe {
-        std::env::remove_var("SILVERSCRIPT_DEBUG_FORCE_HOMES");
-    }
-    result.expect("mapping assertions hold");
+    param_slot_mapping_assertions().expect("mapping assertions hold");
 }
 
-#[cfg(feature = "debug-switches")]
-fn forced_homes_mapping_assertions() -> Result<(), String> {
+fn param_slot_mapping_assertions() -> Result<(), String> {
     let source = r#"
         contract MapProbe() {
             int amount = 1;
@@ -344,7 +330,7 @@ fn forced_homes_mapping_assertions() -> Result<(), String> {
     for param in debug_info.params.iter().filter(|param| param.function == "inspect") {
         let describe = |on_alt: bool, index: i64| format!("{}={}{}", param.name, if on_alt { "alt#" } else { "main#" }, index);
         match &param.binding {
-            silverscript_lang::debug_info::DebugParamBinding::SingleValue { stack_index, on_alt } => {
+            silverscript_lang::debug_info::DebugParamBinding::SingleValue { stack_index, on_alt, .. } => {
                 // `extra` (single-use scalar param) and the `amount` field
                 // park; nothing else in the scalar set does.
                 let expect_alt = param.name == "extra" || param.name == "amount";

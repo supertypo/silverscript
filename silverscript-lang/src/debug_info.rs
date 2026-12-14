@@ -127,6 +127,9 @@ pub struct DebugVariableUpdate<'i> {
     pub stack_binding: Option<DebugStackBinding>,
     #[serde(default)]
     pub structured_leaf_bindings: Option<Vec<DebugLeafBinding>>,
+    /// The value lives in no slot, as a rematerialized let does: a debugger shows it as unavailable.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub optimized_out: bool,
     /// Pre-resolved expression for debugger shadow evaluation.
     /// Identifiers may include inline synthetic placeholders (`__arg_*`).
     pub expr: Expr<'i>,
@@ -141,6 +144,9 @@ pub struct DebugStackBinding {
     /// then indexes the runtime astack instead of the main stack.
     #[serde(default)]
     pub on_alt: bool,
+    /// The compiler's name for the slot, as listed in `DebugStep::layout`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub binding: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
@@ -163,6 +169,9 @@ pub enum DebugParamBinding {
         stack_index: i64,
         #[serde(default)]
         on_alt: bool,
+        /// The compiler's name for the slot, as listed in `DebugStep::layout`.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        binding: Option<String>,
     },
     StructuredValue {
         leaf_bindings: Vec<DebugLeafBinding>,
@@ -211,6 +220,25 @@ pub struct DebugStep<'i> {
     pub variable_updates: Vec<DebugVariableUpdate<'i>>,
     #[serde(default)]
     pub console_args: Vec<Expr<'i>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub layout: Option<DebugStepLayout>,
+}
+
+/// The slots the compiler's bindings occupy when execution reaches a step's
+/// `bytecode_start`. A binding that is not listed has no slot there: its value
+/// was consumed, it was never materialized, or it is out of scope.
+#[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq, Eq)]
+pub struct DebugStepLayout {
+    /// The whole main stack, top first.
+    pub stack: Vec<String>,
+    /// The whole alternate stack, top first.
+    #[serde(default)]
+    pub alt: Vec<String>,
+    /// Until `bytecode_end`, every listed binding keeps its distance from the
+    /// bottom of its stack and only values above them come and go, except that
+    /// the top alternate-stack binding is absent while it is being copied.
+    #[serde(default)]
+    pub holds_to_end: bool,
 }
 
 impl<'i> DebugStep<'i> {

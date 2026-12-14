@@ -19,7 +19,7 @@ use silverscript_debug_artifact::{SilDebugArtifact, compile_contract};
 use silverscript_debugger_session::{
     covenant::resolve_covenant_call_target,
     format_value,
-    session::{DebugSession, DebugValue, ShadowTxContext},
+    session::{DebugSession, DebugValue, ShadowTxContext, Variable},
 };
 use silverscript_lang::ast::parse_contract_ast;
 use silverscript_lang::compiler::CompileOptions;
@@ -45,6 +45,10 @@ fn encode_entry_sig_script(
         panic!("expected exactly one contract");
     };
     encode_contract_entry_sig_script(&artifact.abi, contract_name, entry_name, args)
+}
+
+fn assert_unavailable(variable: &Variable) {
+    assert!(matches!(variable.value, DebugValue::Unknown(_)), "{} should be unavailable, got {:?}", variable.name, variable.value);
 }
 
 fn artifact_object(fields: impl IntoIterator<Item = (&'static str, ArtifactValue)>) -> ArtifactValue {
@@ -717,7 +721,7 @@ fn debug_session_eval_inside_inline_callee_uses_visible_bindings() -> Result<(),
 contract InlineEval() {
     function add1(int x) : (int) {
         int y = x + 1;
-        require(y > 0);
+        require(y > x);
         return(y);
     }
 
@@ -819,6 +823,57 @@ contract StepVisibility(int init_amount) {
 }
 
 #[test]
+fn debug_session_reads_parked_and_rematerialized_lets_and_hides_consumed_ones() -> Result<(), Box<dyn Error>> {
+    let source = r#"pragma silverscript ^0.1.0;
+
+contract AltHomes() {
+    entry spend(int a) {
+        int k = 7;
+        int w = a * 6;
+        int p = a + 1;
+        int q = a + 3;
+        require(w == p + q);
+        int x = a * 6;
+        int r = a + 1;
+        int s = a + 2;
+        require(x == r + s + a + k - 7);
+    }
+}
+"#;
+
+    with_session_for_source(source, vec![], "spend", vec![1.into()], |session| {
+        session.run_to_first_executed_statement()?;
+        while session.current_span().ok_or("missing span")?.line != 9 {
+            session.step_over()?.ok_or("expected to reach line 9")?;
+        }
+        // `w` is parked on the alternate stack. `k` has no slot at all, so it is unavailable.
+        for (name, value) in [("w", "6"), ("p", "2"), ("q", "4"), ("a", "1")] {
+            let variable = session.variable_by_name(name)?;
+            assert_eq!(format_value(&variable.type_name, &variable.value), value, "{name}");
+        }
+        assert_unavailable(&session.variable_by_name("k")?);
+        assert!(session.evaluate_expression("k").is_err(), "a rematerialized let must not evaluate");
+
+        session.step_over()?.ok_or("expected to reach line 10")?;
+        // The require was the last read of `w`, `p` and `q`.
+        for name in ["w", "p", "q"] {
+            assert_unavailable(&session.variable_by_name(name)?);
+        }
+
+        while session.current_span().ok_or("missing span")?.line != 13 {
+            session.step_over()?.ok_or("expected to reach line 13")?;
+        }
+        for (name, value) in [("x", "6"), ("r", "2"), ("s", "3")] {
+            let variable = session.variable_by_name(name)?;
+            assert_eq!(format_value(&variable.type_name, &variable.value), value, "{name}");
+        }
+        let (_, value) = session.evaluate_expression("x - r")?;
+        assert_eq!(format_value("int", &value), "4");
+        Ok(())
+    })
+}
+
+#[test]
 fn debug_session_keeps_shifted_runtime_bindings_correct_after_inline_call() -> Result<(), Box<dyn Error>> {
     let source = r#"pragma silverscript ^0.1.0;
 
@@ -862,14 +917,12 @@ contract ShiftedBindings() {
         let amount = session.variable_by_name("amount")?;
         assert_eq!(format_value(&amount.type_name, &amount.value), "11");
 
-        let delta = session.variable_by_name("delta")?;
-        assert_eq!(format_value(&delta.type_name, &delta.value), "3");
-
-        let values = session.variable_by_name("values")?;
-        assert_eq!(format_value(&values.type_name, &values.value), "[4, 5]");
-
-        let base = session.variable_by_name("base")?;
-        assert_eq!(format_value(&base.type_name, &base.value), "15");
+        // The call argument `base + delta` was the last read of `base` and
+        // `delta`, and `values[0]` the last read of `values`, so their slots
+        // were consumed there.
+        for name in ["delta", "values", "base"] {
+            assert_unavailable(&session.variable_by_name(name)?);
+        }
 
         let after = session.variable_by_name("after")?;
         assert_eq!(format_value(&after.type_name, &after.value), "20");
@@ -1584,8 +1637,8 @@ fn debug_session_t_sil_preserves_structured_locals_in_main_scope() -> Result<(),
         let span = session.current_span().ok_or("missing breakpoint span at line 80")?;
         assert_eq!(span.line, 80, "expected to stop at line 80");
 
-        let start = session.variable_by_name("start")?;
-        assert_eq!(format_value(&start.type_name, &start.value), "{left: 2, right: 5}");
+        // `Pair alias = start;` was the last read of `start`, which consumed its slots.
+        assert_unavailable(&session.variable_by_name("start")?);
 
         let alias = session.variable_by_name("alias")?;
         assert_eq!(format_value(&alias.type_name, &alias.value), "{left: 2, right: 5}");
@@ -1593,9 +1646,7 @@ fn debug_session_t_sil_preserves_structured_locals_in_main_scope() -> Result<(),
         let branch_limit = session.variable_by_name("branch_limit")?;
         assert_eq!(format_value(&branch_limit.type_name, &branch_limit.value), "5");
 
-        let (type_name, value) = session.evaluate_expression("start")?;
-        assert_eq!(type_name, "Pair");
-        assert_eq!(format_value(&type_name, &value), "{left: 2, right: 5}");
+        assert!(session.evaluate_expression("start").is_err(), "a consumed struct cannot be evaluated");
 
         let (type_name, value) = session.evaluate_expression("alias.left")?;
         assert_eq!(type_name, "int");

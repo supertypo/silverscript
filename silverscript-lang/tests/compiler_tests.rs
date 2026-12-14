@@ -17853,12 +17853,7 @@ fn debug_recording_does_not_change_executable_artifact() {
     let dispatch_tag = dispatch_tag_for(&debug, "spend");
     run_bytecode_with_dispatch_tag(bytecode(&debug), dispatch_tag).expect("debug artifact executes with equivalent semantics");
 
-    // Home allocation makes the byte-equality above body-dependent by design: a
-    // homes-firing body compiles with alt homes in plain mode, while debug
-    // recording declines them (a fused death-fetch consumes single-use
-    // values at their read, which would hide them from the debugger). The
-    // divergence is documented and must stay engine-equivalent: both
-    // artifacts accept and reject the identical vectors.
+    // A body that fires alt homes and consume-on-last-read compiles to the same bytes.
     let homes_source = r#"
         contract DebugInvariantHomes() {
             entry spend(int a) {
@@ -17871,10 +17866,10 @@ fn debug_recording_does_not_change_executable_artifact() {
     "#;
     let plain = compile_contract(homes_source, &[], CompileOptions::default()).expect("plain homes compile");
     let debug = compile_contract(homes_source, &[], CompileOptions { record_debug_infos: true, ..CompileOptions::default() })
-        .expect("debug homes-declined compile");
+        .expect("debug homes compile");
     let plain_bytecode = bytecode(&plain);
     let debug_bytecode = bytecode(&debug);
-    assert_ne!(plain_bytecode, debug_bytecode, "the debug gate must visibly decline homes for a firing body");
+    assert_eq!(plain_bytecode, debug_bytecode, "debug recording must not change a homes-firing body");
     // w == p + q holds only at a == 1 (6a == 2a + 4).
     for (arg, expect_accept) in [(1i64, true), (5, false)] {
         let sigscript = encode_entry_sig_script(&plain, "spend", &[ArtifactValue::Int(arg)]).expect("sigscript builds");

@@ -20,8 +20,7 @@
 //!
 //! Debug switches: `SILVERSCRIPT_DEBUG_FAULT_HOME_PLAN_MISMATCH` (corrupt
 //! the expectation, forcing the fallback), `SILVERSCRIPT_DEBUG_HOME_STATS`
-//! (per-function fire/decline table), `SILVERSCRIPT_DEBUG_FORCE_HOMES`
-//! (homes under debug recording, for debug-info tests).
+//! (per-function fire/decline table).
 
 use std::collections::{HashMap, HashSet};
 use std::rc::Rc;

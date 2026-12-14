@@ -115,12 +115,11 @@ pub(super) fn compile_contract_impl<'i>(
 
     // All three passes plan once per contract, outside the fixpoint loop:
     // layout ordering, then home allocation, then consume-on-last-read.
-    // Debug recording opts out of the last two (consumed and parked values
-    // vanish mid-body, which debugger snapshots cannot describe), except
-    // under SILVERSCRIPT_DEBUG_FORCE_HOMES for debug-info tests.
+    // SILVERSCRIPT_DEBUG_DISABLE_HOMES_AND_LAST_READ keeps only the first,
+    // as a reference build for debugger tests.
     let layout_order_plans =
         plan_entry_layouts(&lowered_contract, &lowered_constants, bytecode_size, &structs, &struct_array_param_groups)?;
-    let entry_layout_plans = if options.record_debug_infos && !crate::compiler::debug_switch("SILVERSCRIPT_DEBUG_FORCE_HOMES") {
+    let entry_layout_plans = if crate::compiler::debug_switch("SILVERSCRIPT_DEBUG_DISABLE_HOMES_AND_LAST_READ") {
         layout_order_plans
             .into_iter()
             .map(|(name, plan)| (name, EntryLayoutPlan { target: plan.target, homes: None, last_read: None }))

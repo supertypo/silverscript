@@ -17,7 +17,7 @@ use silverscript_lang::ast::{
 use silverscript_lang::compiler::{compile_debug_expr, flattened_struct_name};
 use silverscript_lang::debug_info::{
     DebugFunctionRange, DebugInfo, DebugLeafBinding, DebugNamedValue, DebugParamBinding, DebugStackBinding, DebugStep,
-    DebugVariableUpdate, SourceSpan, StepId, StepKind,
+    DebugStepLayout, DebugVariableUpdate, SourceSpan, StepId, StepKind,
 };
 use silverscript_lang::span;
 
@@ -151,6 +151,7 @@ pub struct DebugSession<'a, 'i> {
     bytecode_len: usize,
     pc: usize,
     debug_info: DebugInfo<'i>,
+    has_layouts: bool,
     contract_ast: Option<ContractAst<'i>>,
     function_param_counts: HashMap<String, usize>,
     active_covenant_call: Option<ResolvedCovenantCallTarget>,
@@ -182,6 +183,20 @@ struct VisibleScope<'i> {
     context: VariableContext,
     updates: HashMap<String, DebugVariableUpdate<'i>>,
 }
+
+/// Where the bindings sit at the current instruction.
+enum SlotView<'s> {
+    /// Debug info without step layouts: slots are derived from each update's
+    /// recorded stack height.
+    Legacy,
+    /// The deltas are the live stack heights minus the layout's.
+    Located { layout: &'s DebugStepLayout, main_delta: i64, alt_delta: i64 },
+    /// No layout describes this instruction.
+    Unknown,
+}
+
+const VALUE_GONE: &str = "optimized out";
+const VALUE_UNTRACKED: &str = "not tracked at this instruction";
 
 #[derive(Clone)]
 enum ScopeValueSource<'i> {
@@ -272,6 +287,7 @@ impl<'a, 'i> DebugSession<'a, 'i> {
             opcode_offsets,
             bytecode_len,
             pc: 0,
+            has_layouts: debug_info.steps.iter().any(|step| step.layout.is_some()),
             debug_info,
             contract_ast,
             function_param_counts,
@@ -728,12 +744,14 @@ impl<'a, 'i> DebugSession<'a, 'i> {
             }
         }
 
-        let current_stack_height = self.engine.stacks().dstack.len();
+        let view = self.slot_view();
         for (name, (sequence, update)) in &mut latest_by_name {
-            if !update_uses_stale_runtime_slot(update, current_stack_height) {
+            // With recorded layouts an earlier update of the same binding is located alike, and
+            // one of another binding shows a value the name no longer has.
+            if matches!(view, SlotView::Located { .. }) || !self.update_is_unlocatable(update, &view) {
                 continue;
             }
-            if let Some(fallback) = self.find_latest_resolvable_update(name, *sequence, context, current_stack_height) {
+            if let Some(fallback) = self.find_latest_resolvable_update(name, *sequence, context, &view) {
                 *update = fallback;
             }
         }
@@ -781,18 +799,20 @@ impl<'a, 'i> DebugSession<'a, 'i> {
             .sum::<usize>();
         let root_param_shift = self.engine.stacks().dstack.len().saturating_sub(root_param_slot_count) as i64;
         let alt_height = self.engine.stacks().astack.len() as i64;
+        let view = self.slot_view();
 
         for (index, param) in function_params.into_iter().enumerate() {
             let origin = if index < source_param_count { VariableOrigin::Param } else { VariableOrigin::ContractField };
             match &param.binding {
-                DebugParamBinding::SingleValue { stack_index, on_alt } => {
+                DebugParamBinding::SingleValue { stack_index, on_alt, binding } => {
                     // Alt-homed params park bottom-first at the gate, so the
                     // recorded ordinal converts to a from-top index against
                     // the live alternate-stack height.
                     let from_top = if *on_alt { alt_height - 1 - *stack_index } else { *stack_index + root_param_shift };
+                    let source = self.locate(&view, binding.as_deref(), ScopeValueSource::RuntimeSlot { from_top, on_alt: *on_alt });
                     bindings.entry(param.name.clone()).or_insert_with(|| ScopeBinding {
                         type_name: param.type_name.clone(),
-                        source: ScopeValueSource::RuntimeSlot { from_top, on_alt: *on_alt },
+                        source,
                         origin,
                         hidden: false,
                     });
@@ -817,11 +837,13 @@ impl<'a, 'i> DebugSession<'a, 'i> {
                     });
                     for leaf in &leaf_bindings {
                         let leaf_name = flattened_struct_name(&param.name, &leaf.field_path);
-                        if let Some(DebugStackBinding { from_top, on_alt, .. }) = leaf.stack_binding {
+                        if let Some(DebugStackBinding { from_top, on_alt, binding, .. }) = &leaf.stack_binding {
+                            let (from_top, on_alt) = (*from_top, *on_alt);
                             let from_top = if on_alt { alt_height - 1 - from_top } else { from_top + root_param_shift };
+                            let source = self.locate(&view, binding.as_deref(), ScopeValueSource::RuntimeSlot { from_top, on_alt });
                             bindings.entry(leaf_name).or_insert_with(|| ScopeBinding {
                                 type_name: leaf.type_name.clone(),
-                                source: ScopeValueSource::RuntimeSlot { from_top, on_alt },
+                                source,
                                 origin,
                                 hidden: true,
                             });
@@ -862,6 +884,7 @@ impl<'a, 'i> DebugSession<'a, 'i> {
                 _ => None,
             };
             let source = match (&update.structured_leaf_bindings, update.stack_binding.as_ref()) {
+                _ if update.optimized_out => ScopeValueSource::Unavailable { message: VALUE_GONE.to_string() },
                 (Some(leaf_bindings), _) if has_runtime_structured_leaf_bindings => {
                     ScopeValueSource::StructuredBinding { base_name: name.clone(), leaf_bindings: leaf_bindings.clone() }
                 }
@@ -870,10 +893,7 @@ impl<'a, 'i> DebugSession<'a, 'i> {
                     ScopeValueSource::StructuredBinding { base_name: name.clone(), leaf_bindings: leaf_bindings.clone() }
                 }
                 (Some(_), _) if is_structured_type_name(&update.type_name) => ScopeValueSource::Expr(update.expr.clone()),
-                (Some(_), Some(DebugStackBinding { from_top, stack_height, on_alt })) => ScopeValueSource::RuntimeSlot {
-                    from_top: shift_runtime_slot(*from_top, *stack_height, current_stack_len),
-                    on_alt: *on_alt,
-                },
+                (Some(_), Some(recorded)) => self.locate_recorded(&view, recorded, current_stack_len),
                 (Some(_), None) => ScopeValueSource::Expr(update.expr.clone()),
                 (None, Some(_))
                     if is_inline_synthetic_name(name)
@@ -881,10 +901,7 @@ impl<'a, 'i> DebugSession<'a, 'i> {
                 {
                     ScopeValueSource::Expr(update.expr.clone())
                 }
-                (None, Some(DebugStackBinding { from_top, stack_height, on_alt })) => ScopeValueSource::RuntimeSlot {
-                    from_top: shift_runtime_slot(*from_top, *stack_height, current_stack_len),
-                    on_alt: *on_alt,
-                },
+                (None, Some(recorded)) => self.locate_recorded(&view, recorded, current_stack_len),
                 (None, None) => ScopeValueSource::Expr(update.expr.clone()),
             };
             bindings
@@ -905,7 +922,7 @@ impl<'a, 'i> DebugSession<'a, 'i> {
                 && has_runtime_structured_leaf_bindings
             {
                 for leaf in leaf_bindings {
-                    let Some(DebugStackBinding { from_top, stack_height, on_alt }) = leaf.stack_binding.as_ref() else {
+                    let Some(recorded) = leaf.stack_binding.as_ref() else {
                         continue;
                     };
                     let leaf_name = flattened_struct_name(name, &leaf.field_path);
@@ -913,10 +930,7 @@ impl<'a, 'i> DebugSession<'a, 'i> {
                         leaf_name,
                         ScopeBinding {
                             type_name: leaf.type_name.clone(),
-                            source: ScopeValueSource::RuntimeSlot {
-                                from_top: shift_runtime_slot(*from_top, *stack_height, current_stack_len),
-                                on_alt: *on_alt,
-                            },
+                            source: self.locate_recorded(&view, recorded, current_stack_len),
                             origin: VariableOrigin::Local,
                             hidden: true,
                         },
@@ -941,6 +955,98 @@ impl<'a, 'i> DebugSession<'a, 'i> {
 
         self.inject_covenant_overlay_bindings(scope, &mut bindings);
         bindings
+    }
+
+    /// Picks the step layout that describes the current instruction: one
+    /// recorded exactly here, or the current step's own layout while it holds.
+    fn slot_view(&self) -> SlotView<'_> {
+        if !self.has_layouts {
+            return SlotView::Legacy;
+        }
+        // Inside a branch that is not taken the stacks keep the values from
+        // before it, which no layout of the skipped code describes.
+        if !self.engine.is_executing() {
+            return SlotView::Unknown;
+        }
+        let offset = self.current_byte_offset();
+        let stacks = self.engine.stacks();
+        let (main_len, alt_len) = (stacks.dstack.len() as i64, stacks.astack.len() as i64);
+        let current = self.current_timeline_step();
+        let exact = current
+            .filter(|step| step.bytecode_start == offset && step.layout.is_some())
+            .or_else(|| self.debug_info.steps.iter().find(|step| step.bytecode_start == offset && step.layout.is_some()))
+            .and_then(|step| step.layout.as_ref());
+        if let Some(layout) = exact {
+            // The layout lists the whole of both stacks; any other height means
+            // the stacks are not the ones it describes.
+            if main_len == layout.stack.len() as i64 && alt_len == layout.alt.len() as i64 {
+                return SlotView::Located { layout, main_delta: 0, alt_delta: 0 };
+            }
+            return SlotView::Unknown;
+        }
+        if let Some(step) = current
+            && let Some(layout) = step.layout.as_ref()
+            && layout.holds_to_end
+            && step.bytecode_start < offset
+            && offset <= step.bytecode_end
+            && main_len >= layout.stack.len() as i64
+        {
+            return SlotView::Located {
+                layout,
+                main_delta: main_len - layout.stack.len() as i64,
+                alt_delta: alt_len - layout.alt.len() as i64,
+            };
+        }
+        SlotView::Unknown
+    }
+
+    /// Resolves the slot of compiler binding `binding`; `legacy` is the slot
+    /// derived without layouts.
+    fn locate(&self, view: &SlotView<'_>, binding: Option<&str>, legacy: ScopeValueSource<'i>) -> ScopeValueSource<'i> {
+        let gone = || ScopeValueSource::Unavailable { message: VALUE_GONE.to_string() };
+        match view {
+            SlotView::Legacy => legacy,
+            SlotView::Unknown => ScopeValueSource::Unavailable { message: VALUE_UNTRACKED.to_string() },
+            SlotView::Located { layout, main_delta, alt_delta } => {
+                let Some(binding) = binding else { return gone() };
+                if let Some(index) = layout.stack.iter().position(|name| name == binding) {
+                    return ScopeValueSource::RuntimeSlot { from_top: index as i64 + main_delta, on_alt: false };
+                }
+                match layout.alt.iter().position(|name| name == binding) {
+                    // A negative index is a home that is being copied off the alternate stack.
+                    Some(index) if index as i64 + alt_delta >= 0 => {
+                        ScopeValueSource::RuntimeSlot { from_top: index as i64 + alt_delta, on_alt: true }
+                    }
+                    _ => gone(),
+                }
+            }
+        }
+    }
+
+    fn locate_recorded(&self, view: &SlotView<'_>, recorded: &DebugStackBinding, current_stack_len: usize) -> ScopeValueSource<'i> {
+        let legacy = ScopeValueSource::RuntimeSlot {
+            from_top: shift_runtime_slot(recorded.from_top, recorded.stack_height, current_stack_len),
+            on_alt: recorded.on_alt,
+        };
+        self.locate(view, recorded.binding.as_deref(), legacy)
+    }
+
+    /// Whether an update names a slot that does not hold its binding here.
+    fn update_is_unlocatable(&self, update: &DebugVariableUpdate<'i>, view: &SlotView<'_>) -> bool {
+        match view {
+            SlotView::Legacy => update_uses_stale_runtime_slot(update, self.engine.stacks().dstack.len()),
+            SlotView::Unknown => false,
+            SlotView::Located { .. } => update
+                .stack_binding
+                .iter()
+                .chain(update.structured_leaf_bindings.iter().flatten().filter_map(|leaf| leaf.stack_binding.as_ref()))
+                .any(|recorded| {
+                    matches!(
+                        self.locate(view, recorded.binding.as_deref(), ScopeValueSource::Unavailable { message: String::new() }),
+                        ScopeValueSource::Unavailable { .. }
+                    )
+                }),
+        }
     }
 
     fn freeze_inline_snapshot_bindings(&self, bindings: &mut ScopeState<'i>, frame_id: u32) -> HashSet<String> {
@@ -1098,7 +1204,7 @@ impl<'a, 'i> DebugSession<'a, 'i> {
         name: &str,
         max_sequence: u32,
         context: &VariableContext,
-        current_stack_height: usize,
+        view: &SlotView<'_>,
     ) -> Option<DebugVariableUpdate<'i>> {
         let mut best: Option<(u32, DebugVariableUpdate<'i>)> = None;
         for step in self.debug_info.steps.iter().filter(|step| self.step_updates_are_visible(step, context)) {
@@ -1108,7 +1214,7 @@ impl<'a, 'i> DebugSession<'a, 'i> {
             let Some(update) = step.variable_updates.iter().find(|update| update.name == name) else {
                 continue;
             };
-            if update_uses_stale_runtime_slot(update, current_stack_height) {
+            if self.update_is_unlocatable(update, view) {
                 continue;
             }
             if best.as_ref().is_some_and(|(best_sequence, _)| *best_sequence >= step.sequence) {
@@ -2462,7 +2568,7 @@ mod tests {
         DebugParamMapping {
             name: name.to_string(),
             type_name: type_name.to_string(),
-            binding: DebugParamBinding::SingleValue { stack_index, on_alt: false },
+            binding: DebugParamBinding::SingleValue { stack_index, on_alt: false, binding: None },
             function: "f".to_string(),
         }
     }
@@ -2535,6 +2641,7 @@ mod tests {
             name: "x".to_string(),
             type_name: "int".to_string(),
             stack_binding: None,
+            optimized_out: false,
             expr: Expr::new(
                 ExprKind::Binary { op: BinaryOp::Add, left: Box::new(Expr::identifier("a")), right: Box::new(Expr::identifier("b")) },
                 span::Span::default(),
@@ -2582,10 +2689,12 @@ mod tests {
                         name: "x".to_string(),
                         type_name: "int".to_string(),
                         stack_binding: None,
+                        optimized_out: false,
                         expr: Expr::identifier("a"),
                         structured_leaf_bindings: None,
                     }],
                     console_args: vec![],
+                    layout: None,
                 },
                 DebugStep {
                     bytecode_start: 0,
@@ -2607,6 +2716,7 @@ mod tests {
                             span::Span::default(),
                         ),
                     ],
+                    layout: None,
                 },
             ],
             &sigscript,
@@ -2639,10 +2749,12 @@ mod tests {
                     name: "x".to_string(),
                     type_name: "int".to_string(),
                     stack_binding: None,
+                    optimized_out: false,
                     expr: Expr::identifier("missing"),
                     structured_leaf_bindings: None,
                 }],
                 console_args: vec![],
+                layout: None,
             }],
             &sigscript,
         )
@@ -2677,6 +2789,7 @@ mod tests {
                         name: "__arg_f_0".to_string(),
                         type_name: "int".to_string(),
                         stack_binding: None,
+                        optimized_out: false,
                         expr: Expr::identifier("a"),
                         structured_leaf_bindings: None,
                     },
@@ -2684,6 +2797,7 @@ mod tests {
                         name: "x".to_string(),
                         type_name: "int".to_string(),
                         stack_binding: None,
+                        optimized_out: false,
                         expr: Expr::new(
                             ExprKind::Binary {
                                 op: BinaryOp::Add,
@@ -2696,6 +2810,7 @@ mod tests {
                     },
                 ],
                 console_args: vec![],
+                layout: None,
             }],
             &sigscript,
         )
@@ -2782,6 +2897,7 @@ mod tests {
                         name: "__arg_outer_0".to_string(),
                         type_name: "int".to_string(),
                         stack_binding: None,
+                        optimized_out: false,
                         expr: Expr::identifier("a"),
                         structured_leaf_bindings: None,
                     },
@@ -2789,6 +2905,7 @@ mod tests {
                         name: "__arg_inner_0".to_string(),
                         type_name: "int".to_string(),
                         stack_binding: None,
+                        optimized_out: false,
                         expr: Expr::identifier("__arg_outer_0"),
                         structured_leaf_bindings: None,
                     },
@@ -2796,6 +2913,7 @@ mod tests {
                         name: "x".to_string(),
                         type_name: "int".to_string(),
                         stack_binding: None,
+                        optimized_out: false,
                         expr: Expr::new(
                             ExprKind::Binary {
                                 op: BinaryOp::Add,
@@ -2808,6 +2926,7 @@ mod tests {
                     },
                 ],
                 console_args: vec![],
+                layout: None,
             }],
             &sigscript,
         )
@@ -2841,11 +2960,13 @@ mod tests {
                     variable_updates: vec![DebugVariableUpdate {
                         name: "x".to_string(),
                         type_name: "int".to_string(),
-                        stack_binding: Some(DebugStackBinding { from_top: 0, stack_height: None, on_alt: false }),
+                        stack_binding: Some(DebugStackBinding { from_top: 0, stack_height: None, on_alt: false, binding: None }),
+                        optimized_out: false,
                         expr: Expr::identifier("missing"),
                         structured_leaf_bindings: None,
                     }],
                     console_args: vec![],
+                    layout: None,
                 },
                 DebugStep {
                     bytecode_start: 0,
@@ -2857,6 +2978,7 @@ mod tests {
                     frame_id: 0,
                     variable_updates: vec![],
                     console_args: vec![],
+                    layout: None,
                 },
             ],
             &sigscript,
@@ -2891,11 +3013,13 @@ mod tests {
                     variable_updates: vec![DebugVariableUpdate {
                         name: "x".to_string(),
                         type_name: "int".to_string(),
-                        stack_binding: Some(DebugStackBinding { from_top: 0, stack_height: None, on_alt: false }),
+                        stack_binding: Some(DebugStackBinding { from_top: 0, stack_height: None, on_alt: false, binding: None }),
+                        optimized_out: false,
                         expr: Expr::identifier("missing"),
                         structured_leaf_bindings: None,
                     }],
                     console_args: vec![],
+                    layout: None,
                 },
                 DebugStep {
                     bytecode_start: 0,
@@ -2907,6 +3031,7 @@ mod tests {
                     frame_id: 0,
                     variable_updates: vec![],
                     console_args: vec![],
+                    layout: None,
                 },
             ],
             &sigscript,
@@ -2951,12 +3076,12 @@ mod tests {
                     DebugLeafBinding {
                         field_path: vec!["amount".to_string()],
                         type_name: "int".to_string(),
-                        stack_binding: Some(DebugStackBinding { from_top: 1, stack_height: None, on_alt: false }),
+                        stack_binding: Some(DebugStackBinding { from_top: 1, stack_height: None, on_alt: false, binding: None }),
                     },
                     DebugLeafBinding {
                         field_path: vec!["code".to_string()],
                         type_name: "byte[2]".to_string(),
-                        stack_binding: Some(DebugStackBinding { from_top: 0, stack_height: None, on_alt: false }),
+                        stack_binding: Some(DebugStackBinding { from_top: 0, stack_height: None, on_alt: false, binding: None }),
                     },
                 ],
             )],
@@ -2984,7 +3109,7 @@ mod tests {
                     vec![DebugLeafBinding {
                         field_path: vec!["amount".to_string()],
                         type_name: "int".to_string(),
-                        stack_binding: Some(DebugStackBinding { from_top: 0, stack_height: None, on_alt: false }),
+                        stack_binding: Some(DebugStackBinding { from_top: 0, stack_height: None, on_alt: false, binding: None }),
                     }],
                 ),
                 structured_param(
@@ -2993,7 +3118,7 @@ mod tests {
                     vec![DebugLeafBinding {
                         field_path: vec!["amount".to_string()],
                         type_name: "int[]".to_string(),
-                        stack_binding: Some(DebugStackBinding { from_top: 1, stack_height: None, on_alt: false }),
+                        stack_binding: Some(DebugStackBinding { from_top: 1, stack_height: None, on_alt: false, binding: None }),
                     }],
                 ),
             ],

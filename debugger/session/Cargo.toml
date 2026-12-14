@@ -26,3 +26,7 @@ thiserror.workspace = true
 
 [dev-dependencies]
 kaspa-addresses.workspace = true
+
+[features]
+# Lets the oracle tests build a reference without homes and consume-on-last-read.
+debug-switches = ["silverscript-lang/debug-switches"]
