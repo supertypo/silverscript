@@ -88,3 +88,31 @@ fn guard_classification_needs_a_forged_foreign_input() {
         }
     }
 }
+
+/// Debug recording never changes the script: every corpus contract that compiles has the same
+/// bytes with and without it, on both sides.
+#[test]
+fn debug_recording_never_changes_the_script() {
+    use silverscript_differential::compilers::{Side, compile_with_debug};
+    use silverscript_differential::scenario::{CompileCache, ContractInst, World};
+
+    let corpus = Corpus::load();
+    let mut cache = CompileCache::default();
+    let mut compared = 0;
+    let mut differ = Vec::new();
+    for (id, entry) in &corpus.entries {
+        let inst = vec![("self".to_string(), ContractInst { source: id.clone(), ctor: None })];
+        for side in Side::BOTH {
+            let Ok(world) = World::build(side, &corpus, &inst, &mut cache) else { continue };
+            let plain = world.contract("self").expect("self");
+            let debug = compile_with_debug(side, &entry.source, &plain.ctor, entry.allow_return, true)
+                .unwrap_or_else(|err| panic!("{id} ({side:?}) compiles without debug recording but not with it: {err}"));
+            compared += 1;
+            if debug.bytecode() != plain.bytecode() {
+                differ.push(format!("{id} ({side:?}): {} -> {} bytes", plain.bytecode().len(), debug.bytecode().len()));
+            }
+        }
+    }
+    assert!(compared > 1000, "only {compared} compiles compared");
+    assert!(differ.is_empty(), "debug recording changes the script of {} contracts:\n{}", differ.len(), differ.join("\n"));
+}
