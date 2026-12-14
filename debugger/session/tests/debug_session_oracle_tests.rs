@@ -36,9 +36,13 @@ fn case(name: &'static str, source: &'static str, ctor: Vec<ArtifactValue>, entr
 /// Visible variables at one stop; `None` is an unavailable value.
 type Snapshot = BTreeMap<String, Option<String>>;
 type StepKey = (u32, u32);
+/// What the debugger lists at one stop, and what evaluating each listed name gives.
+type Views = (Snapshot, Snapshot);
+type Stops = Vec<(StepKey, Views)>;
 
-fn snapshot(session: &DebugSession<'_, '_>) -> Result<Snapshot, Box<dyn Error>> {
-    Ok(session
+/// The variables the debugger lists, then the same names through `evaluate_expression`.
+fn snapshot(session: &DebugSession<'_, '_>) -> Result<Views, Box<dyn Error>> {
+    let listed: Snapshot = session
         .list_variables()?
         .into_iter()
         .map(|variable| {
@@ -48,7 +52,12 @@ fn snapshot(session: &DebugSession<'_, '_>) -> Result<Snapshot, Box<dyn Error>> 
             };
             (variable.name, value)
         })
-        .collect())
+        .collect();
+    let evaluated = listed
+        .keys()
+        .map(|name| (name.clone(), session.evaluate_expression(name).ok().map(|(type_name, value)| format_value(&type_name, &value))))
+        .collect();
+    Ok((listed, evaluated))
 }
 
 fn step_key(session: &DebugSession<'_, '_>) -> Option<StepKey> {
@@ -88,7 +97,7 @@ fn assert_accepted(case: &Case, session: &DebugSession<'_, '_>) {
 }
 
 /// Every source stop, in order, with the variables visible there.
-fn source_stops(case: &Case, artifact: &SilDebugArtifact<'_>) -> Result<Vec<(StepKey, Snapshot)>, Box<dyn Error>> {
+fn source_stops(case: &Case, artifact: &SilDebugArtifact<'_>) -> Result<Stops, Box<dyn Error>> {
     with_session(case, artifact, |session| {
         let mut stops = Vec::new();
         if session.run_to_first_executed_statement()?.is_some() {
@@ -109,7 +118,7 @@ fn source_stops(case: &Case, artifact: &SilDebugArtifact<'_>) -> Result<Vec<(Ste
 
 /// The variables at every executed instruction, keyed by the step the
 /// debugger reports there.
-fn instruction_stops(case: &Case, artifact: &SilDebugArtifact<'_>) -> Result<Vec<(StepKey, Snapshot)>, Box<dyn Error>> {
+fn instruction_stops(case: &Case, artifact: &SilDebugArtifact<'_>) -> Result<Stops, Box<dyn Error>> {
     with_session(case, artifact, |session| {
         let mut stops = Vec::new();
         if session.run_to_first_executed_statement()?.is_some() {
@@ -133,15 +142,25 @@ struct Tally {
     unavailable: usize,
 }
 
-fn compare(case: &Case, context: &str, ours: &Snapshot, reference: &Snapshot, tally: &mut Tally) {
-    for (name, expected) in reference {
-        let Some(expected) = expected else { continue };
-        match ours.get(name) {
-            Some(Some(actual)) => {
-                assert_eq!(actual, expected, "{}: {name} differs from the reference at {context}", case.name);
-                tally.available += 1;
+/// Checks one stop of our build against the values the reference allows there: a shown or
+/// evaluated value must be one of them, and a name the reference cannot show must not show one.
+fn compare(case: &Case, context: &str, ours: &Views, allowed: &[&Snapshot], tally: &mut Tally) {
+    let (listed, evaluated) = ours;
+    for (name, actual) in listed {
+        let expected: Vec<&String> = allowed.iter().filter_map(|reference| reference.get(name).and_then(Option::as_ref)).collect();
+        for (how, value) in [("shows", actual), ("evaluates to", evaluated.get(name).unwrap_or(&None))] {
+            if let Some(value) = value {
+                assert!(
+                    expected.contains(&value),
+                    "{}: {name} {how} {value} at {context}, where the reference has {expected:?}",
+                    case.name
+                );
             }
-            _ => tally.unavailable += 1,
+        }
+        match actual {
+            Some(_) => tally.available += 1,
+            None if !expected.is_empty() => tally.unavailable += 1,
+            None => {}
         }
     }
 }
@@ -178,6 +197,53 @@ fn cases() -> Vec<Case> {
         case("lane_mass", LANE_MASS, vec![], "spend", vec![4.into()]),
         case("parked_params", PARKED_PARAMS, vec![], "inspect", vec![state(3), 4.into(), state(5)]),
         case("mixed_slots", MIXED_SLOTS, vec![2.into()], "spend", vec![3.into(), 4.into(), Pair(1, 6)]),
+        case("untaken2_then", UNTAKEN2, vec![], "spend", vec![9.into()]),
+        case("untaken2_else", UNTAKEN2, vec![], "spend", vec![1.into()]),
+        case("untaken3_then", UNTAKEN3, vec![], "main", vec![9.into()]),
+        case("untaken3_else", UNTAKEN3, vec![], "main", vec![1.into()]),
+        case("fallback", FALLBACK, vec![], "main", vec![3.into()]),
+        case("shadow", SHADOW, vec![], "main", vec![3.into()]),
+        case("fallback_loop", FALLBACK_LOOP, vec![], "main", vec![3.into()]),
+        case("alt_copy2", ALT_COPY2, vec![], "spend", vec![2.into()]),
+        case("alt_copy3", ALT_COPY3, vec![], "spend", vec![2.into()]),
+        case("nested_calls", NESTED_CALLS, vec![], "main", vec![]),
+        case("sibling_scopes", SIBLING_SCOPES, vec![], "main", vec![]),
+        case("untaken_remat_then", UNTAKEN_REMAT, vec![], "spend", vec![9.into()]),
+        case("untaken_remat_else", UNTAKEN_REMAT, vec![], "spend", vec![1.into()]),
+        case("rebind_in_arm_then", REBIND_IN_ARM, vec![], "spend", vec![5.into(), 1.into()]),
+        case("rebind_in_arm_else", REBIND_IN_ARM, vec![], "spend", vec![1.into(), 5.into()]),
+        case("rebind_one_arm_taken", REBIND_ONE_ARM, vec![], "spend", vec![5.into(), 1.into()]),
+        case("rebind_one_arm_skipped", REBIND_ONE_ARM, vec![], "spend", vec![1.into(), 5.into()]),
+        case("alt_in_loop", ALT_IN_LOOP, vec![], "spend", vec![2.into()]),
+        case("const_lets", CONST_LETS, vec![4.into()], "spend", vec![2.into()]),
+        case("repeat_inline", REPEAT_INLINE, vec![], "spend", vec![2.into()]),
+        case("alt_deep", ALT_DEEP, vec![], "spend", vec![2.into(), 3.into()]),
+        case("nested_if_tt", NESTED_IF, vec![], "spend", vec![2.into(), 3.into()]),
+        case("nested_if_tf", NESTED_IF, vec![], "spend", vec![9.into(), (-2).into()]),
+        case("nested_if_f", NESTED_IF, vec![], "spend", vec![(-2).into(), 3.into()]),
+        case(
+            "struct_consume",
+            STRUCT_CONSUME,
+            vec![],
+            "spend",
+            vec![
+                BTreeMap::from([("left".to_string(), ArtifactValue::from(2)), ("right".to_string(), ArtifactValue::from(3))]).into(),
+                1.into(),
+            ],
+        ),
+        case("array_consume", ARRAY_CONSUME, vec![], "spend", vec![ArtifactValue::Array(vec![4.into(), 5.into()]), 1.into()]),
+        case("rebind_in_arm_then2", REBIND_IN_ARM, vec![], "spend", vec![7.into(), 2.into()]),
+        case("rebind_deep_arm_t", REBIND_DEEP_ARM, vec![], "spend", vec![7.into(), 2.into()]),
+        case("rebind_deep_arm_f", REBIND_DEEP_ARM, vec![], "spend", vec![3.into(), 2.into()]),
+        case("inline_in_loop", INLINE_IN_LOOP, vec![], "spend", vec![3.into()]),
+        case("remat_shapes", REMAT_SHAPES, vec![7.into(), ArtifactValue::from(vec![9u8, 8u8])], "spend", vec![3.into()]),
+        case("alt_arms_t", ALT_ARMS, vec![], "spend", vec![9.into(), 2.into()]),
+        case("alt_arms_f", ALT_ARMS, vec![], "spend", vec![1.into(), 5.into()]),
+        case("tail_rebind_t", TAIL_REBIND, vec![], "spend", vec![7.into(), 2.into()]),
+        case("tail_rebind_f", TAIL_REBIND, vec![], "spend", vec![3.into(), 5.into()]),
+        case("alt_copy", ALT_COPY, vec![], "spend", vec![2.into()]),
+        case("skipped_arm", SKIPPED_ARM, vec![], "spend", vec![1.into(), 5.into()]),
+        case("loop_rebind_arm", LOOP_REBIND_ARM, vec![], "spend", vec![1.into()]),
     ]
 }
 
@@ -208,38 +274,47 @@ fn debugger_values_match_a_build_without_homes_and_last_read() -> Result<(), Box
 }
 
 fn check_case(case: &Case, at_stops: &mut Tally, mid_step: &mut Tally, differing_builds: &mut usize) -> Result<(), Box<dyn Error>> {
-    {
-        let ours = compile(case, false)?;
-        let reference = compile(case, true)?;
-        let ours_bytecode = &ours.abi.contracts.values().next().ok_or("no contract")?.compiled.bytecode;
-        let reference_bytecode = &reference.abi.contracts.values().next().ok_or("no contract")?.compiled.bytecode;
-        if ours_bytecode != reference_bytecode {
-            *differing_builds += 1;
-        }
+    let ours = compile(case, false)?;
+    let reference = compile(case, true)?;
+    let ours_bytecode = &ours.abi.contracts.values().next().ok_or("no contract")?.compiled.bytecode;
+    let reference_bytecode = &reference.abi.contracts.values().next().ok_or("no contract")?.compiled.bytecode;
+    if ours_bytecode != reference_bytecode {
+        *differing_builds += 1;
+    }
 
-        let reference_stops = source_stops(case, &reference)?;
-        let our_stops = source_stops(case, &ours)?;
-        let reference_by_key: HashMap<StepKey, &Snapshot> = reference_stops.iter().map(|(key, vars)| (*key, vars)).collect();
-        let mut visits: HashMap<StepKey, usize> = HashMap::new();
-        for (key, _) in &reference_stops {
-            *visits.entry(*key).or_default() += 1;
-        }
-        let mut matched = 0;
-        for (key, vars) in &our_stops {
-            if visits.get(key) == Some(&1) {
-                compare(case, &format!("step {key:?}"), vars, reference_by_key[key], at_stops);
-                matched += 1;
-            }
-        }
-        assert!(matched * 2 >= reference_stops.len(), "{}: only {matched} of {} stops line up", case.name, reference_stops.len());
+    // The k-th visit of a step in our build is the k-th visit in the reference.
+    let reference_stops = source_stops(case, &reference)?;
+    let our_stops = source_stops(case, &ours)?;
+    let mut reference_visits: HashMap<StepKey, Vec<&Snapshot>> = HashMap::new();
+    for (key, (listed, _)) in &reference_stops {
+        reference_visits.entry(*key).or_default().push(listed);
+    }
+    // A step whose code the passes removed has no stop in our build.
+    let mut visit: HashMap<StepKey, usize> = HashMap::new();
+    for (key, vars) in &our_stops {
+        let k = visit.entry(*key).or_default();
+        let reference = reference_visits.get(key).and_then(|visits| visits.get(*k));
+        let reference = reference.unwrap_or_else(|| panic!("{}: visit {k} of step {key:?} has no reference", case.name));
+        compare(case, &format!("visit {k} of step {key:?}"), vars, &[reference], at_stops);
+        *k += 1;
+    }
+    assert!(
+        our_stops.len() * 10 >= reference_stops.len() * 9,
+        "{}: only {} of {} stops line up",
+        case.name,
+        our_stops.len(),
+        reference_stops.len()
+    );
 
-        // Within a step, only values its statement does not assign can be
-        // shown, and those equal the values at the step's start.
-        for (key, vars) in instruction_stops(case, &ours)? {
-            if visits.get(&key) == Some(&1) {
-                compare(case, &format!("an instruction of step {key:?}"), &vars, reference_by_key[&key], mid_step);
-            }
-        }
+    // Within a step, a shown value is one the reference shows somewhere in that step.
+    let reference_instructions = instruction_stops(case, &reference)?;
+    let mut reference_in_step = reference_visits.clone();
+    for (key, (listed, _)) in &reference_instructions {
+        reference_in_step.entry(*key).or_default().push(listed);
+    }
+    for (key, vars) in instruction_stops(case, &ours)? {
+        let allowed = reference_in_step.get(&key).map(Vec::as_slice).unwrap_or(&[]);
+        compare(case, &format!("an instruction of step {key:?}"), &vars, allowed, mid_step);
     }
     Ok(())
 }
@@ -778,4 +853,539 @@ const MIXED_SLOTS: &str = r#"
             require(once + k > 0);
         }
     }
+"#;
+
+const ALT_ARMS: &str = r#"
+contract AltArms() {
+    entry spend(int a, int b) {
+        int w = a * 7;
+        int p = a + 1;
+        int q = b + 2;
+        if (p > q) {
+            int d = p - q;
+            require(d + w > 0);
+        } else {
+            int e = q - p;
+            require(e >= 0);
+            require(w == a * 7);
+        }
+        require(p + q > 0);
+    }
+}
+"#;
+
+const ALT_COPY: &str = r#"
+contract AltCopy() {
+    entry spend(int a) {
+        int w0 = a * 7;
+        int w1 = a * 3;
+        int w2 = a * 5;
+        int p = a + 1;
+        int q = a + 2;
+        int r = a + 4;
+        require(w2 > p + q + r - 100);
+        require(w2 == p + q + r + 2 * a - 7);
+        require(w1 == a * 3);
+        require(w0 == a * 7);
+    }
+}
+"#;
+
+const ALT_COPY2: &str = r#"
+contract AltCopy2() {
+    entry spend(int a) {
+        int w0 = a * 7;
+        int w1 = a * 3;
+        int p = a + 1;
+        int q = a + 2;
+        int r = a + 4;
+        require(w1 > p + q + r - 100);
+        require(p + q + r == 3 * a + 7);
+        require(w1 == a * 3);
+        require(w0 == a * 7);
+    }
+}
+"#;
+
+const ALT_COPY3: &str = r#"
+contract AltCopy3() {
+    entry spend(int a) {
+        int wz = a * 11;
+        int w0 = a * 7;
+        int w1 = a * 3;
+        int v0 = a + 0;
+        int v1 = a + 1;
+        int v2 = a + 2;
+        int v3 = a + 3;
+        int v4 = a + 4;
+        int v5 = a + 5;
+        int v6 = a + 6;
+        int v7 = a + 7;
+        int v8 = a + 8;
+        int v9 = a + 9;
+        int v10 = a + 10;
+        int v11 = a + 11;
+        int v12 = a + 12;
+        int v13 = a + 13;
+        int v14 = a + 14;
+        int v15 = a + 15;
+        int v16 = a + 16;
+        int v17 = a + 17;
+        require(w1 > a - 100);
+        require(v0 + v1 + v2 + v3 + v4 + v5 + v6 + v7 + v8 + v9 + v10 + v11 + v12 + v13 + v14 + v15 + v16 + v17 == 18 * a + 153);
+        require(w1 == a * 3);
+        require(w0 == a * 7);
+        require(wz == a * 11);
+    }
+}
+"#;
+
+const ALT_DEEP: &str = r#"
+contract AltDeep() {
+    entry spend(int a, int b) {
+        int w1 = a * 3;
+        int w2 = b * 5;
+        int p = a + 1;
+        int q = b + 2;
+        int r = a + b;
+        require(p + q + r > 0);
+        int s = p * q;
+        require(s >= 0);
+        require(w2 == b * 5);
+        require(w1 == a * 3);
+    }
+}
+"#;
+
+const ALT_IN_LOOP: &str = r#"
+contract AltInLoop() {
+    entry spend(int a) {
+        int acc = 0;
+        int w = a * 6;
+        for (i, 0, 3, 3) {
+            int p = a + i;
+            int q = p * 2;
+            acc = acc + q;
+            require(q >= p);
+        }
+        require(w == a * 6);
+        require(acc > 0 - 100);
+    }
+}
+"#;
+
+const ARRAY_CONSUME: &str = r#"
+contract ArrayConsume() {
+    entry spend(int[] vs, int k) {
+        int first = vs[0] + k;
+        int second = vs[1];
+        require(first + second > 0);
+        require(vs.length == 2);
+        require(k > 0);
+    }
+}
+"#;
+
+const CONST_LETS: &str = r#"
+contract ConstLets(int c) {
+    int constant K = 5;
+    int constant L = K;
+    entry spend(int a) {
+        int k = K;
+        int l = L;
+        int n = -3;
+        bool f = !true;
+        byte[2] bs = byte[_](0x0102);
+        int m = 7;
+        int p = a + 1;
+        require(p + k + l + n + m == a + 15);
+        require(!f);
+        require(bs.length == 2);
+        require(m == 7);
+        require(k == 5);
+    }
+}
+"#;
+
+const FALLBACK: &str = r#"
+contract Fallback() {
+    entry main(int a) {
+        {
+            int t = 7;
+            require(t == 7);
+        }
+        {
+            int t = a + 1;
+            require(t > 0);
+            require(a < 100);
+        }
+        require(a >= 0);
+    }
+}
+"#;
+
+const FALLBACK_LOOP: &str = r#"
+contract FallbackLoop() {
+    entry main(int a) {
+        for (i, 0, 2, 2) {
+            int t = a + i;
+            require(t > 0);
+            require(a < 100);
+        }
+        require(a >= 0);
+    }
+}
+"#;
+
+const INLINE_IN_LOOP: &str = r#"
+contract InlineInLoop() {
+    function step(int v, int k) : (int) {
+        int lim = 9;
+        int w = v * k;
+        require(w + lim >= v);
+        return(w + 1);
+    }
+    entry spend(int a) {
+        int acc = a;
+        int keep = a + 100;
+        for (i, 0, 3, 3) {
+            (int n) = step(acc, i + 2);
+            acc = n;
+        }
+        require(acc > 0);
+        require(keep == a + 100);
+    }
+}
+"#;
+
+const LOOP_REBIND_ARM: &str = r#"
+contract LoopRebindArm() {
+    entry spend(int a) {
+        int acc = 0;
+        int odd = 0;
+        int w = a + 9;
+        for (i, 0, 4, 4) {
+            int cur = i + a;
+            if (cur % 2 == 0) {
+                acc = acc + cur;
+            } else {
+                odd = odd + 1;
+            }
+        }
+        require(acc + odd >= 0);
+        require(w == a + 9);
+    }
+}
+"#;
+
+const NESTED_CALLS: &str = r#"
+        contract NestedCalls() {
+            function increment(int value) : int {
+                require(value >= 0);
+                return value + 1;
+            }
+
+            function pair(int value) : (int, int) {
+                return(value, value + 1);
+            }
+
+            entry main() {
+                increment(increment(increment(1)));
+                require(increment(increment(1)) == 3);
+                (int value) = increment(increment(1));
+                require(value == 3);
+                (int first, int second) = pair(pair(1).1);
+                require(first == 2);
+                require(second == 3);
+                require(pair(pair(1).1).1 == 3);
+                pair(pair(1).0);
+            }
+        }
+    "#;
+
+const NESTED_IF: &str = r#"
+contract NestedIf() {
+    entry spend(int a, int b) {
+        int u = a + b;
+        int v = a - b;
+        if (a > 0) {
+            int t = u * 2;
+            if (b > 0) {
+                int t2 = t + v;
+                require(t2 > 0);
+            } else {
+                require(t > 0);
+            }
+            require(u > 0);
+        } else {
+            require(v != 7);
+        }
+        require(a + b == u);
+    }
+}
+"#;
+
+const REBIND_DEEP_ARM: &str = r#"
+contract RebindDeepArm() {
+    entry spend(int a, int b) {
+        int x = a + 1;
+        int y = b + 2;
+        int z = a * b;
+        int t = a - b;
+        if (a > b) {
+            x = x + 10;
+            require(x > t);
+        }
+        require(z + t > 0);
+        require(x + y > 0);
+        require(y < 1000);
+        require(x < 1000);
+    }
+}
+"#;
+
+const REBIND_IN_ARM: &str = r#"
+contract RebindInArm() {
+    entry spend(int a, int b) {
+        int x = a + 1;
+        int y = b + 2;
+        int z = a + b;
+        if (a > b) {
+            x = x + 10;
+            require(x > 0);
+        } else {
+            y = y + 20;
+            require(y > 0);
+        }
+        require(x + y + z > 0);
+        require(z < 1000);
+    }
+}
+"#;
+
+const REBIND_ONE_ARM: &str = r#"
+contract RebindOneArm() {
+    entry spend(int a, int b) {
+        int x = a + 1;
+        int y = b + 2;
+        int z = a * b;
+        if (a > b) {
+            y = y + 10;
+        }
+        require(x + y + z > 0);
+        require(x < 1000);
+        require(y < 1000);
+    }
+}
+"#;
+
+const REMAT_SHAPES: &str = r#"
+contract RematShapes(int c, byte[2] tag) {
+    int constant K = 5;
+    struct Pair {
+        int left;
+        int right;
+    }
+    Pair constant DP = Pair {left: 4, right: 6};
+    function f(int v) : (int) {
+        int k = 3;
+        int u = v + 1;
+        require(u > k - 100);
+        return(u + k);
+    }
+    function g(int v) : (int) {
+        int k = 4;
+        require(v > k - 100);
+        return(v + k);
+    }
+    entry spend(int a) {
+        int[3] arr = int[_]{1, 2, 3};
+        Pair p = Pair {left: 1, right: 2};
+        Pair dp = DP;
+        int cc = c;
+        byte[2] tt = tag;
+        int big = 9223372036854775807;
+        (int r1) = f(a);
+        (int r2) = g(r1);
+        require(arr.length == 3);
+        require(arr[1] + p.left + p.right + cc + K == 15 + c - 7 + 2);
+        require(tt == tag);
+        require(dp.right - dp.left == 2);
+        require(r2 > big - big);
+    }
+}
+"#;
+
+const REPEAT_INLINE: &str = r#"
+contract RepeatInline() {
+    function inc(int x) : (int) {
+        int y = x + 1;
+        int z = y * 2;
+        require(z > y);
+        return(z);
+    }
+    entry spend(int a) {
+        (int r1) = inc(a);
+        (int r2) = inc(r1);
+        int s = r1 + r2;
+        require(s > a);
+        require(a >= 0);
+    }
+}
+"#;
+
+const SHADOW: &str = r#"
+contract Shadow() {
+    function f(int x) : (int) {
+        int y = x * 2;
+        require(y > 0);
+        require(y < 1000);
+        return(y);
+    }
+    entry main(int a) {
+        int x = a + 100;
+        (int r) = f(a);
+        require(r + x > 0);
+        require(x > 0);
+    }
+}
+"#;
+
+const SIBLING_SCOPES: &str = r#"
+        contract SiblingScopes() {
+            entry main() {
+                if (true) {
+                    int value = 1;
+                    require(value == 1);
+                } else {
+                    int value = 2;
+                    require(value == 2);
+                }
+
+                {
+                    int temporary = 3;
+                    require(temporary == 3);
+                }
+                {
+                    int temporary = 4;
+                    require(temporary == 4);
+                }
+
+                for (i, 0, 1, 1) {
+                    require(i == 0);
+                }
+                for (i, 0, 1, 1) {
+                    require(i == 0);
+                }
+            }
+        }
+    "#;
+
+const SKIPPED_ARM: &str = r#"
+contract SkippedArm() {
+    entry spend(int a, int b) {
+        int u = a + b;
+        int keep = a * 2;
+        if (a > b) {
+            int t = u * 3;
+            require(t > keep);
+        }
+        require(keep > 0);
+    }
+}
+"#;
+
+const STRUCT_CONSUME: &str = r#"
+contract StructConsume() {
+    struct Pair {
+        int left;
+        int right;
+    }
+    entry spend(Pair p, int k) {
+        int l = p.left + k;
+        Pair q = p;
+        int r = q.right * 2;
+        require(l + r > 0);
+        require(q.left == p.left);
+        require(k >= 0);
+    }
+}
+"#;
+
+const TAIL_REBIND: &str = r#"
+contract TailRebind() {
+    entry spend(int a, int b) {
+        int x = a + 1;
+        int y = b + 2;
+        int z = a * b;
+        if (a > b) {
+            require(z > 0);
+            x = x + 10;
+        }
+        for (i, 0, 3, 3) {
+            require(y > i - 100);
+            x = x + i;
+        }
+        {
+            int m = z + 1;
+            y = y + m;
+        }
+        require(x + y + z > 0);
+        require(x < 1000);
+        require(y < 1000);
+        require(z < 1000);
+    }
+}
+"#;
+
+const UNTAKEN2: &str = r#"
+contract Untaken2() {
+    entry spend(int a) {
+        int w = a + 1;
+        if (a > 5) {
+            int value = 1;
+            require(value + w > 0);
+        } else {
+            int value = 2;
+            require(value + w > 0);
+        }
+        require(w < 100);
+    }
+}
+"#;
+
+const UNTAKEN3: &str = r#"
+contract Untaken3() {
+    entry main(int a) {
+        if (a > 5) {
+            int value = 1;
+            require(value == 1);
+        } else {
+            require(a < 6);
+            int value = 2;
+            require(value == 2);
+        }
+        {
+            int temporary = 3;
+            require(temporary == 3);
+        }
+    }
+}
+"#;
+
+const UNTAKEN_REMAT: &str = r#"
+contract UntakenRemat() {
+    entry spend(int a) {
+        int w = a + 1;
+        if (a > 5) {
+            int v = 1;
+            require(v + w > 0);
+        } else {
+            require(w > 0);
+            int v = 2;
+            require(v + w < 100);
+        }
+        require(w < 100);
+    }
+}
 "#;
